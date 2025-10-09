@@ -34,7 +34,7 @@ export default function Consultation() {
   const [selectedWorkstations, setSelectedWorkstations] = useState<string[]>([]);
   const [reportTitle, setReportTitle] = useState('');
   const [reportPurpose, setReportPurpose] = useState('');
-  const [outputFormat, setOutputFormat] = useState<string | null>(null);
+  const [outputFormats, setOutputFormats] = useState<string[]>([]);
 
   const progress = (currentStep / steps.length) * 100;
 
@@ -50,6 +50,14 @@ export default function Consultation() {
     }
   };
 
+  const toggleFormat = (format: string) => {
+    if (outputFormats.includes(format)) {
+      setOutputFormats(outputFormats.filter(f => f !== format));
+    } else {
+      setOutputFormats([...outputFormats, format]);
+    }
+  };
+
   const canProceed = () => {
     switch (currentStep) {
       case 1:
@@ -57,7 +65,7 @@ export default function Consultation() {
       case 2:
         return selectedWorkstations.length > 0 && reportTitle.trim() !== '';
       case 3:
-        return outputFormat !== null;
+        return outputFormats.length > 0;
       default:
         return true;
     }
@@ -153,14 +161,14 @@ export default function Consultation() {
               <div className="space-y-6">
                 <div>
                   <label className="text-sm font-medium text-foreground mb-3 block">
-                    Select output format(s)
+                    Select output format(s) - Multiple selection allowed
                   </label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {['PDF', 'XLSX', 'DOCX', 'HTML'].map((format) => (
                       <Button
                         key={format}
-                        variant={outputFormat === format ? "default" : "outline"}
-                        onClick={() => setOutputFormat(format)}
+                        variant={outputFormats.includes(format) ? "default" : "outline"}
+                        onClick={() => toggleFormat(format)}
                         data-testid={`button-format-${format.toLowerCase()}`}
                       >
                         {format}
@@ -211,7 +219,7 @@ export default function Consultation() {
                     { type: 'chart', label: 'Summary Chart' },
                     { type: 'footer', label: 'Totals and Signatures' },
                   ]}
-                  format={outputFormat || 'PDF'}
+                  format={outputFormats.join(', ') || 'PDF'}
                 />
                 
                 <SpecificationPanel
@@ -232,7 +240,7 @@ export default function Consultation() {
                       items: [
                         { label: 'Title', value: reportTitle || 'Not specified' },
                         { label: 'Type', value: reportType === 'new' ? 'New Report' : 'Modification' },
-                        { label: 'Format', value: outputFormat || 'Not specified' }
+                        { label: 'Formats', value: outputFormats.join(', ') || 'Not specified' }
                       ]
                     }
                   ]}
