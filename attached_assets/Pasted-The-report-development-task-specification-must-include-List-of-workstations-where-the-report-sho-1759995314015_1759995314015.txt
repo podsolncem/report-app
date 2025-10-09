@@ -1,0 +1,60 @@
+The report development task specification must include:
+	•	List of workstations where the report should be available for generation
+	•	Output format of the report
+	•	Report title and layout
+	•	Parameters, their input forms, and interdependencies
+	•	Rules for building the dataset composing the report
+	•	Rules for grouping, calculating totals, and sorting
+	•	Development environment with sample data
+	•	Access restrictions
+	•	List of systems from which the report can be invoked
+
+Specify the workstations (e.g., DBO, TMON, PSWA, TMSX, API, DMON, BO) where the report can be accessed. For each system, describe invocation specifics, menu placement, etc. Only one task should be created per report for all workstations.
+
+Report Output Format
+By default, Jasper reports can be exported to multiple formats: PDF, XLSX, DOCX, HTML — these are human-readable reports. Other reports may use CSV, XML, or JSON, typically generated via an action.
+
+If export to these formats is required, provide sample files or detailed specifications:
+	•	CSV: column names (if required) and delimiter
+	•	XML: structure, tag, and attribute names
+	•	JSON: attribute names
+
+Report Title and Layout
+The layout should be provided as an Excel, PDF, or Word file; an image may be used only as a last resort. The description must clearly define:
+	•	Report name
+	•	List and arrangement of columns, alignment
+	•	What is displayed in each column and in what format
+	•	Totals and signatures (if any)
+	•	General page template, specifics of first and last pages
+	•	Report language (usually English, but may be multilingual with a switch option)
+
+Additionally, specify page size, font sizes (absolute or relative), line wrapping rules, etc.
+All reports within a project should ideally follow a unified visual style. The formatting template is described in Report Formatting Guidelines.
+
+Parameters, Input Form, and Interdependencies
+For each parameter, define:
+	•	Display name (label) shown in the report form and header
+	•	Input or selection format
+	•	Whether it is mandatory
+	•	Default value
+	•	For list-type parameters, specify the source (table or view in the target system) and confirm availability and accessibility.
+
+Define parameter placement on the input form. If parameters depend on each other, describe the dependency logic, considering system capabilities.
+
+Dataset Construction Rules
+Define the database tables supplying data, their relationships, and record-selection rules. Explicitly specify table and field names, as column names alone are not sufficient. For each column, identify either a table field or a calculation rule. Relationships between tables must be explicitly described with table and field names. Filtering conditions and parameter application logic must be defined. Indicate whether archived data should be included.
+
+Grouping, Totals, and Sorting Rules
+If grouping is required, specify order, grouping condition (field, table, or formula). For totals, specify type (max/min/sum/etc.) and field/formula. Define sorting rules for groups and for report rows if grouping is absent.
+
+Development Environment
+Before assigning the task, prepare data for testing in a suitable environment or describe how the developer can populate data to ensure the report produces non-empty results.
+
+Access Restrictions
+For DBO (Central Bank admin interface), no restrictions apply. For other workstations, sensitive data unrelated to the user’s participant must not be accessible. Specify all such access limitations clearly.
+
+Report Modification
+For report modification tasks, specify the exact report name in the menu and its workstation. Any new or changed elements must be fully described using the same rules as for a new report.
+Examples:
+	•	If a new column is added, specify its label, position, output format, and data source.
+	•	If a new parameter is added, specify its name, format, selection list (if any), mandatory flag, default value, and the report column it applies to for data filtering.
