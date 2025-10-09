@@ -1,0 +1,279 @@
+import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, ArrowRight, FileText, Edit, Download } from "lucide-react";
+import ProgressBar from "@/components/ProgressBar";
+import QuestionCard from "@/components/QuestionCard";
+import ChoiceButton from "@/components/ChoiceButton";
+import WorkstationSelector from "@/components/WorkstationSelector";
+import StepIndicator from "@/components/StepIndicator";
+import ReportMockup from "@/components/ReportMockup";
+import SpecificationPanel from "@/components/SpecificationPanel";
+
+const workstations = [
+  { id: 'dbo', name: 'DBO', description: 'Central Bank admin interface' },
+  { id: 'tmon', name: 'TMON', description: 'Transaction monitoring' },
+  { id: 'pswa', name: 'PSWA', description: 'Payment system workstation' },
+  { id: 'tmsx', name: 'TMSX', description: 'Treasury management' },
+  { id: 'api', name: 'API', description: 'REST API access' },
+  { id: 'dmon', name: 'DMON', description: 'Data monitoring' },
+];
+
+const steps = [
+  { id: 1, label: 'Basic Info' },
+  { id: 2, label: 'Report Details' },
+  { id: 3, label: 'Data & Parameters' },
+  { id: 4, label: 'Review' },
+];
+
+export default function Consultation() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [reportType, setReportType] = useState<'new' | 'existing' | null>(null);
+  const [selectedWorkstations, setSelectedWorkstations] = useState<string[]>([]);
+  const [reportTitle, setReportTitle] = useState('');
+  const [reportPurpose, setReportPurpose] = useState('');
+  const [outputFormat, setOutputFormat] = useState<string | null>(null);
+
+  const progress = (currentStep / steps.length) * 100;
+
+  const handleNext = () => {
+    if (currentStep < steps.length) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const canProceed = () => {
+    switch (currentStep) {
+      case 1:
+        return reportType !== null;
+      case 2:
+        return selectedWorkstations.length > 0 && reportTitle.trim() !== '';
+      case 3:
+        return outputFormat !== null;
+      default:
+        return true;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <ProgressBar progress={progress} />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <StepIndicator steps={steps} currentStep={currentStep} />
+
+        <AnimatePresence mode="wait">
+          {currentStep === 1 && (
+            <QuestionCard
+              key="step1"
+              question="Is this a new report request or a change to an existing one?"
+              description="This helps us understand the scope of your requirements"
+            >
+              <ChoiceButton
+                label="New Report"
+                description="Create a completely new report from scratch"
+                icon={<FileText className="w-5 h-5" />}
+                selected={reportType === 'new'}
+                onClick={() => setReportType('new')}
+                testId="button-new-report"
+              />
+              <ChoiceButton
+                label="Change to Existing Report"
+                description="Modify an already existing report"
+                icon={<Edit className="w-5 h-5" />}
+                selected={reportType === 'existing'}
+                onClick={() => setReportType('existing')}
+                testId="button-existing-report"
+              />
+            </QuestionCard>
+          )}
+
+          {currentStep === 2 && (
+            <QuestionCard
+              key="step2"
+              question="Tell us about your report"
+              description="Provide basic information about the report you need"
+            >
+              <div className="space-y-6">
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">
+                    Which workstation(s) should this report be available on?
+                  </label>
+                  <WorkstationSelector
+                    options={workstations}
+                    selected={selectedWorkstations}
+                    onChange={setSelectedWorkstations}
+                  />
+                </div>
+                
+                <div>
+                  <label htmlFor="report-title" className="text-sm font-medium text-foreground mb-2 block">
+                    Report Title
+                  </label>
+                  <Input
+                    id="report-title"
+                    placeholder="e.g., Monthly Transaction Summary Report"
+                    value={reportTitle}
+                    onChange={(e) => setReportTitle(e.target.value)}
+                    data-testid="input-report-title"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="report-purpose" className="text-sm font-medium text-foreground mb-2 block">
+                    What is the primary purpose of this report? (Optional)
+                  </label>
+                  <Textarea
+                    id="report-purpose"
+                    placeholder="Describe what this report will be used for..."
+                    value={reportPurpose}
+                    onChange={(e) => setReportPurpose(e.target.value)}
+                    className="min-h-24"
+                    data-testid="input-report-purpose"
+                  />
+                </div>
+              </div>
+            </QuestionCard>
+          )}
+
+          {currentStep === 3 && (
+            <QuestionCard
+              key="step3"
+              question="Data and Output Format"
+              description="Specify how the report should be formatted and what data it contains"
+            >
+              <div className="space-y-6">
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-3 block">
+                    Select output format(s)
+                  </label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {['PDF', 'XLSX', 'DOCX', 'HTML'].map((format) => (
+                      <Button
+                        key={format}
+                        variant={outputFormat === format ? "default" : "outline"}
+                        onClick={() => setOutputFormat(format)}
+                        data-testid={`button-format-${format.toLowerCase()}`}
+                      >
+                        {format}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="data-sources" className="text-sm font-medium text-foreground mb-2 block">
+                    Data Sources (Optional)
+                  </label>
+                  <Textarea
+                    id="data-sources"
+                    placeholder="Describe the database tables or data sources..."
+                    className="min-h-24"
+                    data-testid="input-data-sources"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="parameters" className="text-sm font-medium text-foreground mb-2 block">
+                    Parameters (Optional)
+                  </label>
+                  <Textarea
+                    id="parameters"
+                    placeholder="List any parameters needed (e.g., date range, transaction type)..."
+                    className="min-h-24"
+                    data-testid="input-parameters"
+                  />
+                </div>
+              </div>
+            </QuestionCard>
+          )}
+
+          {currentStep === 4 && (
+            <div key="step4" className="max-w-6xl mx-auto">
+              <h2 className="text-3xl font-heading font-bold text-foreground mb-8 text-center">
+                Your Report Specification
+              </h2>
+              
+              <div className="grid md:grid-cols-2 gap-8">
+                <ReportMockup
+                  title={reportTitle || 'Untitled Report'}
+                  sections={[
+                    { type: 'header', label: 'Report Header with Title and Date' },
+                    { type: 'table', label: 'Main Data Table' },
+                    { type: 'chart', label: 'Summary Chart' },
+                    { type: 'footer', label: 'Totals and Signatures' },
+                  ]}
+                  format={outputFormat || 'PDF'}
+                />
+                
+                <SpecificationPanel
+                  specifications={[
+                    {
+                      category: 'Workstations',
+                      items: [
+                        { 
+                          label: 'Available on', 
+                          value: selectedWorkstations.map(id => 
+                            workstations.find(w => w.id === id)?.name
+                          ).join(', ') || 'None selected'
+                        }
+                      ]
+                    },
+                    {
+                      category: 'Report Details',
+                      items: [
+                        { label: 'Title', value: reportTitle || 'Not specified' },
+                        { label: 'Type', value: reportType === 'new' ? 'New Report' : 'Modification' },
+                        { label: 'Format', value: outputFormat || 'Not specified' }
+                      ]
+                    }
+                  ]}
+                />
+              </div>
+
+              <div className="mt-8 flex justify-center">
+                <Button size="lg" className="gap-2" data-testid="button-download">
+                  <Download className="w-5 h-5" />
+                  Download Specification
+                </Button>
+              </div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        <div className="max-w-3xl mx-auto mt-8 flex justify-between">
+          <Button
+            variant="outline"
+            onClick={handleBack}
+            disabled={currentStep === 1}
+            className="gap-2"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back
+          </Button>
+          
+          {currentStep < steps.length && (
+            <Button
+              onClick={handleNext}
+              disabled={!canProceed()}
+              className="gap-2"
+              data-testid="button-next"
+            >
+              Next
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
