@@ -35,6 +35,8 @@ export default function Consultation() {
   const [reportTitle, setReportTitle] = useState('');
   const [reportPurpose, setReportPurpose] = useState('');
   const [outputFormats, setOutputFormats] = useState<string[]>([]);
+  const [dataSources, setDataSources] = useState('');
+  const [parameters, setParameters] = useState('');
 
   const progress = (currentStep / steps.length) * 100;
 
@@ -184,6 +186,8 @@ export default function Consultation() {
                   <Textarea
                     id="data-sources"
                     placeholder="Describe the database tables or data sources..."
+                    value={dataSources}
+                    onChange={(e) => setDataSources(e.target.value)}
                     className="min-h-24"
                     data-testid="input-data-sources"
                   />
@@ -196,6 +200,8 @@ export default function Consultation() {
                   <Textarea
                     id="parameters"
                     placeholder="List any parameters needed (e.g., date range, transaction type)..."
+                    value={parameters}
+                    onChange={(e) => setParameters(e.target.value)}
                     className="min-h-24"
                     data-testid="input-parameters"
                   />
@@ -240,7 +246,15 @@ export default function Consultation() {
                       items: [
                         { label: 'Title', value: reportTitle || 'Not specified' },
                         { label: 'Type', value: reportType === 'new' ? 'New Report' : 'Modification' },
+                        { label: 'Purpose', value: reportPurpose || 'Not specified' },
                         { label: 'Formats', value: outputFormats.join(', ') || 'Not specified' }
+                      ]
+                    },
+                    {
+                      category: 'Data & Parameters',
+                      items: [
+                        { label: 'Data Sources', value: dataSources || 'Not specified' },
+                        { label: 'Parameters', value: parameters || 'Not specified' }
                       ]
                     }
                   ]}
