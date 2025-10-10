@@ -17,6 +17,30 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+// Table Cell Schema for complex tables
+export const tableCellSchema = z.object({
+  row: z.number(),
+  col: z.number(),
+  rowspan: z.number().default(1),
+  colspan: z.number().default(1),
+  content: z.string().default(''),
+  bgColor: z.string().optional(),
+  type: z.enum(['header', 'data', 'total']).default('data'),
+  fieldBinding: z.string().optional(),
+  formula: z.string().optional(),
+});
+
+export type TableCell = z.infer<typeof tableCellSchema>;
+
+// Table Structure Schema
+export const tableStructureSchema = z.object({
+  rows: z.number(),
+  cols: z.number(),
+  cells: z.array(tableCellSchema),
+});
+
+export type TableStructure = z.infer<typeof tableStructureSchema>;
+
 // Report Layout Element Types
 export const reportElementSchema = z.object({
   id: z.string(),
@@ -31,6 +55,7 @@ export const reportElementSchema = z.object({
   })).optional(),
   chartType: z.string().optional(),
   position: z.number(),
+  tableStructure: tableStructureSchema.optional(),
 });
 
 export type ReportElement = z.infer<typeof reportElementSchema>;

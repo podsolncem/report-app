@@ -7,7 +7,10 @@ import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Plus, Trash2 } from "lucide-react";
 import { Card } from "./ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import AdvancedTableBuilder from "./AdvancedTableBuilder";
 import type { ReportElement } from "./LayoutEditor";
+import type { TableStructure } from "@shared/schema";
 
 interface ElementEditorProps {
   element: ReportElement | null;
@@ -118,7 +121,25 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
             </div>
           )}
 
-          <div>
+          {editedElement.type === 'table' && (
+            <div>
+              <Tabs defaultValue="visual" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="visual" data-testid="tab-visual-table">Visual Table Builder</TabsTrigger>
+                  <TabsTrigger value="fields" data-testid="tab-table-fields">Fields & Data</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="visual" className="mt-4">
+                  <AdvancedTableBuilder
+                    tableStructure={editedElement.tableStructure || null}
+                    onChange={(structure: TableStructure) => 
+                      setEditedElement({ ...editedElement, tableStructure: structure })
+                    }
+                  />
+                </TabsContent>
+                
+                <TabsContent value="fields" className="mt-4">
+                  <div>
             <div className="flex items-center justify-between mb-3">
               <Label>Fields and Formulas</Label>
               <Button
@@ -219,7 +240,116 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
                 </p>
               )}
             </div>
-          </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+          )}
+
+          {editedElement.type !== 'table' && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <Label>Fields and Formulas</Label>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={addField}
+                  className="gap-2"
+                  data-testid="button-add-field"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Field
+                </Button>
+              </div>
+
+              <div className="space-y-4">
+                {editedElement.fields?.map((field, index) => (
+                  <Card key={index} className="p-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-medium text-sm">Field {index + 1}</h4>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => removeField(index)}
+                          data-testid={`button-remove-field-${index}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label>Field Name</Label>
+                          <Input
+                            value={field.name}
+                            onChange={(e) => updateField(index, 'name', e.target.value)}
+                            placeholder="e.g., Amount"
+                            data-testid={`input-field-name-${index}`}
+                          />
+                        </div>
+                        <div>
+                          <Label>Data Type</Label>
+                          <Select
+                            value={field.dataType}
+                            onValueChange={(value) => updateField(index, 'dataType', value)}
+                          >
+                            <SelectTrigger data-testid={`select-data-type-${index}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {dataTypes.map((type) => (
+                                <SelectItem key={type.value} value={type.value}>
+                                  {type.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label>Data Source</Label>
+                        <Input
+                          value={field.source || ''}
+                          onChange={(e) => updateField(index, 'source', e.target.value)}
+                          placeholder="e.g., transactions.amount"
+                          data-testid={`input-field-source-${index}`}
+                        />
+                      </div>
+
+                      <div>
+                        <Label>Formula (optional)</Label>
+                        <Textarea
+                          value={field.formula || ''}
+                          onChange={(e) => updateField(index, 'formula', e.target.value)}
+                          placeholder="e.g., SUM(amount) WHERE status='completed'"
+                          className="font-mono text-sm"
+                          data-testid={`input-field-formula-${index}`}
+                        />
+                      </div>
+
+                      <div>
+                        <Label>Description</Label>
+                        <Input
+                          value={field.description || ''}
+                          onChange={(e) => updateField(index, 'description', e.target.value)}
+                          placeholder="Brief field description"
+                          data-testid={`input-field-description-${index}`}
+                        />
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+
+                {(!editedElement.fields || editedElement.fields.length === 0) && (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    Click "Add Field" to define the data structure
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter>

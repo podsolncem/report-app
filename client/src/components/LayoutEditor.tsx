@@ -4,6 +4,7 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Plus, GripVertical, Settings, Trash2, Table, BarChart3, FileText, Calculator } from "lucide-react";
 import { motion, Reorder } from "framer-motion";
+import type { TableStructure } from "@shared/schema";
 
 export interface ReportElement {
   id: string;
@@ -17,6 +18,7 @@ export interface ReportElement {
     description?: string;
   }>;
   chartType?: string;
+  tableStructure?: TableStructure;
   position: number;
 }
 

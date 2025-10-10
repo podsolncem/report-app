@@ -180,6 +180,105 @@ Ask 2 to 5 questions. If the information is sufficient, return an empty array.`
                   spacing: { after: 100 },
                 })
               ] : []),
+              ...(element.type === 'table' && element.tableStructure ? [
+                new Paragraph({
+                  text: "Table Structure (Text Description):",
+                  heading: HeadingLevel.HEADING_3,
+                  spacing: { before: 100, after: 100 },
+                }),
+                new Paragraph({
+                  children: [
+                    new TextRun({ text: `Size: ${element.tableStructure.rows} rows × ${element.tableStructure.cols} columns`, bold: true }),
+                  ],
+                  spacing: { after: 100 },
+                }),
+                ...(element.tableStructure.cells && element.tableStructure.cells.length > 0 
+                  ? element.tableStructure.cells
+                      .filter((cell: any) => cell.content || cell.rowspan > 1 || cell.colspan > 1)
+                      .flatMap((cell: any) => [
+                        new Paragraph({
+                          children: [
+                            new TextRun({ text: `Cell [R${cell.row}C${cell.col}]: `, bold: true }),
+                            new TextRun(`"${cell.content || '(empty)'}" `),
+                            ...(cell.rowspan > 1 || cell.colspan > 1 ? [
+                              new TextRun({ text: `(rowspan=${cell.rowspan}, colspan=${cell.colspan})`, italics: true })
+                            ] : []),
+                            ...(cell.bgColor ? [
+                              new TextRun({ text: ` | Color: ${cell.bgColor}`, italics: true })
+                            ] : []),
+                            ...(cell.type !== 'data' ? [
+                              new TextRun({ text: ` | Type: ${cell.type}`, italics: true })
+                            ] : []),
+                          ],
+                          spacing: { after: 50 },
+                        })
+                      ])
+                  : [
+                    new Paragraph({
+                      text: "Empty table structure",
+                      spacing: { after: 50 },
+                    })
+                  ]
+                ),
+                new Paragraph({
+                  text: "Visual Table Preview:",
+                  heading: HeadingLevel.HEADING_3,
+                  spacing: { before: 200, after: 100 },
+                }),
+                new Table({
+                  rows: Array.from({ length: element.tableStructure.rows }).map((_, rowIndex) => {
+                    const rowCells: TableCell[] = [];
+                    
+                    for (let colIndex = 0; colIndex < element.tableStructure.cols; colIndex++) {
+                      const cellAtPosition = element.tableStructure.cells.find((c: any) => 
+                        rowIndex >= c.row && 
+                        rowIndex < c.row + (c.rowspan || 1) &&
+                        colIndex >= c.col && 
+                        colIndex < c.col + (c.colspan || 1)
+                      );
+                      
+                      if (!cellAtPosition || cellAtPosition.row !== rowIndex || cellAtPosition.col !== colIndex) {
+                        continue;
+                      }
+
+                      rowCells.push(
+                        new TableCell({
+                          children: [
+                            new Paragraph({
+                              children: [
+                                new TextRun({
+                                  text: cellAtPosition.content || `R${rowIndex}C${colIndex}`,
+                                  bold: cellAtPosition.type === 'header'
+                                })
+                              ]
+                            })
+                          ],
+                          rowSpan: cellAtPosition.rowspan || 1,
+                          columnSpan: cellAtPosition.colspan || 1,
+                          shading: cellAtPosition.bgColor ? {
+                            fill: cellAtPosition.bgColor.replace('#', ''),
+                            type: 'clear'
+                          } : undefined,
+                          width: {
+                            size: 100 / element.tableStructure.cols,
+                            type: WidthType.PERCENTAGE
+                          }
+                        })
+                      );
+                    }
+                    
+                    return new TableRow({ children: rowCells });
+                  }),
+                  width: {
+                    size: 100,
+                    type: WidthType.PERCENTAGE
+                  }
+                }),
+                new Paragraph({
+                  text: "",
+                  spacing: { after: 100 },
+                }),
+              ] : []),
               ...(element.fields && element.fields.length > 0 ? 
                 element.fields.flatMap((field: any) => [
                   new Paragraph({
