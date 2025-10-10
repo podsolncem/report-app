@@ -11,6 +11,8 @@ import WorkstationSelector from "@/components/WorkstationSelector";
 import StepIndicator from "@/components/StepIndicator";
 import ReportMockup from "@/components/ReportMockup";
 import SpecificationPanel from "@/components/SpecificationPanel";
+import LayoutEditor, { type ReportElement } from "@/components/LayoutEditor";
+import ElementEditor from "@/components/ElementEditor";
 
 const workstations = [
   { id: 'dbo', name: 'DBO', description: 'Central Bank admin interface' },
@@ -25,7 +27,8 @@ const steps = [
   { id: 1, label: 'Basic Info' },
   { id: 2, label: 'Report Details' },
   { id: 3, label: 'Data & Parameters' },
-  { id: 4, label: 'Review' },
+  { id: 4, label: 'Layout Design' },
+  { id: 5, label: 'Review' },
 ];
 
 export default function Consultation() {
@@ -37,6 +40,9 @@ export default function Consultation() {
   const [outputFormats, setOutputFormats] = useState<string[]>([]);
   const [dataSources, setDataSources] = useState('');
   const [parameters, setParameters] = useState('');
+  const [layoutElements, setLayoutElements] = useState<ReportElement[]>([]);
+  const [editingElement, setEditingElement] = useState<ReportElement | null>(null);
+  const [elementEditorOpen, setElementEditorOpen] = useState(false);
 
   const progress = (currentStep / steps.length) * 100;
 
@@ -60,6 +66,17 @@ export default function Consultation() {
     }
   };
 
+  const handleEditElement = (element: ReportElement) => {
+    setEditingElement(element);
+    setElementEditorOpen(true);
+  };
+
+  const handleSaveElement = (updatedElement: ReportElement) => {
+    setLayoutElements(layoutElements.map(el => 
+      el.id === updatedElement.id ? updatedElement : el
+    ));
+  };
+
   const canProceed = () => {
     switch (currentStep) {
       case 1:
@@ -68,6 +85,8 @@ export default function Consultation() {
         return selectedWorkstations.length > 0 && reportTitle.trim() !== '';
       case 3:
         return outputFormats.length > 0;
+      case 4:
+        return layoutElements.length > 0;
       default:
         return true;
     }
@@ -211,7 +230,21 @@ export default function Consultation() {
           )}
 
           {currentStep === 4 && (
-            <div key="step4" className="max-w-6xl mx-auto">
+            <QuestionCard
+              key="step4"
+              question="Дизайн макета отчета"
+              description="Создайте визуальную структуру отчета, добавьте элементы и опишите поля"
+            >
+              <LayoutEditor
+                elements={layoutElements}
+                onChange={setLayoutElements}
+                onEditElement={handleEditElement}
+              />
+            </QuestionCard>
+          )}
+
+          {currentStep === 5 && (
+            <div key="step5" className="max-w-6xl mx-auto">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-8 text-center">
                 Your Report Specification
               </h2>
@@ -219,12 +252,15 @@ export default function Consultation() {
               <div className="grid md:grid-cols-2 gap-8">
                 <ReportMockup
                   title={reportTitle || 'Untitled Report'}
-                  sections={[
-                    { type: 'header', label: 'Report Header with Title and Date' },
-                    { type: 'table', label: 'Main Data Table' },
-                    { type: 'chart', label: 'Summary Chart' },
-                    { type: 'footer', label: 'Totals and Signatures' },
-                  ]}
+                  sections={layoutElements.length > 0 
+                    ? layoutElements.map(el => ({ type: el.type, label: el.label }))
+                    : [
+                        { type: 'header', label: 'Report Header with Title and Date' },
+                        { type: 'table', label: 'Main Data Table' },
+                        { type: 'chart', label: 'Summary Chart' },
+                        { type: 'footer', label: 'Totals and Signatures' },
+                      ]
+                  }
                   format={outputFormats.join(', ') || 'PDF'}
                 />
                 
@@ -256,7 +292,21 @@ export default function Consultation() {
                         { label: 'Data Sources', value: dataSources || 'Not specified' },
                         { label: 'Parameters', value: parameters || 'Not specified' }
                       ]
-                    }
+                    },
+                    ...(layoutElements.length > 0 ? 
+                      layoutElements.map(el => ({
+                        category: `${el.label} (${el.type})`,
+                        items: [
+                          ...(el.fields && el.fields.length > 0 
+                            ? el.fields.map(field => ({
+                                label: field.name,
+                                value: `${field.dataType}${field.formula ? ' | Formula: ' + field.formula : ''}${field.source ? ' | Source: ' + field.source : ''}`
+                              }))
+                            : [{ label: 'Fields', value: 'No fields defined' }]
+                          )
+                        ]
+                      }))
+                    : [])
                   ]}
                 />
               </div>
@@ -296,6 +346,16 @@ export default function Consultation() {
           )}
         </div>
       </div>
+
+      <ElementEditor
+        element={editingElement}
+        open={elementEditorOpen}
+        onClose={() => {
+          setElementEditorOpen(false);
+          setEditingElement(null);
+        }}
+        onSave={handleSaveElement}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { Badge } from "./ui/badge";
 import { Table, BarChart3, FileText, Settings } from "lucide-react";
 
 interface ReportSection {
-  type: 'header' | 'table' | 'chart' | 'footer';
+  type: 'header' | 'table' | 'chart' | 'footer' | 'text';
   label: string;
 }
 
