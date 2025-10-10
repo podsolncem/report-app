@@ -107,8 +107,14 @@ Preferred communication style: Simple, everyday language.
 - OpenAI GPT-5 for intelligent report analysis
 - Automated gap detection in report specifications
 - Context-aware question generation (2-5 targeted questions)
-- Russian language support for questions and analysis
+- English language interface for questions and analysis
 - API endpoint: POST /api/ai/analyze-report
+
+**Document Generation**
+- DOCX specification download with comprehensive structure
+- Includes report details, workstations, data sources, layout elements, and AI Q&A
+- Uses 'docx' library for professional document generation
+- API endpoint: POST /api/generate-specification
 
 **Responsive Design**
 - Mobile-optimized layouts
@@ -142,6 +148,7 @@ Preferred communication style: Simple, everyday language.
 - **TanStack Query**: Server state management and caching
 - **date-fns**: Date manipulation utilities
 - **OpenAI**: GPT-5 model for AI-powered report analysis and question generation
+- **docx**: DOCX document generation for specification downloads
 
 ### Development Tools
 - **Vite**: Build tool and dev server
