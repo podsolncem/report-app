@@ -41,15 +41,15 @@ export default function AdvancedTableBuilder({ tableStructure, onChange }: Advan
   };
 
   useEffect(() => {
-    if (!tableStructure) {
-      onChange(initializeStructure(5, 5));
-    } else if (tableStructure.cells.length === 0) {
-      onChange(initializeStructure(tableStructure.rows, tableStructure.cols));
+    if (!tableStructure || tableStructure.cells.length === 0) {
+      const rows = tableStructure?.rows || 5;
+      const cols = tableStructure?.cols || 5;
+      onChange(initializeStructure(rows, cols));
     }
   }, []);
 
   if (!tableStructure || tableStructure.cells.length === 0) {
-    return null;
+    return <div className="p-4 text-muted-foreground">Initializing table...</div>;
   }
 
   const structure = tableStructure;
