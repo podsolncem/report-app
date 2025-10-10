@@ -127,6 +127,42 @@ export default function Consultation() {
     setAiQuestions(updated);
   };
 
+  const handleDownloadSpecification = async () => {
+    try {
+      const response = await fetch('/api/generate-specification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reportTitle,
+          reportType,
+          reportPurpose,
+          workstations: selectedWorkstations.map(id => 
+            workstations.find(w => w.id === id)?.name
+          ),
+          outputFormats,
+          dataSources,
+          parameters,
+          layoutElements,
+          aiQuestions
+        })
+      });
+
+      if (!response.ok) throw new Error('Failed to generate document');
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${reportTitle || 'specification'}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Download error:', error);
+    }
+  };
+
   const canProceed = () => {
     switch (currentStep) {
       case 1:
@@ -285,8 +321,8 @@ export default function Consultation() {
           {currentStep === 4 && (
             <QuestionCard
               key="step4"
-              question="Дизайн макета отчета"
-              description="Создайте визуальную структуру отчета, добавьте элементы и опишите поля"
+              question="Report Layout Design"
+              description="Create the visual structure of the report, add elements and define fields"
             >
               <LayoutEditor
                 elements={layoutElements}
@@ -299,8 +335,8 @@ export default function Consultation() {
           {currentStep === 5 && (
             <QuestionCard
               key="step5"
-              question="Анализ и уточнение деталей"
-              description="ИИ проанализировал ваш отчет и подготовил вопросы для создания полного ТЗ"
+              question="Analysis and Clarification"
+              description="AI has analyzed your report and prepared questions to create a complete specification"
             >
               <AIQuestionAnswer
                 questions={aiQuestions}
@@ -388,7 +424,12 @@ export default function Consultation() {
               </div>
 
               <div className="mt-8 flex justify-center">
-                <Button size="lg" className="gap-2" data-testid="button-download">
+                <Button 
+                  size="lg" 
+                  className="gap-2" 
+                  onClick={handleDownloadSpecification}
+                  data-testid="button-download"
+                >
                   <Download className="w-5 h-5" />
                   Download Specification
                 </Button>

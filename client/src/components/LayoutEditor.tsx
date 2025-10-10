@@ -72,7 +72,7 @@ export default function LayoutEditor({ elements, onChange, onEditElement }: Layo
     <div className="space-y-6">
       <div>
         <h3 className="text-lg font-heading font-semibold text-foreground mb-3">
-          Добавить элемент
+          Add Element
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {elementTypes.map((elementType) => {
@@ -95,13 +95,13 @@ export default function LayoutEditor({ elements, onChange, onEditElement }: Layo
 
       <div>
         <h3 className="text-lg font-heading font-semibold text-foreground mb-3">
-          Макет отчета
+          Report Layout
         </h3>
         
         {elements.length === 0 ? (
           <Card className="p-12 text-center">
             <p className="text-muted-foreground">
-              Добавьте элементы для создания макета отчета
+              Add elements to create the report layout
             </p>
           </Card>
         ) : (

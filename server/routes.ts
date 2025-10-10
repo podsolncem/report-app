@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import OpenAI from "openai";
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Table, TableCell, TableRow, WidthType } from "docx";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -37,16 +38,16 @@ ${consultationData.layoutElements?.map((el: any) => `
         messages: [
           {
             role: "system",
-            content: `Ты - эксперт по созданию технических заданий для отчетов. Проанализируй предоставленную информацию о отчете и определи, какие критически важные детали отсутствуют для создания полного технического задания для разработчика. 
-            
-Задавай только самые важные вопросы, которые необходимы для:
-1. Уточнения бизнес-логики и правил расчета
-2. Определения источников данных и их связей
-3. Выяснения деталей форматирования и представления
-4. Понимания требований к производительности и ограничениям
+            content: `You are an expert in creating technical specifications for reports. Analyze the provided report information and identify which critically important details are missing to create a complete technical specification for a developer.
 
-Отвечай JSON массивом строк (вопросов) в формате: { "questions": ["вопрос 1", "вопрос 2", ...] }
-Задавай от 2 до 5 вопросов. Если информации достаточно, верни пустой массив.`
+Ask only the most important questions that are necessary for:
+1. Clarifying business logic and calculation rules
+2. Determining data sources and their relationships
+3. Understanding formatting and presentation details
+4. Understanding performance requirements and limitations
+
+Respond with a JSON array of strings (questions) in the format: { "questions": ["question 1", "question 2", ...] }
+Ask 2 to 5 questions. If the information is sufficient, return an empty array.`
           },
           {
             role: "user",
@@ -61,6 +62,209 @@ ${consultationData.layoutElements?.map((el: any) => `
     } catch (error) {
       console.error('AI Analysis error:', error);
       res.status(500).json({ error: 'Failed to analyze report', questions: [] });
+    }
+  });
+
+  // DOCX generation endpoint
+  app.post('/api/generate-specification', async (req, res) => {
+    try {
+      const {
+        reportTitle,
+        reportType,
+        reportPurpose,
+        workstations,
+        outputFormats,
+        dataSources,
+        parameters,
+        layoutElements,
+        aiQuestions
+      } = req.body;
+
+      // Create document sections
+      const doc = new Document({
+        sections: [{
+          properties: {},
+          children: [
+            // Title
+            new Paragraph({
+              text: "Report Technical Specification",
+              heading: HeadingLevel.TITLE,
+              spacing: { after: 400 },
+            }),
+            
+            // Report Details Section
+            new Paragraph({
+              text: "Report Details",
+              heading: HeadingLevel.HEADING_1,
+              spacing: { before: 300, after: 200 },
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Title: ", bold: true }),
+                new TextRun(reportTitle || "Not specified"),
+              ],
+              spacing: { after: 100 },
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Type: ", bold: true }),
+                new TextRun(reportType === 'new' ? 'New Report' : 'Modification'),
+              ],
+              spacing: { after: 100 },
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Purpose: ", bold: true }),
+                new TextRun(reportPurpose || "Not specified"),
+              ],
+              spacing: { after: 100 },
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Output Formats: ", bold: true }),
+                new TextRun(outputFormats?.join(', ') || "Not specified"),
+              ],
+              spacing: { after: 200 },
+            }),
+
+            // Workstations Section
+            new Paragraph({
+              text: "Available Workstations",
+              heading: HeadingLevel.HEADING_1,
+              spacing: { before: 300, after: 200 },
+            }),
+            new Paragraph({
+              text: workstations?.join(', ') || "Not specified",
+              spacing: { after: 200 },
+            }),
+
+            // Data Sources & Parameters Section
+            new Paragraph({
+              text: "Data Sources & Parameters",
+              heading: HeadingLevel.HEADING_1,
+              spacing: { before: 300, after: 200 },
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Data Sources: ", bold: true }),
+                new TextRun(dataSources || "Not specified"),
+              ],
+              spacing: { after: 100 },
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({ text: "Parameters: ", bold: true }),
+                new TextRun(parameters || "Not specified"),
+              ],
+              spacing: { after: 200 },
+            }),
+
+            // Layout Elements Section
+            new Paragraph({
+              text: "Layout Elements",
+              heading: HeadingLevel.HEADING_1,
+              spacing: { before: 300, after: 200 },
+            }),
+            ...(layoutElements || []).flatMap((element: any) => [
+              new Paragraph({
+                text: `${element.label} (${element.type})`,
+                heading: HeadingLevel.HEADING_2,
+                spacing: { before: 200, after: 100 },
+              }),
+              ...(element.chartType ? [
+                new Paragraph({
+                  children: [
+                    new TextRun({ text: "Chart Type: ", bold: true }),
+                    new TextRun(element.chartType),
+                  ],
+                  spacing: { after: 100 },
+                })
+              ] : []),
+              ...(element.fields && element.fields.length > 0 ? 
+                element.fields.flatMap((field: any) => [
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: `• ${field.name}`, bold: true }),
+                      new TextRun(` (${field.dataType})`),
+                    ],
+                    spacing: { after: 50 },
+                  }),
+                  ...(field.source ? [
+                    new Paragraph({
+                      children: [
+                        new TextRun({ text: "  Source: " }),
+                        new TextRun({ text: field.source, italics: true }),
+                      ],
+                      spacing: { after: 50 },
+                    })
+                  ] : []),
+                  ...(field.formula ? [
+                    new Paragraph({
+                      children: [
+                        new TextRun({ text: "  Formula: " }),
+                        new TextRun({ text: field.formula, italics: true }),
+                      ],
+                      spacing: { after: 50 },
+                    })
+                  ] : []),
+                  ...(field.description ? [
+                    new Paragraph({
+                      children: [
+                        new TextRun({ text: "  Description: " }),
+                        new TextRun(field.description),
+                      ],
+                      spacing: { after: 100 },
+                    })
+                  ] : []),
+                ])
+              : [
+                new Paragraph({
+                  text: "No fields defined",
+                  spacing: { after: 100 },
+                })
+              ]),
+            ]),
+
+            // AI Q&A Section (if questions were answered)
+            ...(aiQuestions && aiQuestions.some((q: any) => q.answer?.trim()) ? [
+              new Paragraph({
+                text: "AI Analysis & Clarifications",
+                heading: HeadingLevel.HEADING_1,
+                spacing: { before: 300, after: 200 },
+              }),
+              ...aiQuestions
+                .filter((q: any) => q.answer?.trim())
+                .flatMap((q: any) => [
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Q: ", bold: true }),
+                      new TextRun(q.question),
+                    ],
+                    spacing: { after: 100 },
+                  }),
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "A: ", bold: true }),
+                      new TextRun(q.answer),
+                    ],
+                    spacing: { after: 200 },
+                  }),
+                ])
+            ] : []),
+          ],
+        }],
+      });
+
+      // Generate buffer
+      const buffer = await Packer.toBuffer(doc);
+      
+      // Set headers for download
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      res.setHeader('Content-Disposition', `attachment; filename="${reportTitle || 'specification'}.docx"`);
+      res.send(buffer);
+    } catch (error) {
+      console.error('DOCX generation error:', error);
+      res.status(500).json({ error: 'Failed to generate specification document' });
     }
   });
 

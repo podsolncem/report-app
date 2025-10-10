@@ -21,7 +21,7 @@ export default function AIQuestionAnswer({ questions, onUpdateAnswer, loading }:
       <Card className="p-8 flex items-center justify-center min-h-[300px]">
         <div className="text-center space-y-4">
           <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground">Анализирую отчет и формирую вопросы...</p>
+          <p className="text-muted-foreground">Analyzing report and generating questions...</p>
         </div>
       </Card>
     );
@@ -32,10 +32,10 @@ export default function AIQuestionAnswer({ questions, onUpdateAnswer, loading }:
       <Card className="p-8 flex items-center justify-center min-h-[300px]">
         <div className="text-center space-y-4">
           <Brain className="w-16 h-16 text-emerald-500 mx-auto" />
-          <h3 className="text-xl font-heading font-semibold">Отлично!</h3>
+          <h3 className="text-xl font-heading font-semibold">Perfect!</h3>
           <p className="text-muted-foreground max-w-md">
-            Предоставленной информации достаточно для создания технического задания. 
-            Можете переходить к финальному обзору.
+            The information provided is sufficient to create a technical specification. 
+            You can proceed to the final review.
           </p>
         </div>
       </Card>
@@ -48,10 +48,10 @@ export default function AIQuestionAnswer({ questions, onUpdateAnswer, loading }:
         <Brain className="w-6 h-6 text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-0.5" />
         <div>
           <h3 className="font-heading font-semibold text-indigo-900 dark:text-indigo-100 mb-1">
-            AI помощник обнаружил пробелы
+            AI Assistant Found Gaps
           </h3>
           <p className="text-sm text-indigo-700 dark:text-indigo-300">
-            Ответьте на вопросы ниже, чтобы дополнить техническое задание важными деталями
+            Answer the questions below to complete the technical specification with important details
           </p>
         </div>
       </div>
@@ -73,7 +73,7 @@ export default function AIQuestionAnswer({ questions, onUpdateAnswer, loading }:
               </div>
               
               <Textarea
-                placeholder="Ваш ответ..."
+                placeholder="Your answer..."
                 value={q.answer}
                 onChange={(e) => onUpdateAnswer(index, e.target.value)}
                 className="min-h-[100px] resize-none"
@@ -87,7 +87,7 @@ export default function AIQuestionAnswer({ questions, onUpdateAnswer, loading }:
       <div className="flex items-center gap-2 text-sm text-muted-foreground p-4 bg-muted/50 rounded-lg">
         <Brain className="w-4 h-4" />
         <p>
-          Совет: Чем подробнее ваши ответы, тем качественнее будет техническое задание
+          Tip: The more detailed your answers, the better the technical specification will be
         </p>
       </div>
     </div>

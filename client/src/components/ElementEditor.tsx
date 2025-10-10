@@ -17,19 +17,19 @@ interface ElementEditorProps {
 }
 
 const dataTypes = [
-  { value: 'text', label: 'Текст' },
-  { value: 'number', label: 'Число' },
-  { value: 'date', label: 'Дата' },
-  { value: 'datetime', label: 'Дата и время' },
-  { value: 'currency', label: 'Валюта' },
-  { value: 'percentage', label: 'Процент' },
+  { value: 'text', label: 'Text' },
+  { value: 'number', label: 'Number' },
+  { value: 'date', label: 'Date' },
+  { value: 'datetime', label: 'Date & Time' },
+  { value: 'currency', label: 'Currency' },
+  { value: 'percentage', label: 'Percentage' },
 ];
 
 const chartTypes = [
-  { value: 'bar', label: 'Столбчатая диаграмма' },
-  { value: 'line', label: 'Линейный график' },
-  { value: 'pie', label: 'Круговая диаграмма' },
-  { value: 'area', label: 'Диаграмма с областями' },
+  { value: 'bar', label: 'Bar Chart' },
+  { value: 'line', label: 'Line Chart' },
+  { value: 'pie', label: 'Pie Chart' },
+  { value: 'area', label: 'Area Chart' },
 ];
 
 export default function ElementEditor({ element, open, onClose, onSave }: ElementEditorProps) {
@@ -82,24 +82,24 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Настройка элемента: {editedElement.type}</DialogTitle>
+          <DialogTitle>Configure Element: {editedElement.type}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           <div>
-            <Label htmlFor="element-label">Название элемента</Label>
+            <Label htmlFor="element-label">Element Label</Label>
             <Input
               id="element-label"
               value={editedElement.label}
               onChange={(e) => setEditedElement({ ...editedElement, label: e.target.value })}
-              placeholder="Например: Таблица транзакций"
+              placeholder="e.g., Transaction Table"
               data-testid="input-element-label"
             />
           </div>
 
           {editedElement.type === 'chart' && (
             <div>
-              <Label htmlFor="chart-type">Тип графика</Label>
+              <Label htmlFor="chart-type">Chart Type</Label>
               <Select
                 value={editedElement.chartType || 'bar'}
                 onValueChange={(value) => setEditedElement({ ...editedElement, chartType: value })}
@@ -120,7 +120,7 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
 
           <div>
             <div className="flex items-center justify-between mb-3">
-              <Label>Поля и формулы</Label>
+              <Label>Fields and Formulas</Label>
               <Button
                 size="sm"
                 variant="outline"
@@ -129,7 +129,7 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
                 data-testid="button-add-field"
               >
                 <Plus className="w-4 h-4" />
-                Добавить поле
+                Add Field
               </Button>
             </div>
 
@@ -138,7 +138,7 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
                 <Card key={index} className="p-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-sm">Поле {index + 1}</h4>
+                      <h4 className="font-medium text-sm">Field {index + 1}</h4>
                       <Button
                         size="icon"
                         variant="ghost"
@@ -151,16 +151,16 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label>Название поля</Label>
+                        <Label>Field Name</Label>
                         <Input
                           value={field.name}
                           onChange={(e) => updateField(index, 'name', e.target.value)}
-                          placeholder="Например: Сумма"
+                          placeholder="e.g., Amount"
                           data-testid={`input-field-name-${index}`}
                         />
                       </div>
                       <div>
-                        <Label>Тип данных</Label>
+                        <Label>Data Type</Label>
                         <Select
                           value={field.dataType}
                           onValueChange={(value) => updateField(index, 'dataType', value)}
@@ -180,32 +180,32 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
                     </div>
 
                     <div>
-                      <Label>Источник данных</Label>
+                      <Label>Data Source</Label>
                       <Input
                         value={field.source || ''}
                         onChange={(e) => updateField(index, 'source', e.target.value)}
-                        placeholder="Например: transactions.amount"
+                        placeholder="e.g., transactions.amount"
                         data-testid={`input-field-source-${index}`}
                       />
                     </div>
 
                     <div>
-                      <Label>Формула (опционально)</Label>
+                      <Label>Formula (optional)</Label>
                       <Textarea
                         value={field.formula || ''}
                         onChange={(e) => updateField(index, 'formula', e.target.value)}
-                        placeholder="Например: SUM(amount) WHERE status='completed'"
+                        placeholder="e.g., SUM(amount) WHERE status='completed'"
                         className="font-mono text-sm"
                         data-testid={`input-field-formula-${index}`}
                       />
                     </div>
 
                     <div>
-                      <Label>Описание</Label>
+                      <Label>Description</Label>
                       <Input
                         value={field.description || ''}
                         onChange={(e) => updateField(index, 'description', e.target.value)}
-                        placeholder="Краткое описание поля"
+                        placeholder="Brief field description"
                         data-testid={`input-field-description-${index}`}
                       />
                     </div>
@@ -215,7 +215,7 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
 
               {(!editedElement.fields || editedElement.fields.length === 0) && (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Нажмите "Добавить поле" чтобы определить структуру данных
+                  Click "Add Field" to define the data structure
                 </p>
               )}
             </div>
@@ -224,10 +224,10 @@ export default function ElementEditor({ element, open, onClose, onSave }: Elemen
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Отмена
+            Cancel
           </Button>
           <Button onClick={handleSave} data-testid="button-save-element">
-            Сохранить
+            Save
           </Button>
         </DialogFooter>
       </DialogContent>
