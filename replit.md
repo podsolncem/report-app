@@ -85,6 +85,13 @@ Preferred communication style: Simple, everyday language.
 - Position-based ordering
 - Support for various element types (header, table, chart, footer, text)
 
+**Table Structure Schema** (for advanced tables)
+- TableCell: row, col, rowspan, colspan, content, type (header/data/total), bgColor (optional)
+- TableStructure: rows, cols, cells array
+- Supports complex merged cells with automatic boundary management
+- Cell positioning with rowspan/colspan for merged areas
+- Type-based styling (header cells are bold)
+
 ### Key Features
 
 **Multi-Step Consultation Flow**
@@ -98,10 +105,22 @@ Preferred communication style: Simple, everyday language.
 - ChoiceButton: Selection cards with icons and descriptions
 - WorkstationSelector: Multi-select checkbox grid
 - LayoutEditor: Drag-and-drop report structure builder
-- ElementEditor: Modal-based component configuration
+- ElementEditor: Modal-based component configuration with tabbed interface
+- AdvancedTableBuilder: Excel-like visual table editor with merge/unmerge, styling, and inline editing
 - AIQuestionAnswer: AI-powered Q&A interface for gap analysis
-- ReportMockup: Visual preview of report structure
+- ReportMockup: Visual preview of report structure with complex table rendering
 - SpecificationPanel: Organized display of collected requirements
+
+**Advanced Table Builder**
+- Visual grid editor with 5x5 default initialization
+- Cell selection via mouse (click/drag)
+- Merge/unmerge cells with content preservation
+- Background color picker (6 preset colors)
+- Cell type selector (header/data/total)
+- Row/column add/remove operations with span adjustments
+- Inline content editing for each cell
+- Automatic boundary management for merged cells
+- Visual indicators for merged areas (rowspan×colspan display)
 
 **AI Integration**
 - OpenAI GPT-5 for intelligent report analysis
@@ -113,6 +132,9 @@ Preferred communication style: Simple, everyday language.
 **Document Generation**
 - DOCX specification download with comprehensive structure
 - Includes report details, workstations, data sources, layout elements, and AI Q&A
+- Advanced table export with dual format:
+  - Textual structure description (rowspan/colspan/colors/types)
+  - Visual Word table with preserved merged cells and background colors
 - Uses 'docx' library for professional document generation
 - API endpoint: POST /api/generate-specification
 
