@@ -13,6 +13,7 @@ import ReportMockup from "@/components/ReportMockup";
 import SpecificationPanel from "@/components/SpecificationPanel";
 import LayoutEditor, { type ReportElement } from "@/components/LayoutEditor";
 import ElementEditor from "@/components/ElementEditor";
+import AIQuestionAnswer from "@/components/AIQuestionAnswer";
 
 const workstations = [
   { id: 'dbo', name: 'DBO', description: 'Central Bank admin interface' },
@@ -28,7 +29,8 @@ const steps = [
   { id: 2, label: 'Report Details' },
   { id: 3, label: 'Data & Parameters' },
   { id: 4, label: 'Layout Design' },
-  { id: 5, label: 'Review' },
+  { id: 5, label: 'AI Q&A' },
+  { id: 6, label: 'Review' },
 ];
 
 export default function Consultation() {
@@ -43,12 +45,54 @@ export default function Consultation() {
   const [layoutElements, setLayoutElements] = useState<ReportElement[]>([]);
   const [editingElement, setEditingElement] = useState<ReportElement | null>(null);
   const [elementEditorOpen, setElementEditorOpen] = useState(false);
+  const [aiQuestions, setAiQuestions] = useState<Array<{question: string, answer: string}>>([]);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
 
   const progress = (currentStep / steps.length) * 100;
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentStep < steps.length) {
+      // If moving from Layout Design to AI Q&A, generate questions
+      if (currentStep === 4) {
+        await generateAIQuestions();
+      }
       setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const generateAIQuestions = async () => {
+    setLoadingQuestions(true);
+    try {
+      const consultationData = {
+        reportType,
+        workstations: selectedWorkstations,
+        reportTitle,
+        reportPurpose,
+        outputFormats,
+        dataSources,
+        parameters,
+        layoutElements: layoutElements.map(el => ({
+          type: el.type,
+          label: el.label,
+          fields: el.fields,
+          chartType: el.chartType
+        }))
+      };
+
+      const response = await fetch('/api/ai/analyze-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(consultationData)
+      });
+
+      const data = await response.json();
+      if (data.questions) {
+        setAiQuestions(data.questions.map((q: string) => ({ question: q, answer: '' })));
+      }
+    } catch (error) {
+      console.error('Error generating questions:', error);
+    } finally {
+      setLoadingQuestions(false);
     }
   };
 
@@ -77,6 +121,12 @@ export default function Consultation() {
     ));
   };
 
+  const handleUpdateAnswer = (index: number, answer: string) => {
+    const updated = [...aiQuestions];
+    updated[index] = { ...updated[index], answer };
+    setAiQuestions(updated);
+  };
+
   const canProceed = () => {
     switch (currentStep) {
       case 1:
@@ -87,6 +137,9 @@ export default function Consultation() {
         return outputFormats.length > 0;
       case 4:
         return layoutElements.length > 0;
+      case 5:
+        // Either no questions (AI approved) or all questions answered
+        return aiQuestions.length === 0 || aiQuestions.every(q => q.answer.trim() !== '');
       default:
         return true;
     }
@@ -208,7 +261,7 @@ export default function Consultation() {
                     value={dataSources}
                     onChange={(e) => setDataSources(e.target.value)}
                     className="min-h-24"
-                    data-testid="input-data-sources"
+                    data-testid="textarea-data-sources"
                   />
                 </div>
 
@@ -222,7 +275,7 @@ export default function Consultation() {
                     value={parameters}
                     onChange={(e) => setParameters(e.target.value)}
                     className="min-h-24"
-                    data-testid="input-parameters"
+                    data-testid="textarea-parameters"
                   />
                 </div>
               </div>
@@ -244,7 +297,21 @@ export default function Consultation() {
           )}
 
           {currentStep === 5 && (
-            <div key="step5" className="max-w-6xl mx-auto">
+            <QuestionCard
+              key="step5"
+              question="Анализ и уточнение деталей"
+              description="ИИ проанализировал ваш отчет и подготовил вопросы для создания полного ТЗ"
+            >
+              <AIQuestionAnswer
+                questions={aiQuestions}
+                onUpdateAnswer={handleUpdateAnswer}
+                loading={loadingQuestions}
+              />
+            </QuestionCard>
+          )}
+
+          {currentStep === 6 && (
+            <div key="step6" className="max-w-6xl mx-auto">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-8 text-center">
                 Your Report Specification
               </h2>
@@ -306,7 +373,16 @@ export default function Consultation() {
                           )
                         ]
                       }))
-                    : [])
+                    : []),
+                    ...(aiQuestions.length > 0 && aiQuestions.some(q => q.answer.trim()) ? [{
+                      category: 'AI Q&A - Additional Details',
+                      items: aiQuestions
+                        .filter(q => q.answer.trim())
+                        .map(q => ({
+                          label: q.question,
+                          value: q.answer
+                        }))
+                    }] : [])
                   ]}
                 />
               </div>

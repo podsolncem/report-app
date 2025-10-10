@@ -88,18 +88,27 @@ Preferred communication style: Simple, everyday language.
 ### Key Features
 
 **Multi-Step Consultation Flow**
-- Progressive disclosure with 5 main steps
+- Progressive disclosure with 6 main steps
 - Animated transitions between questions
 - Visual progress tracking
 - Step validation before progression
+- AI-powered analysis and Q&A for comprehensive specification
 
 **Interactive Components**
 - ChoiceButton: Selection cards with icons and descriptions
 - WorkstationSelector: Multi-select checkbox grid
 - LayoutEditor: Drag-and-drop report structure builder
 - ElementEditor: Modal-based component configuration
+- AIQuestionAnswer: AI-powered Q&A interface for gap analysis
 - ReportMockup: Visual preview of report structure
 - SpecificationPanel: Organized display of collected requirements
+
+**AI Integration**
+- OpenAI GPT-5 for intelligent report analysis
+- Automated gap detection in report specifications
+- Context-aware question generation (2-5 targeted questions)
+- Russian language support for questions and analysis
+- API endpoint: POST /api/ai/analyze-report
 
 **Responsive Design**
 - Mobile-optimized layouts
@@ -132,6 +141,7 @@ Preferred communication style: Simple, everyday language.
 ### API & State
 - **TanStack Query**: Server state management and caching
 - **date-fns**: Date manipulation utilities
+- **OpenAI**: GPT-5 model for AI-powered report analysis and question generation
 
 ### Development Tools
 - **Vite**: Build tool and dev server
