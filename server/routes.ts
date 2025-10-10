@@ -357,9 +357,20 @@ Ask 2 to 5 questions. If the information is sufficient, return an empty array.`
       // Generate buffer
       const buffer = await Packer.toBuffer(doc);
       
-      // Set headers for download
+      // Set headers for download with properly encoded filename
+      const safeTitle = reportTitle || 'specification';
+      // Create ASCII-safe filename (remove all non-ASCII and special chars)
+      const asciiFilename = safeTitle
+        .replace(/[^\x00-\x7F]/g, '') // Remove non-ASCII
+        .replace(/[^\w\s-]/g, '')      // Remove special chars except spaces and hyphens
+        .replace(/\s+/g, '_')          // Replace spaces with underscores
+        .trim() || 'specification';    // Fallback if empty
+      
+      // URL-encode the original title for UTF-8 filename
+      const encodedFilename = encodeURIComponent(safeTitle);
+      
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-      res.setHeader('Content-Disposition', `attachment; filename="${reportTitle || 'specification'}.docx"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${asciiFilename}.docx"; filename*=UTF-8''${encodedFilename}.docx`);
       res.send(buffer);
     } catch (error) {
       console.error('DOCX generation error:', error);
