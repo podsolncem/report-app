@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, ArrowRight, FileText, Edit, Download } from "lucide-react";
+import { useLocation } from "wouter";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import ChoiceButton from "@/components/ChoiceButton";
@@ -34,6 +35,7 @@ const steps = [
 ];
 
 export default function Consultation() {
+  const [, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
   const [reportType, setReportType] = useState<'new' | 'existing' | null>(null);
   const [selectedWorkstations, setSelectedWorkstations] = useState<string[]>([]);
@@ -47,6 +49,14 @@ export default function Consultation() {
   const [elementEditorOpen, setElementEditorOpen] = useState(false);
   const [aiQuestions, setAiQuestions] = useState<Array<{question: string, answer: string}>>([]);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
+
+  const handleReportTypeSelection = (type: 'new' | 'existing') => {
+    if (type === 'existing') {
+      setLocation('/consultation/modify');
+    } else {
+      setReportType(type);
+    }
+  };
 
   const progress = (currentStep / steps.length) * 100;
 
@@ -200,7 +210,7 @@ export default function Consultation() {
                 description="Create a completely new report from scratch"
                 icon={<FileText className="w-5 h-5" />}
                 selected={reportType === 'new'}
-                onClick={() => setReportType('new')}
+                onClick={() => handleReportTypeSelection('new')}
                 testId="button-new-report"
               />
               <ChoiceButton
@@ -208,7 +218,7 @@ export default function Consultation() {
                 description="Modify an already existing report"
                 icon={<Edit className="w-5 h-5" />}
                 selected={reportType === 'existing'}
-                onClick={() => setReportType('existing')}
+                onClick={() => handleReportTypeSelection('existing')}
                 testId="button-existing-report"
               />
             </QuestionCard>
