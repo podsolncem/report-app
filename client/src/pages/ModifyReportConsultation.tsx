@@ -193,14 +193,13 @@ export default function ModifyReportConsultation() {
 
     switch (question.type) {
       case 'single-choice':
-        const hasDescriptions = question.options?.some(opt => opt.description);
         return (
           <div className="space-y-3">
             <label className="text-sm font-medium flex items-center gap-1">
               {question.label}
               {question.required && <span className="text-red-500">*</span>}
             </label>
-            <div className={hasDescriptions ? 'grid grid-cols-2 gap-4 w-full items-stretch' : 'flex flex-wrap gap-2'}>
+            <div className="grid grid-cols-2 gap-4 w-full items-stretch">
               {question.options?.map(option => (
                 <ChoiceButton
                   key={option.value}
@@ -225,7 +224,7 @@ export default function ModifyReportConsultation() {
               {question.options?.map(option => {
                 const selected = Array.isArray(value) && value.includes(option.value);
                 return (
-                  <div key={option.value} className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-accent/50 cursor-pointer transition-colors"
+                  <div key={option.value} className="flex flex-col justify-between p-4 border rounded-xl hover:bg-accent/50 cursor-pointer transition-colors"
                     onClick={() => {
                       const currentValues = Array.isArray(value) ? value : [];
                       if (selected) {
@@ -235,24 +234,26 @@ export default function ModifyReportConsultation() {
                       }
                     }}
                   >
-                    <Checkbox
-                      id={option.value}
-                      checked={selected}
-                      onCheckedChange={(checked) => {
-                        const currentValues = Array.isArray(value) ? value : [];
-                        if (checked) {
-                          updateFormData(question.id, [...currentValues, option.value]);
-                        } else {
-                          updateFormData(question.id, currentValues.filter((v: string) => v !== option.value));
-                        }
-                      }}
-                    />
-                    <label
-                      htmlFor={option.value}
-                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1"
-                    >
-                      {option.label}
-                    </label>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id={option.value}
+                        checked={selected}
+                        onCheckedChange={(checked) => {
+                          const currentValues = Array.isArray(value) ? value : [];
+                          if (checked) {
+                            updateFormData(question.id, [...currentValues, option.value]);
+                          } else {
+                            updateFormData(question.id, currentValues.filter((v: string) => v !== option.value));
+                          }
+                        }}
+                      />
+                      <label
+                        htmlFor={option.value}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1"
+                      >
+                        {option.label}
+                      </label>
+                    </div>
                   </div>
                 );
               })}
