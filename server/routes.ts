@@ -3,14 +3,22 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import OpenAI from "openai";
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Table, TableCell, TableRow, WidthType } from "docx";
+import { readFile } from "fs/promises";
+import { join } from "path";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Only initialize OpenAI if API key is provided
+const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // AI Analysis endpoint for report consultation
   app.post('/api/ai/analyze-report', async (req, res) => {
     try {
+      // If OpenAI is not configured, return empty questions array
+      if (!openai) {
+        return res.json({ questions: [] });
+      }
+
       const consultationData = req.body;
       
       // Build a comprehensive summary for AI analysis
@@ -62,6 +70,47 @@ Ask 2 to 5 questions. If the information is sufficient, return an empty array.`
     } catch (error) {
       console.error('AI Analysis error:', error);
       res.status(500).json({ error: 'Failed to analyze report', questions: [] });
+    }
+  });
+
+  // Modify Report Config endpoint
+  app.get('/api/modify-report-config', async (_req, res) => {
+    try {
+      const configPath = join(process.cwd(), 'shared', 'modifyReportConfig.json');
+      const configData = await readFile(configPath, 'utf-8');
+      const config = JSON.parse(configData);
+      res.json(config);
+    } catch (error) {
+      console.error('Error loading modify report config:', error);
+      res.status(500).json({ error: 'Failed to load configuration' });
+    }
+  });
+
+  // Existing Reports endpoint
+  app.get('/api/existing-reports', async (_req, res) => {
+    try {
+      // Mock data for existing reports
+      const existingReports = [
+        {
+          id: 'rpt-001',
+          name: 'Detailed transaction report',
+          workplaces: ['NYC Headquarters', 'LA Office']
+        },
+        {
+          id: 'rpt-002',
+          name: 'Employee expense report',
+          workplaces: ['Chicago Branch', 'Miami Office']
+        },
+        {
+          id: 'rpt-003',
+          name: 'Monthly sales summary',
+          workplaces: ['All Locations']
+        }
+      ];
+      res.json(existingReports);
+    } catch (error) {
+      console.error('Error loading existing reports:', error);
+      res.status(500).json({ error: 'Failed to load existing reports' });
     }
   });
 
