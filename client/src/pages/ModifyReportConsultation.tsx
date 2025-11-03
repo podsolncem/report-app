@@ -382,7 +382,7 @@ export default function ModifyReportConsultation() {
   const progress = ((currentStep + 1) / config.steps.length) * 100;
   const currentStepConfig = config.steps[currentStep];
   const isLastStep = currentStep === config.steps.length - 1;
-  const isConclusionPage = currentStepConfig.id === 'step8';
+  const isConclusionPage = currentStepConfig.id === 'step9';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
@@ -478,7 +478,6 @@ export default function ModifyReportConsultation() {
             {!isLastStep && (
               <Button
                 onClick={handleNext}
-                disabled={!canProceed()}
               >
                 Next
                 <ArrowRight className="w-4 h-4 ml-2" />
