@@ -1,0 +1,483 @@
+import { useState, useEffect } from "react";
+import { AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft, ArrowRight, Download, Loader2 } from "lucide-react";
+import ProgressBar from "@/components/ProgressBar";
+import QuestionCard from "@/components/QuestionCard";
+import ChoiceButton from "@/components/ChoiceButton";
+import StepIndicator from "@/components/StepIndicator";
+import FileUpload from "@/components/FileUpload";
+import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTable";
+import FieldChangeTabs from "@/components/FieldChangeTabs";
+import { useToast } from "@/hooks/use-toast";
+
+interface ModifyConfig {
+  title: string;
+  description: string;
+  steps: Step[];
+}
+
+interface Step {
+  id: string;
+  title: string;
+  description: string;
+  questions: Question[];
+}
+
+interface Question {
+  id: string;
+  label: string;
+  type: string;
+  required: boolean;
+  options?: Option[];
+  placeholder?: string;
+  description?: string;
+  accept?: string[];
+  maxSize?: number;
+  dataSource?: string;
+  sections?: Section[];
+  showIf?: {
+    field: string;
+    notEquals?: string;
+  };
+}
+
+interface Option {
+  value: string;
+  label: string;
+  description?: string;
+}
+
+interface Section {
+  id: string;
+  label: string;
+}
+
+interface ExistingReport {
+  id: string;
+  name: string;
+  workplaces: string[];
+  category: string;
+  description: string;
+}
+
+export default function ModifyReportConsultation() {
+  const { toast } = useToast();
+  const [config, setConfig] = useState<ModifyConfig | null>(null);
+  const [existingReports, setExistingReports] = useState<ExistingReport[]>([]);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
+
+  useEffect(() => {
+    loadConfiguration();
+  }, []);
+
+  const loadConfiguration = async () => {
+    try {
+      const [configRes, reportsRes] = await Promise.all([
+        fetch('/api/modify-report-config'),
+        fetch('/api/existing-reports')
+      ]);
+
+      const configData = await configRes.json();
+      const reportsData = await reportsRes.json();
+
+      setConfig(configData);
+      setExistingReports(reportsData);
+    } catch (error) {
+      console.error('Failed to load configuration:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateFormData = (key: string, value: any) => {
+    setFormData(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleNext = () => {
+    if (config && currentStep < config.steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const canProceed = (): boolean => {
+    if (!config) return false;
+
+    const currentStepConfig = config.steps[currentStep];
+    
+    for (const question of currentStepConfig.questions) {
+      // Check if this question should be shown based on showIf condition
+      if (question.showIf) {
+        const fieldValue = formData[question.showIf.field];
+        if (question.showIf.notEquals && fieldValue === question.showIf.notEquals) {
+          continue; // Skip validation if field should be hidden
+        }
+        if (!question.showIf.notEquals && fieldValue !== question.showIf.field) {
+          continue; // Skip if condition not met
+        }
+      }
+
+      if (question.required) {
+        const value = formData[question.id];
+        if (!value || (Array.isArray(value) && value.length === 0)) {
+          return false;
+        }
+        if (question.type === 'comparison-table' && value.length === 0) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  };
+
+  const handleDownloadBundle = async () => {
+    setDownloading(true);
+    try {
+      const response = await fetch('/api/generate-change-request-bundle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      if (!response.ok) throw new Error('Failed to generate bundle');
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      
+      const randomId = Math.random().toString(36).substring(2, 6);
+      const date = new Date().toISOString().split('T')[0];
+      a.download = `${randomId}_ChangeRequest_${date}.zip`;
+      
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      // Show success message
+      toast({
+        title: "Success!",
+        description: "Your change request bundle has been downloaded.",
+      });
+    } catch (error) {
+      console.error('Download error:', error);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const renderQuestion = (question: Question) => {
+    if (question.showIf) {
+      const fieldValue = formData[question.showIf.field];
+      if (question.showIf.notEquals && fieldValue === question.showIf.notEquals) {
+        return null;
+      }
+    }
+
+    const value = formData[question.id];
+
+    switch (question.type) {
+      case 'single-choice':
+        const hasDescriptions = question.options?.some(opt => opt.description);
+        return (
+          <div className="space-y-3">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            <div className={hasDescriptions ? 'grid grid-cols-2 gap-4 w-full items-stretch' : 'flex flex-wrap gap-2'}>
+              {question.options?.map(option => (
+                <ChoiceButton
+                  key={option.value}
+                  label={option.label}
+                  description={option.description}
+                  selected={value === option.value}
+                  onClick={() => updateFormData(question.id, option.value)}
+                />
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'multi-choice':
+        return (
+          <div className="space-y-3">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {question.options?.map(option => {
+                const selected = Array.isArray(value) && value.includes(option.value);
+                return (
+                  <div key={option.value} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={option.value}
+                      checked={selected}
+                      onCheckedChange={(checked) => {
+                        const currentValues = Array.isArray(value) ? value : [];
+                        if (checked) {
+                          updateFormData(question.id, [...currentValues, option.value]);
+                        } else {
+                          updateFormData(question.id, currentValues.filter((v: string) => v !== option.value));
+                        }
+                      }}
+                    />
+                    <label
+                      htmlFor={option.value}
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                    >
+                      {option.label}
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'text':
+      case 'email':
+        return (
+          <div className="space-y-2">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            <Input
+              type={question.type === 'email' ? 'email' : 'text'}
+              placeholder={question.placeholder}
+              value={value || ''}
+              onChange={(e) => updateFormData(question.id, e.target.value)}
+            />
+          </div>
+        );
+
+      case 'textarea':
+        return (
+          <div className="space-y-2">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            <Textarea
+              placeholder={question.placeholder}
+              value={value || ''}
+              onChange={(e) => updateFormData(question.id, e.target.value)}
+              className="min-h-[120px]"
+            />
+          </div>
+        );
+
+      case 'report-dropdown':
+        return (
+          <div className="space-y-2">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            <Select value={value || ''} onValueChange={(val) => updateFormData(question.id, val)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a report..." />
+              </SelectTrigger>
+              <SelectContent>
+                {existingReports.map(report => (
+                  <SelectItem key={report.id} value={report.id}>
+                    <div>
+                      <div>{report.name}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {report.workplaces.join(', ')}
+                      </div>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        );
+
+      case 'file-upload':
+        return (
+          <FileUpload
+            label={question.label}
+            description={question.description}
+            required={question.required}
+            accept={question.accept}
+            maxSize={question.maxSize}
+            value={value}
+            onFileSelect={(_, fileInfo) => updateFormData(question.id, fileInfo)}
+          />
+        );
+
+      case 'comparison-table':
+        return (
+          <div className="space-y-2">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            <ComparisonTable
+              value={value || []}
+              onChange={(rows) => updateFormData(question.id, rows)}
+              sections={question.sections || []}
+            />
+          </div>
+        );
+
+      case 'field-changes-tabs':
+        return (
+          <div className="space-y-2">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            <FieldChangeTabs
+              value={value || {}}
+              onChange={(val) => updateFormData(question.id, val)}
+            />
+          </div>
+        );
+
+      default:
+        return (
+          <div className="p-4 border border-yellow-500 rounded-lg bg-yellow-50 dark:bg-yellow-900/20">
+            <p className="text-sm">Unsupported question type: {question.type}</p>
+          </div>
+        );
+    }
+  };
+
+  if (loading || !config) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const progress = ((currentStep + 1) / config.steps.length) * 100;
+  const currentStepConfig = config.steps[currentStep];
+  const isLastStep = currentStep === config.steps.length - 1;
+  const isConclusionPage = currentStepConfig.id === 'step8';
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2">{config.title}</h1>
+          <p className="text-muted-foreground">{config.description}</p>
+        </div>
+
+        <ProgressBar progress={progress} />
+
+        <div className="mt-8 mb-6">
+          <StepIndicator
+            steps={config.steps.map((s, idx) => ({ id: idx + 1, label: s.title }))}
+            currentStep={currentStep + 1}
+          />
+        </div>
+
+        <AnimatePresence mode="wait">
+          <QuestionCard 
+            key={currentStep}
+            question={currentStepConfig.title}
+            description={currentStepConfig.description}
+          >
+            {isConclusionPage ? (
+              <div className="text-center py-8">
+                <div className="mb-6">
+                  <div className="text-6xl mb-4">✓</div>
+                  <h2 className="text-2xl font-semibold mb-2">All Set!</h2>
+                  <p className="text-muted-foreground">
+                    Your change request has been completed. Click the button below to download your specification bundle.
+                  </p>
+                </div>
+                <Button
+                  onClick={handleDownloadBundle}
+                  disabled={downloading}
+                  size="lg"
+                  className="px-8"
+                >
+                  {downloading ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Generating Bundle...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-5 h-5 mr-2" />
+                      Download Bundle
+                    </>
+                  )}
+                </Button>
+                <div className="mt-8 pt-6 border-t">
+                  <p className="text-sm text-muted-foreground">
+                    Need to make changes? Use the back button to review your answers.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {currentStepConfig.questions.map(question => (
+                  <div key={question.id}>
+                    {renderQuestion(question)}
+                  </div>
+                ))}
+              </div>
+            )}
+          </QuestionCard>
+        </AnimatePresence>
+
+        <div className="flex justify-between items-center mt-8">
+          <div className="w-24">
+            {currentStep > 0 && !isConclusionPage && (
+              <Button
+                variant="outline"
+                onClick={handleBack}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+            )}
+            {isConclusionPage && (
+              <Button
+                variant="outline"
+                onClick={handleBack}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+            )}
+          </div>
+
+          <div className="w-48 flex justify-end">
+            {!isLastStep && (
+              <Button
+                onClick={handleNext}
+                disabled={!canProceed()}
+              >
+                Next
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

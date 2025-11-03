@@ -1,0 +1,60 @@
+{
+  "reports": [
+    {
+      "id": "rpt-001",
+      "name": "Detailed transaction report",
+      "workplaces": ["DBO", "PSWA", "PORTAL"],
+      "category": "operational",
+      "description": "Comprehensive report showing all transaction details"
+    },
+    {
+      "id": "rpt-002",
+      "name": "Statistical report on Instrument code",
+      "workplaces": ["DBO"],
+      "category": "analytical",
+      "description": "Statistical analysis grouped by instrument codes"
+    },
+    {
+      "id": "rpt-003",
+      "name": "Daily settlement summary",
+      "workplaces": ["DBO", "PORTAL"],
+      "category": "operational",
+      "description": "Daily summary of all settlements processed"
+    },
+    {
+      "id": "rpt-004",
+      "name": "Monthly regulatory compliance report",
+      "workplaces": ["DBO", "PSWA"],
+      "category": "regulatory",
+      "description": "Monthly report for regulatory compliance requirements"
+    },
+    {
+      "id": "rpt-005",
+      "name": "Participant activity dashboard",
+      "workplaces": ["PORTAL", "PSWA"],
+      "category": "analytical",
+      "description": "Overview of participant activities and metrics"
+    },
+    {
+      "id": "rpt-006",
+      "name": "Fee calculation breakdown",
+      "workplaces": ["DBO", "PORTAL"],
+      "category": "operational",
+      "description": "Detailed breakdown of fee calculations"
+    },
+    {
+      "id": "rpt-007",
+      "name": "Risk exposure analysis",
+      "workplaces": ["DBO"],
+      "category": "analytical",
+      "description": "Analysis of risk exposure across portfolios"
+    },
+    {
+      "id": "rpt-008",
+      "name": "Quarterly audit trail",
+      "workplaces": ["DBO", "PSWA", "PORTAL"],
+      "category": "regulatory",
+      "description": "Comprehensive audit trail for quarterly review"
+    }
+  ]
+}
