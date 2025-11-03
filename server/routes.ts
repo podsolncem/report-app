@@ -3,12 +3,319 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import OpenAI from "openai";
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Table, TableCell, TableRow, WidthType } from "docx";
-import { readFile } from "fs/promises";
+import { readFile, writeFile, mkdir, unlink } from "fs/promises";
 import { join } from "path";
+import multer from "multer";
+import archiver from "archiver";
+import { createReadStream, createWriteStream } from "fs";
+import { existsSync } from "fs";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 // Only initialize OpenAI if API key is provided
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
+
+// Configure multer for file uploads
+const uploadsDir = join(process.cwd(), 'server', 'uploads');
+const multerStorage = multer.diskStorage({
+  destination: async (_req, _file, cb) => {
+    try {
+      if (!existsSync(uploadsDir)) {
+        await mkdir(uploadsDir, { recursive: true });
+      }
+      cb(null, uploadsDir);
+    } catch (error) {
+      cb(error as Error, uploadsDir);
+    }
+  },
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + '-' + file.originalname);
+  }
+});
+
+const upload = multer({
+  storage: multerStorage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
+      'text/csv',
+      'application/pdf'
+    ];
+    if (allowedTypes.includes(file.mimetype) || 
+        file.originalname.match(/\.(xlsx|xls|csv|pdf)$/)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only Excel, CSV, and PDF files are allowed'));
+    }
+  }
+});
+
+// Helper function to generate markdown content for change request
+function generateChangeRequestMarkdown(formData: any): string {
+  let markdown = `# Change Request for Existing Report\n\n`;
+  markdown += `**Generated on:** ${new Date().toLocaleDateString()}\n\n`;
+
+  if (formData.reportCategory) {
+    markdown += `## Report Context\n\n`;
+    markdown += `- **Category:** ${formData.reportCategory}\n`;
+    markdown += `- **Purpose:** ${formData.reportPurpose || 'N/A'}\n\n`;
+  }
+
+  if (formData.reportName) {
+    markdown += `## Report Identification\n\n`;
+    markdown += `- **Report Name:** ${formData.reportName}\n`;
+    if (formData.currentVersionFile?.originalName) {
+      markdown += `- **Current Version File:** ${formData.currentVersionFile.originalName}\n`;
+    }
+    markdown += `\n`;
+  }
+
+  if (formData.changeTypes || formData.changeDescription) {
+    markdown += `## Change Description\n\n`;
+    if (formData.changeTypes) {
+      markdown += `**Change Types:**\n`;
+      const types = Array.isArray(formData.changeTypes) ? formData.changeTypes : [formData.changeTypes];
+      types.forEach((type: string) => {
+        markdown += `- ${type}\n`;
+      });
+      markdown += `\n`;
+    }
+    if (formData.changeDescription) {
+      markdown += `**Description:** ${formData.changeDescription}\n\n`;
+    }
+    if (formData.desiredOutputFile?.originalName) {
+      markdown += `**Desired Output Example:** ${formData.desiredOutputFile.originalName}\n\n`;
+    }
+  }
+
+  if (formData.reportFields) {
+    markdown += `## Report Fields Changes\n\n`;
+    markdown += `${JSON.stringify(formData.reportFields, null, 2)}\n\n`;
+  }
+
+  if (formData.frequency || formData.outputFormat) {
+    markdown += `## Report Parameters\n\n`;
+    if (formData.frequency) markdown += `- **Frequency:** ${formData.frequency}\n`;
+    if (formData.outputFormat) markdown += `- **Output Format:** ${formData.outputFormat}\n`;
+    if (formData.deliveryChannel) {
+      const channels = Array.isArray(formData.deliveryChannel) ? formData.deliveryChannel : [formData.deliveryChannel];
+      markdown += `- **Delivery Channels:** ${channels.join(', ')}\n`;
+    }
+    if (formData.dataDepth) markdown += `- **Data Depth:** ${formData.dataDepth}\n`;
+    if (formData.generationTime) markdown += `- **Generation Time:** ${formData.generationTime}\n`;
+    markdown += `\n`;
+  }
+
+  if (formData.noDataBehavior || formData.largeDatasetBehavior) {
+    markdown += `## Edge Cases and Limits\n\n`;
+    if (formData.noDataBehavior) markdown += `- **No Data Behavior:** ${formData.noDataBehavior}\n`;
+    if (formData.largeDatasetBehavior) markdown += `- **Large Dataset Behavior:** ${formData.largeDatasetBehavior}\n`;
+    markdown += `\n`;
+  }
+
+  if (formData.responsibleName || formData.responsibleEmail) {
+    markdown += `## Responsible Person\n\n`;
+    if (formData.responsibleName) markdown += `- **Name:** ${formData.responsibleName}\n`;
+    if (formData.responsibleEmail) markdown += `- **Email:** ${formData.responsibleEmail}\n`;
+    markdown += `\n`;
+  }
+
+  if (formData.validationMethod) {
+    markdown += `## Acceptance and Validation\n\n`;
+    const methods = Array.isArray(formData.validationMethod) ? formData.validationMethod : [formData.validationMethod];
+    markdown += `**Validation Methods:**\n`;
+    methods.forEach((method: string) => {
+      markdown += `- ${method}\n`;
+    });
+    markdown += `\n`;
+  }
+
+  return markdown;
+}
+
+// Helper function to generate DOCX document for change request
+async function generateChangeRequestDocx(formData: any): Promise<Document> {
+  const paragraphs: Paragraph[] = [
+    new Paragraph({
+      text: "Change Request for Existing Report",
+      heading: HeadingLevel.HEADING_1,
+      spacing: { after: 300 },
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: "Generated on: ", bold: true }),
+        new TextRun(new Date().toLocaleDateString()),
+      ],
+      spacing: { after: 300 },
+    }),
+  ];
+
+  if (formData.reportCategory) {
+    paragraphs.push(
+      new Paragraph({
+        text: "Report Context",
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 200, after: 100 },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: "Category: ", bold: true }),
+          new TextRun(formData.reportCategory),
+        ],
+        spacing: { after: 100 },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: "Purpose: ", bold: true }),
+          new TextRun(formData.reportPurpose || 'N/A'),
+        ],
+        spacing: { after: 200 },
+      })
+    );
+  }
+
+  if (formData.reportName) {
+    paragraphs.push(
+      new Paragraph({
+        text: "Report Identification",
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 200, after: 100 },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: "Report Name: ", bold: true }),
+          new TextRun(formData.reportName),
+        ],
+        spacing: { after: 100 },
+      })
+    );
+    if (formData.currentVersionFile?.originalName) {
+      paragraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Current Version File: ", bold: true }),
+            new TextRun(formData.currentVersionFile.originalName),
+          ],
+          spacing: { after: 200 },
+        })
+      );
+    }
+  }
+
+  if (formData.changeTypes || formData.changeDescription) {
+    paragraphs.push(
+      new Paragraph({
+        text: "Change Description",
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 200, after: 100 },
+      })
+    );
+
+    if (formData.changeTypes) {
+      paragraphs.push(
+        new Paragraph({
+          children: [new TextRun({ text: "Change Types:", bold: true })],
+          spacing: { after: 50 },
+        })
+      );
+      const types = Array.isArray(formData.changeTypes) ? formData.changeTypes : [formData.changeTypes];
+      types.forEach((type: string) => {
+        paragraphs.push(
+          new Paragraph({
+            text: `• ${type}`,
+            spacing: { after: 50 },
+          })
+        );
+      });
+    }
+
+    if (formData.changeDescription) {
+      paragraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Description: ", bold: true }),
+            new TextRun(formData.changeDescription),
+          ],
+          spacing: { after: 200 },
+        })
+      );
+    }
+  }
+
+  if (formData.frequency || formData.outputFormat) {
+    paragraphs.push(
+      new Paragraph({
+        text: "Report Parameters",
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 200, after: 100 },
+      })
+    );
+
+    if (formData.frequency) {
+      paragraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Frequency: ", bold: true }),
+            new TextRun(formData.frequency),
+          ],
+          spacing: { after: 100 },
+        })
+      );
+    }
+
+    if (formData.outputFormat) {
+      paragraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Output Format: ", bold: true }),
+            new TextRun(formData.outputFormat),
+          ],
+          spacing: { after: 100 },
+        })
+      );
+    }
+  }
+
+  if (formData.responsibleName || formData.responsibleEmail) {
+    paragraphs.push(
+      new Paragraph({
+        text: "Responsible Person",
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 200, after: 100 },
+      })
+    );
+
+    if (formData.responsibleName) {
+      paragraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Name: ", bold: true }),
+            new TextRun(formData.responsibleName),
+          ],
+          spacing: { after: 100 },
+        })
+      );
+    }
+
+    if (formData.responsibleEmail) {
+      paragraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Email: ", bold: true }),
+            new TextRun(formData.responsibleEmail),
+          ],
+          spacing: { after: 200 },
+        })
+      );
+    }
+  }
+
+  return new Document({
+    sections: [{ properties: {}, children: paragraphs }],
+  });
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // AI Analysis endpoint for report consultation
@@ -111,6 +418,115 @@ Ask 2 to 5 questions. If the information is sufficient, return an empty array.`
     } catch (error) {
       console.error('Error loading existing reports:', error);
       res.status(500).json({ error: 'Failed to load existing reports' });
+    }
+  });
+
+  // File upload endpoint
+  app.post('/api/upload-file', upload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+      res.json({
+        success: true,
+        filename: req.file.filename,
+        originalName: req.file.originalname,
+        path: req.file.path,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error('File upload error:', error);
+      res.status(500).json({ error: 'Failed to upload file' });
+    }
+  });
+
+  // Generate Change Request Bundle endpoint
+  app.post('/api/generate-change-request-bundle', async (req, res) => {
+    try {
+      const formData = req.body;
+      
+      // Generate random 4-character ID
+      const randomId = Math.random().toString(36).substring(2, 6);
+      const date = new Date().toISOString().split('T')[0];
+      const zipFilename = `${randomId}_ChangeRequest_${date}.zip`;
+      const zipPath = join(uploadsDir, zipFilename);
+
+      // Generate markdown content
+      const markdownContent = generateChangeRequestMarkdown(formData);
+      const mdFilename = `${randomId}_ChangeRequest_${date}.md`;
+      const mdPath = join(uploadsDir, mdFilename);
+      await writeFile(mdPath, markdownContent);
+
+      // Generate DOCX from markdown
+      const docxDoc = await generateChangeRequestDocx(formData);
+      const docxBuffer = await Packer.toBuffer(docxDoc);
+      const docxFilename = `${randomId}_ChangeRequest_${date}.docx`;
+      const docxPath = join(uploadsDir, docxFilename);
+      await writeFile(docxPath, docxBuffer);
+
+      // Create ZIP archive
+      const output = createWriteStream(zipPath);
+      const archive = archiver('zip', { zlib: { level: 9 } });
+
+      archive.pipe(output);
+
+      // Add DOCX file
+      archive.file(docxPath, { name: docxFilename });
+
+      // Add markdown file
+      archive.file(mdPath, { name: mdFilename });
+
+      // Add configuration JSON
+      const configFilename = `${randomId}_ChangeRequest_Config_${date}.json`;
+      archive.append(JSON.stringify(formData, null, 2), { name: configFilename });
+
+      // Add uploaded files if any
+      const uploadedFiles: string[] = [];
+      if (formData.currentVersionFile?.path && existsSync(formData.currentVersionFile.path)) {
+        uploadedFiles.push(formData.currentVersionFile.path);
+        archive.file(formData.currentVersionFile.path, { 
+          name: `current_version_${formData.currentVersionFile.originalName || 'file'}` 
+        });
+      }
+      if (formData.desiredOutputFile?.path && existsSync(formData.desiredOutputFile.path)) {
+        uploadedFiles.push(formData.desiredOutputFile.path);
+        archive.file(formData.desiredOutputFile.path, { 
+          name: `desired_output_${formData.desiredOutputFile.originalName || 'file'}` 
+        });
+      }
+
+      await archive.finalize();
+
+      // Wait for ZIP to be written
+      await new Promise((resolve, reject) => {
+        output.on('close', resolve);
+        output.on('error', reject);
+      });
+
+      // Send ZIP file
+      res.download(zipPath, zipFilename, async (err) => {
+        // Clean up temporary files
+        try {
+          await unlink(mdPath);
+          await unlink(docxPath);
+          await unlink(zipPath);
+          for (const filePath of uploadedFiles) {
+            if (existsSync(filePath)) {
+              await unlink(filePath);
+            }
+          }
+        } catch (cleanupError) {
+          console.error('Cleanup error:', cleanupError);
+        }
+
+        if (err) {
+          console.error('Download error:', err);
+          res.status(500).json({ error: 'Failed to download bundle' });
+        }
+      });
+    } catch (error) {
+      console.error('Bundle generation error:', error);
+      res.status(500).json({ error: 'Failed to generate change request bundle' });
     }
   });
 

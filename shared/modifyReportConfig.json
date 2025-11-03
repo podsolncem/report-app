@@ -154,6 +154,24 @@
     },
     {
       "id": "step4",
+      "title": "Report Fields",
+      "description": "Define the specific field changes you need in the report.",
+      "questions": [
+        {
+          "id": "reportFields",
+          "label": "Describe field changes",
+          "type": "comparison-table",
+          "required": false,
+          "sections": [
+            {"id": "fields", "label": "Fields"},
+            {"id": "formulas", "label": "Formula"},
+            {"id": "filters", "label": "Filters"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "step5",
       "title": "Report Parameters",
       "description": "Now, let's define how and when this report should be generated.",
       "questions": [
@@ -220,7 +238,7 @@
       ]
     },
     {
-      "id": "step5",
+      "id": "step6",
       "title": "Edge Cases and Limits",
       "description": "How should the system behave in special situations?",
       "questions": [
@@ -249,7 +267,7 @@
       ]
     },
     {
-      "id": "step6",
+      "id": "step7",
       "title": "Responsible Person",
       "description": "Who is responsible for this change?",
       "questions": [
@@ -270,7 +288,7 @@
       ]
     },
     {
-      "id": "step7",
+      "id": "step8",
       "title": "Acceptance and Validation",
       "description": "How will you confirm the new report works correctly?",
       "questions": [
@@ -288,7 +306,7 @@
       ]
     },
     {
-      "id": "step8",
+      "id": "step9",
       "title": "Conclusion",
       "description": "Your change request is ready to be downloaded.",
       "questions": []
