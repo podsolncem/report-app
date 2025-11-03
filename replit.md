@@ -2,7 +2,10 @@
 
 ## Overview
 
-This is an AI-powered customer consultation application that guides users through an interactive questionnaire to generate comprehensive report specifications. The application features a conversational, Typeform-inspired interface that progressively collects information about report requirements and outputs detailed technical specifications for development teams.
+This is an AI-powered customer consultation application that guides users through an interactive questionnaire to generate comprehensive report specifications. The application features two main flows:
+
+1. **New Report Creation**: A conversational, Typeform-inspired interface for creating new reports from scratch
+2. **Modify Existing Report**: A 9-step guided consultation for modifying existing reports in the system
 
 The system helps users define:
 - Report workstation availability and access points
@@ -10,6 +13,7 @@ The system helps users define:
 - Data sources and parameters
 - Visual design and structure
 - Complete technical specifications
+- Change requests with comparison tables (Current → Change → New)
 
 ## User Preferences
 
@@ -94,12 +98,21 @@ Preferred communication style: Simple, everyday language.
 
 ### Key Features
 
-**Multi-Step Consultation Flow**
-- Progressive disclosure with 6 main steps
+**Multi-Step Consultation Flows**
+
+*New Report Creation (6 steps):*
+- Progressive disclosure with AI-powered gap analysis
 - Animated transitions between questions
 - Visual progress tracking
-- Step validation before progression
-- AI-powered analysis and Q&A for comprehensive specification
+- AI-powered Q&A for comprehensive specification
+
+*Modify Existing Report (9 steps):*
+- Flexible navigation allowing users to skip and return to steps
+- Configuration-driven questionnaire via modifyReportConfig.json
+- File upload support for current/desired report versions
+- Comparison table for field changes (Current → Change → New)
+- ZIP bundle generation with DOCX, Markdown, uploaded files, and config JSON
+- Delivery channels: DBO, PSWA, Portal, Tmon
 
 **Interactive Components**
 - ChoiceButton: Selection cards with icons and descriptions
@@ -130,13 +143,21 @@ Preferred communication style: Simple, everyday language.
 - API endpoint: POST /api/ai/analyze-report
 
 **Document Generation**
+
+*New Report Specifications:*
 - DOCX specification download with comprehensive structure
 - Includes report details, workstations, data sources, layout elements, and AI Q&A
 - Advanced table export with dual format:
   - Textual structure description (rowspan/colspan/colors/types)
   - Visual Word table with preserved merged cells and background colors
-- Uses 'docx' library for professional document generation
 - API endpoint: POST /api/generate-specification
+
+*Modify Report Change Requests:*
+- ZIP bundle generation with naming: {4 random}_ChangeRequest_{Date}.zip
+- Bundle contents: DOCX document, Markdown summary, uploaded files, configuration JSON
+- File upload via multer (10MB limit, Excel/CSV/PDF only)
+- Temporary storage in server/uploads/ with automatic cleanup
+- API endpoints: POST /api/upload-file, POST /api/generate-change-request-bundle
 
 **Responsive Design**
 - Mobile-optimized layouts
@@ -171,6 +192,8 @@ Preferred communication style: Simple, everyday language.
 - **date-fns**: Date manipulation utilities
 - **OpenAI**: GPT-5 model for AI-powered report analysis and question generation
 - **docx**: DOCX document generation for specification downloads
+- **multer**: File upload middleware for Express
+- **archiver**: ZIP archive generation for bundling outputs
 
 ### Development Tools
 - **Vite**: Build tool and dev server
