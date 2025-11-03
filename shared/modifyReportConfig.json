@@ -308,7 +308,7 @@
     {
       "id": "step9",
       "title": "Conclusion",
-      "description": "Your change request is ready to be downloaded.",
+      "description": "All inputs will be compiled into a structured package including DOCX, Markdown summary, and uploaded files.",
       "questions": []
     }
   ]
