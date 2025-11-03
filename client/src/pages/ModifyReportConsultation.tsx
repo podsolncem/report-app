@@ -221,11 +221,20 @@ export default function ModifyReportConsultation() {
               {question.label}
               {question.required && <span className="text-red-500">*</span>}
             </label>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-4 w-full items-stretch">
               {question.options?.map(option => {
                 const selected = Array.isArray(value) && value.includes(option.value);
                 return (
-                  <div key={option.value} className="flex items-center space-x-2">
+                  <div key={option.value} className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-accent/50 cursor-pointer transition-colors"
+                    onClick={() => {
+                      const currentValues = Array.isArray(value) ? value : [];
+                      if (selected) {
+                        updateFormData(question.id, currentValues.filter((v: string) => v !== option.value));
+                      } else {
+                        updateFormData(question.id, [...currentValues, option.value]);
+                      }
+                    }}
+                  >
                     <Checkbox
                       id={option.value}
                       checked={selected}
@@ -240,7 +249,7 @@ export default function ModifyReportConsultation() {
                     />
                     <label
                       htmlFor={option.value}
-                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1"
                     >
                       {option.label}
                     </label>
