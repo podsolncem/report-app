@@ -28,6 +28,7 @@ Preferred communication style: Simple, everyday language.
 - Removed "Formula" column from "Add new fields" comparison table
 - Added minimum height to field change tabs to prevent file upload field from jumping when switching tabs
 - Added "Home" button to header for easy navigation back to the start screen
+- Renamed step circles to shorter labels: Choose, Describe, Detail, Contact, Conclude
 
 ## System Architecture
 

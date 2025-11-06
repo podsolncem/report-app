@@ -4,7 +4,7 @@
   "steps": [
     {
       "id": "step1",
-      "title": "Identify Existing Report",
+      "title": "Choose",
       "description": "Please select the report to be modified and upload the current example file.",
       "questions": [
         {
@@ -27,7 +27,7 @@
     },
     {
       "id": "step2",
-      "title": "Describe the Change",
+      "title": "Describe",
       "description": "Tell me what needs to be changed and provide an example of the desired result.",
       "questions": [
         {
@@ -56,7 +56,7 @@
     },
     {
       "id": "step3",
-      "title": "Other report parameters",
+      "title": "Detail",
       "description": "Define the context and parameters for this report.",
       "questions": [
         {
@@ -246,7 +246,7 @@
     },
     {
       "id": "step4",
-      "title": "Responsible Person",
+      "title": "Contact",
       "description": "Who is responsible for this change?",
       "questions": [
         {
@@ -267,7 +267,7 @@
     },
     {
       "id": "step5",
-      "title": "Conclusion",
+      "title": "Conclude",
       "description": "All inputs will be compiled into a structured package including DOCX, Markdown summary, and uploaded files.",
       "questions": []
     }
