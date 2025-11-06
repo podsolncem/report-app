@@ -533,7 +533,7 @@ export default function ModifyReportConsultation() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 pb-16">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl px-4 py-8 ml-4">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">{config.title}</h1>
           <p className="text-muted-foreground">{config.description}</p>
@@ -559,7 +559,7 @@ export default function ModifyReportConsultation() {
               <div className="space-y-8">
                 <ChangeRequestSummary formData={formData} />
                 
-                <div className="text-center py-6 border-t">
+                <div className="py-6 border-t">
                   <Button
                     onClick={handleDownloadBundle}
                     disabled={downloading}
@@ -597,38 +597,25 @@ export default function ModifyReportConsultation() {
           </QuestionCard>
         </AnimatePresence>
 
-        <div className="flex justify-between items-center mt-8">
-          <div className="w-24">
-            {currentStep > 0 && !isConclusionPage && (
-              <Button
-                variant="outline"
-                onClick={handleBack}
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
-              </Button>
-            )}
-            {isConclusionPage && (
-              <Button
-                variant="outline"
-                onClick={handleBack}
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
-              </Button>
-            )}
-          </div>
-
-          <div className="w-48 flex justify-end">
-            {!isLastStep && (
-              <Button
-                onClick={handleNext}
-              >
-                Next
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            )}
-          </div>
+        <div className="flex gap-4 items-center mt-8">
+          {(currentStep > 0 || isConclusionPage) && (
+            <Button
+              variant="outline"
+              onClick={handleBack}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          )}
+          
+          {!isLastStep && (
+            <Button
+              onClick={handleNext}
+            >
+              Next
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          )}
         </div>
       </div>
     </div>

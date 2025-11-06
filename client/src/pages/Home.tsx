@@ -19,9 +19,9 @@ export default function Home() {
   const hasBundleUploaded = bundle !== null && bundle !== undefined;
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center py-12 pb-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center mb-12">
+    <div className="min-h-screen bg-background py-12 pb-16">
+      <div className="max-w-4xl px-4 sm:px-6 lg:px-8 w-full ml-4">
+        <div className="mb-12">
           <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4">
             Report Consultation Assistant
           </h1>
@@ -33,9 +33,9 @@ export default function Home() {
 
         <JsonUploadZone onValidBundle={handleValidBundle} onReset={handleResetBundle} />
 
-        <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-6 max-w-3xl">
           <Link href="/consultation">
-            <div className="group p-8 border-2 rounded-2xl hover:border-primary hover:bg-accent/50 transition-all cursor-pointer h-full flex flex-col items-center text-center">
+            <div className="group p-8 border-2 rounded-2xl hover:border-primary hover:bg-accent/50 transition-all cursor-pointer h-full flex flex-col">
               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                 <FilePlus className="w-8 h-8 text-primary" />
               </div>
@@ -52,7 +52,7 @@ export default function Home() {
 
           {hasBundleUploaded ? (
             <Link href="/consultation/modify">
-              <div className="group p-8 border-2 rounded-2xl hover:border-primary hover:bg-accent/50 transition-all cursor-pointer h-full flex flex-col items-center text-center">
+              <div className="group p-8 border-2 rounded-2xl hover:border-primary hover:bg-accent/50 transition-all cursor-pointer h-full flex flex-col">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                   <FileEdit className="w-8 h-8 text-primary" />
                 </div>
@@ -67,7 +67,7 @@ export default function Home() {
               </div>
             </Link>
           ) : (
-            <div className="p-8 border-2 border-dashed rounded-2xl bg-muted/30 opacity-60 cursor-not-allowed h-full flex flex-col items-center text-center pointer-events-none select-none">
+            <div className="p-8 border-2 border-dashed rounded-2xl bg-muted/30 opacity-60 cursor-not-allowed h-full flex flex-col pointer-events-none select-none">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <FileEdit className="w-8 h-8 text-muted-foreground" />
               </div>
