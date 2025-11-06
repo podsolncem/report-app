@@ -215,6 +215,23 @@
                   ]
                 }
               ]
+            },
+            {
+              "id": "validation",
+              "label": "Acceptance and Validation",
+              "questions": [
+                {
+                  "id": "validationMethod",
+                  "label": "Validation method",
+                  "type": "multi-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "compare-versions", "label": "Compare with current version"},
+                    {"value": "check-totals", "label": "Check control totals (checksum)"},
+                    {"value": "visual-review", "label": "Visual layout review"}
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -243,24 +260,6 @@
     },
     {
       "id": "step5",
-      "title": "Acceptance and Validation",
-      "description": "How will you confirm the new report works correctly?",
-      "questions": [
-        {
-          "id": "validationMethod",
-          "label": "Validation method",
-          "type": "multi-choice",
-          "required": true,
-          "options": [
-            {"value": "compare-versions", "label": "Compare with current version"},
-            {"value": "check-totals", "label": "Check control totals (checksum)"},
-            {"value": "visual-review", "label": "Visual layout review"}
-          ]
-        }
-      ]
-    },
-    {
-      "id": "step6",
       "title": "Conclusion",
       "description": "All inputs will be compiled into a structured package including DOCX, Markdown summary, and uploaded files.",
       "questions": []

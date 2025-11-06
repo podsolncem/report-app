@@ -106,11 +106,11 @@ Preferred communication style: Simple, everyday language.
 - Visual progress tracking
 - AI-powered Q&A for comprehensive specification
 
-*Modify Existing Report (6 steps):*
+*Modify Existing Report (5 steps):*
 - Flexible navigation: users can click any step circle to jump directly to that step
 - No validation required for navigation - users can skip steps and return later
 - Configuration-driven questionnaire via modifyReportConfig.json
-- Step 3 "Other report parameters" uses tabs to organize: Report Context, Report Parameters, Edge Cases
+- Step 3 "Other report parameters" uses tabs to organize: Report Context, Report Parameters, Edge Cases, Acceptance and Validation
 - File upload support for current/desired report versions
 - ZIP bundle generation with DOCX, Markdown, uploaded files, and config JSON
 - Delivery channels: DBO, PSWA, Portal, Tmon

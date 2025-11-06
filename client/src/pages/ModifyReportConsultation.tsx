@@ -379,7 +379,7 @@ export default function ModifyReportConsultation() {
         return (
           <div className="space-y-4">
             <Tabs defaultValue={question.tabs?.[0]?.id || ''} className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 {question.tabs?.map(tab => (
                   <TabsTrigger key={tab.id} value={tab.id}>
                     {tab.label}
@@ -419,7 +419,7 @@ export default function ModifyReportConsultation() {
   const progress = ((currentStep + 1) / config.steps.length) * 100;
   const currentStepConfig = config.steps[currentStep];
   const isLastStep = currentStep === config.steps.length - 1;
-  const isConclusionPage = currentStepConfig.id === 'step6';
+  const isConclusionPage = currentStepConfig.id === 'step5';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
