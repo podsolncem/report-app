@@ -93,10 +93,10 @@ function generateChangeRequestMarkdown(formData: any): string {
   if (formData.fieldChanges) {
     const fc = formData.fieldChanges;
     
-    // Check if there's any actual field changes data
-    const hasModified = fc.modified && (Object.keys(fc.modified.fields || {}).length > 0 || Object.keys(fc.modified.inputs || {}).length > 0);
-    const hasRemoved = fc.removed && ((fc.removed.fields && fc.removed.fields.length > 0) || (fc.removed.inputs && fc.removed.inputs.length > 0));
-    const hasAdded = fc.added && ((fc.added.fields && fc.added.fields.length > 0) || (fc.added.filters && fc.added.filters.length > 0));
+    // Check if there's any actual field changes data (using correct property names from frontend)
+    const hasModified = fc.modifyFields && (Object.keys(fc.modifyFields.fields || {}).length > 0 || Object.keys(fc.modifyFields.inputs || {}).length > 0);
+    const hasRemoved = fc.removeFields && ((fc.removeFields.fields && fc.removeFields.fields.length > 0) || (fc.removeFields.inputs && fc.removeFields.inputs.length > 0));
+    const hasAdded = fc.addFields && fc.addFields.length > 0;
     
     // Only add section if there's actual content
     if (hasModified || hasRemoved || hasAdded) {
@@ -104,55 +104,46 @@ function generateChangeRequestMarkdown(formData: any): string {
     
       // Modified fields
       if (hasModified) {
-      markdown += `### Modified Fields\n\n`;
-      if (fc.modified.fields) {
-        Object.entries(fc.modified.fields).forEach(([fieldId, newValue]: [string, any]) => {
-          markdown += `- **${fieldId}**: ${newValue}\n`;
-        });
+        markdown += `### Modified Fields\n\n`;
+        if (fc.modifyFields.fields) {
+          Object.entries(fc.modifyFields.fields).forEach(([fieldId, newValue]: [string, any]) => {
+            markdown += `- **${fieldId}**: ${newValue}\n`;
+          });
+        }
+        if (fc.modifyFields.inputs) {
+          Object.entries(fc.modifyFields.inputs).forEach(([inputId, newValue]: [string, any]) => {
+            markdown += `- **${inputId}**: ${newValue}\n`;
+          });
+        }
+        markdown += `\n`;
       }
-      if (fc.modified.inputs) {
-        Object.entries(fc.modified.inputs).forEach(([inputId, newValue]: [string, any]) => {
-          markdown += `- **${inputId}**: ${newValue}\n`;
-        });
-      }
-      markdown += `\n`;
-    }
     
-    // Removed fields
-    if (fc.removed && ((fc.removed.fields && fc.removed.fields.length > 0) || (fc.removed.inputs && fc.removed.inputs.length > 0))) {
-      markdown += `### Removed Fields\n\n`;
-      if (fc.removed.fields) {
-        fc.removed.fields.forEach((fieldId: string) => {
-          markdown += `- ${fieldId}\n`;
-        });
+      // Removed fields
+      if (hasRemoved) {
+        markdown += `### Removed Fields\n\n`;
+        if (fc.removeFields.fields) {
+          fc.removeFields.fields.forEach((fieldId: string) => {
+            markdown += `- ${fieldId}\n`;
+          });
+        }
+        if (fc.removeFields.inputs) {
+          fc.removeFields.inputs.forEach((inputId: string) => {
+            markdown += `- ${inputId}\n`;
+          });
+        }
+        markdown += `\n`;
       }
-      if (fc.removed.inputs) {
-        fc.removed.inputs.forEach((inputId: string) => {
-          markdown += `- ${inputId}\n`;
-        });
-      }
-      markdown += `\n`;
-    }
     
-    // Added fields
-    if (fc.added && ((fc.added.fields && fc.added.fields.length > 0) || (fc.added.filters && fc.added.filters.length > 0))) {
-      markdown += `### Added Fields\n\n`;
-      if (fc.added.fields) {
-        fc.added.fields.forEach((field: any) => {
+      // Added fields
+      if (hasAdded) {
+        markdown += `### Added Fields\n\n`;
+        fc.addFields.forEach((field: any) => {
           markdown += `- **${field.name}**`;
           if (field.description) markdown += `: ${field.description}`;
           markdown += `\n`;
         });
+        markdown += `\n`;
       }
-      if (fc.added.filters) {
-        fc.added.filters.forEach((filter: any) => {
-          markdown += `- **${filter.name}** (Filter)`;
-          if (filter.description) markdown += `: ${filter.description}`;
-          markdown += `\n`;
-        });
-      }
-      markdown += `\n`;
-    }
     }
   }
 
@@ -308,10 +299,10 @@ async function generateChangeRequestDocx(formData: any): Promise<Document> {
   if (formData.fieldChanges) {
     const fc = formData.fieldChanges;
     
-    // Check if there's any actual field changes data
-    const hasModified = fc.modified && (Object.keys(fc.modified.fields || {}).length > 0 || Object.keys(fc.modified.inputs || {}).length > 0);
-    const hasRemoved = fc.removed && ((fc.removed.fields && fc.removed.fields.length > 0) || (fc.removed.inputs && fc.removed.inputs.length > 0));
-    const hasAdded = fc.added && ((fc.added.fields && fc.added.fields.length > 0) || (fc.added.filters && fc.added.filters.length > 0));
+    // Check if there's any actual field changes data (using correct property names from frontend)
+    const hasModified = fc.modifyFields && (Object.keys(fc.modifyFields.fields || {}).length > 0 || Object.keys(fc.modifyFields.inputs || {}).length > 0);
+    const hasRemoved = fc.removeFields && ((fc.removeFields.fields && fc.removeFields.fields.length > 0) || (fc.removeFields.inputs && fc.removeFields.inputs.length > 0));
+    const hasAdded = fc.addFields && fc.addFields.length > 0;
     
     // Only add section if there's actual content
     if (hasModified || hasRemoved || hasAdded) {
@@ -325,41 +316,41 @@ async function generateChangeRequestDocx(formData: any): Promise<Document> {
 
       // Modified fields
       if (hasModified) {
-      paragraphs.push(
-        new Paragraph({
-          text: "Modified Fields",
-          heading: HeadingLevel.HEADING_3,
-          spacing: { before: 100, after: 50 },
-        })
-      );
-      
-      if (fc.modified.fields) {
-        Object.entries(fc.modified.fields).forEach(([fieldId, newValue]: [string, any]) => {
-          paragraphs.push(
-            new Paragraph({
-              children: [
-                new TextRun({ text: `${fieldId}: `, bold: true }),
-                new TextRun(String(newValue)),
-              ],
-              spacing: { after: 50 },
-            })
-          );
-        });
-      }
-      
-      if (fc.modified.inputs) {
-        Object.entries(fc.modified.inputs).forEach(([inputId, newValue]: [string, any]) => {
-          paragraphs.push(
-            new Paragraph({
-              children: [
-                new TextRun({ text: `${inputId}: `, bold: true }),
-                new TextRun(String(newValue)),
-              ],
-              spacing: { after: 50 },
-            })
-          );
-        });
-      }
+        paragraphs.push(
+          new Paragraph({
+            text: "Modified Fields",
+            heading: HeadingLevel.HEADING_3,
+            spacing: { before: 100, after: 50 },
+          })
+        );
+        
+        if (fc.modifyFields.fields) {
+          Object.entries(fc.modifyFields.fields).forEach(([fieldId, newValue]: [string, any]) => {
+            paragraphs.push(
+              new Paragraph({
+                children: [
+                  new TextRun({ text: `${fieldId}: `, bold: true }),
+                  new TextRun(String(newValue)),
+                ],
+                spacing: { after: 50 },
+              })
+            );
+          });
+        }
+        
+        if (fc.modifyFields.inputs) {
+          Object.entries(fc.modifyFields.inputs).forEach(([inputId, newValue]: [string, any]) => {
+            paragraphs.push(
+              new Paragraph({
+                children: [
+                  new TextRun({ text: `${inputId}: `, bold: true }),
+                  new TextRun(String(newValue)),
+                ],
+                spacing: { after: 50 },
+              })
+            );
+          });
+        }
       }
 
       // Removed fields
@@ -372,8 +363,8 @@ async function generateChangeRequestDocx(formData: any): Promise<Document> {
           })
         );
         
-        if (fc.removed.fields) {
-          fc.removed.fields.forEach((fieldId: string) => {
+        if (fc.removeFields.fields) {
+          fc.removeFields.fields.forEach((fieldId: string) => {
             paragraphs.push(
               new Paragraph({
                 text: `• ${fieldId}`,
@@ -383,8 +374,8 @@ async function generateChangeRequestDocx(formData: any): Promise<Document> {
           });
         }
         
-        if (fc.removed.inputs) {
-          fc.removed.inputs.forEach((inputId: string) => {
+        if (fc.removeFields.inputs) {
+          fc.removeFields.inputs.forEach((inputId: string) => {
             paragraphs.push(
               new Paragraph({
                 text: `• ${inputId}`,
@@ -405,35 +396,18 @@ async function generateChangeRequestDocx(formData: any): Promise<Document> {
           })
         );
         
-        if (fc.added.fields) {
-          fc.added.fields.forEach((field: any) => {
-            paragraphs.push(
-              new Paragraph({
-                children: [
-                  new TextRun({ text: `• `, bold: false }),
-                  new TextRun({ text: field.name, bold: true }),
-                  ...(field.description ? [new TextRun(`: ${field.description}`)] : []),
-                ],
-                spacing: { after: 50 },
-              })
-            );
-          });
-        }
-        
-        if (fc.added.filters) {
-          fc.added.filters.forEach((filter: any) => {
-            paragraphs.push(
-              new Paragraph({
-                children: [
-                  new TextRun({ text: `• `, bold: false }),
-                  new TextRun({ text: `${filter.name} (Filter)`, bold: true }),
-                  ...(filter.description ? [new TextRun(`: ${filter.description}`)] : []),
-                ],
-                spacing: { after: 50 },
-              })
-            );
-          });
-        }
+        fc.addFields.forEach((field: any) => {
+          paragraphs.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: `• `, bold: false }),
+                new TextRun({ text: field.name, bold: true }),
+                ...(field.description ? [new TextRun(`: ${field.description}`)] : []),
+              ],
+              spacing: { after: 50 },
+            })
+          );
+        });
       }
     }
   }

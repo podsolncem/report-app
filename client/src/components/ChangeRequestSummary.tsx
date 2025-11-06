@@ -12,17 +12,15 @@ export default function ChangeRequestSummary({ formData }: ChangeRequestSummaryP
   const selectedReport = bundle?.reports.find(r => r.report_id === formData.reportName);
   const fieldChanges = formData.fieldChanges || {};
   
-  const hasModifiedFields = fieldChanges.modified && 
-    ((fieldChanges.modified.fields && Object.keys(fieldChanges.modified.fields).length > 0) ||
-     (fieldChanges.modified.inputs && Object.keys(fieldChanges.modified.inputs).length > 0));
+  const hasModifiedFields = fieldChanges.modifyFields && 
+    ((fieldChanges.modifyFields.fields && Object.keys(fieldChanges.modifyFields.fields).length > 0) ||
+     (fieldChanges.modifyFields.inputs && Object.keys(fieldChanges.modifyFields.inputs).length > 0));
   
-  const hasRemovedFields = fieldChanges.removed && 
-    ((fieldChanges.removed.fields && fieldChanges.removed.fields.length > 0) ||
-     (fieldChanges.removed.inputs && fieldChanges.removed.inputs.length > 0));
+  const hasRemovedFields = fieldChanges.removeFields && 
+    ((fieldChanges.removeFields.fields && fieldChanges.removeFields.fields.length > 0) ||
+     (fieldChanges.removeFields.inputs && fieldChanges.removeFields.inputs.length > 0));
   
-  const hasAddedFields = fieldChanges.added && 
-    ((fieldChanges.added.fields && fieldChanges.added.fields.length > 0) ||
-     (fieldChanges.added.filters && fieldChanges.added.filters.length > 0));
+  const hasAddedFields = fieldChanges.addFields && fieldChanges.addFields.length > 0;
 
   return (
     <div className="space-y-6">
@@ -84,13 +82,13 @@ export default function ChangeRequestSummary({ formData }: ChangeRequestSummaryP
                 <span className="text-sm font-medium">Modified Fields</span>
               </div>
               <div className="ml-6 space-y-1">
-                {fieldChanges.modified.fields && Object.entries(fieldChanges.modified.fields).map(([fieldId, newValue]: [string, any]) => (
+                {fieldChanges.modifyFields?.fields && Object.entries(fieldChanges.modifyFields.fields).map(([fieldId, newValue]: [string, any]) => (
                   <div key={fieldId} className="text-sm">
                     <span className="text-muted-foreground">{fieldId}:</span>{" "}
                     <span>{newValue}</span>
                   </div>
                 ))}
-                {fieldChanges.modified.inputs && Object.entries(fieldChanges.modified.inputs).map(([inputId, newValue]: [string, any]) => (
+                {fieldChanges.modifyFields?.inputs && Object.entries(fieldChanges.modifyFields.inputs).map(([inputId, newValue]: [string, any]) => (
                   <div key={inputId} className="text-sm">
                     <span className="text-muted-foreground">{inputId}:</span>{" "}
                     <span>{newValue}</span>
@@ -107,12 +105,12 @@ export default function ChangeRequestSummary({ formData }: ChangeRequestSummaryP
                 <span className="text-sm font-medium">Removed Fields</span>
               </div>
               <div className="ml-6 space-y-1">
-                {fieldChanges.removed.fields && fieldChanges.removed.fields.map((fieldId: string) => (
+                {fieldChanges.removeFields?.fields && fieldChanges.removeFields.fields.map((fieldId: string) => (
                   <div key={fieldId} className="text-sm text-muted-foreground">
                     {fieldId}
                   </div>
                 ))}
-                {fieldChanges.removed.inputs && fieldChanges.removed.inputs.map((inputId: string) => (
+                {fieldChanges.removeFields?.inputs && fieldChanges.removeFields.inputs.map((inputId: string) => (
                   <div key={inputId} className="text-sm text-muted-foreground">
                     {inputId}
                   </div>
@@ -128,19 +126,11 @@ export default function ChangeRequestSummary({ formData }: ChangeRequestSummaryP
                 <span className="text-sm font-medium">Added Fields</span>
               </div>
               <div className="ml-6 space-y-2">
-                {fieldChanges.added.fields && fieldChanges.added.fields.map((field: any, idx: number) => (
+                {fieldChanges.addFields?.map((field: any, idx: number) => (
                   <div key={idx} className="text-sm">
                     <div className="font-medium">{field.name}</div>
                     {field.description && (
                       <div className="text-muted-foreground text-xs">{field.description}</div>
-                    )}
-                  </div>
-                ))}
-                {fieldChanges.added.filters && fieldChanges.added.filters.map((filter: any, idx: number) => (
-                  <div key={idx} className="text-sm">
-                    <div className="font-medium">{filter.name} (Filter)</div>
-                    {filter.description && (
-                      <div className="text-muted-foreground text-xs">{filter.description}</div>
                     )}
                   </div>
                 ))}
