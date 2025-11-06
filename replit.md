@@ -48,7 +48,6 @@ Preferred communication style: Simple, everyday language.
   - Report switching correctly clears old values and loads new values to prevent stale validation state
   - Defensive null handling prevents crashes when bundle fields are missing or undefined
   - Explicit multiSelect flags in config for output_format and delivery_channel ensure correct behavior with empty arrays
-  - Restored frequency parameter as regular single-choice question (not bundle-backed)
 - Implemented mutual exclusion between field modification and removal:
   - FieldChangeTabs now extracts modified/removed field IDs and passes them as excluded lists to both selectors
   - FieldModificationSelector disables fields/inputs marked for removal with visual feedback (greyed out, warning message)
