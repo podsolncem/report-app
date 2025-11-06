@@ -40,6 +40,15 @@ Preferred communication style: Simple, everyday language.
 - Moved "Upload desired output example" section from step 2 (Describe) to step 3 (Detail)
 - Replaced ComparisonTable with FieldAdditionBuilder in "Add new fields" tab for simpler field/filter addition with name and description only
 - Updated report dropdown in "Choose" step to display full report name without truncation using multi-line layout
+- Implemented dynamic bundle field loading for Detail step (Context, Parameters, Edge Cases, Acceptance tabs):
+  - Created BundleFieldSelector component that reads field options and current values from uploaded bundle data
+  - Auto-detects single-select vs multi-select based on bundle schema (array values = multi-select)
+  - All Detail tab questions now use bundle-field type with bundleFieldPath configuration
+  - Form state automatically pre-populates with bundle's current values when report is selected
+  - Report switching correctly clears old values and loads new values to prevent stale validation state
+  - Defensive null handling prevents crashes when bundle fields are missing or undefined
+  - Explicit multiSelect flags in config for output_format and delivery_channel ensure correct behavior with empty arrays
+  - Restored frequency parameter as regular single-choice question (not bundle-backed)
 
 ## System Architecture
 
