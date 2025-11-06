@@ -306,7 +306,7 @@ export default function ModifyReportConsultation() {
       case 'textarea':
         return (
           <div className="space-y-2">
-            <label className="text-sm font-medium flex items-center gap-1">
+            <label className={`${question.id === 'changeDescription' ? 'text-xs' : 'text-sm'} font-medium flex items-center gap-1`}>
               {question.label}
               {question.required && <span className="text-red-500">*</span>}
             </label>
