@@ -336,7 +336,7 @@ export default function ModifyReportConsultation() {
               </div>
             ) : (
               <Select value={value || ''} onValueChange={(val) => updateFormData(question.id, val)}>
-                <SelectTrigger className="h-auto min-h-[40px]">
+                <SelectTrigger className="h-auto min-h-[40px] [&>span]:line-clamp-none [&>span]:whitespace-normal">
                   <SelectValue placeholder="Select a report...">
                     {selectedReport && (
                       <div className="text-left py-1">
