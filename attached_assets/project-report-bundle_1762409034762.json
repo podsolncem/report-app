@@ -1,0 +1,112 @@
+{
+  "bundle_name": "IPS_Detailed_Transactions",
+  "version": "1.0",
+  "created_by": "Analytics Team",
+  "created_date": "2025-11-06",
+  "reports": [
+    {
+      "report_id": "IPS_DET_TXN_V1",
+      "report_name": "Detailed Transactions Report",
+      "category": "Payments",
+      "description": "Detailed payment rows for a given internal account and clearing session.",
+      "data_source": {
+        "type": "oracle_function",
+        "schema": "IPS",
+        "name": "F_RP_DET_TRANS_REP",
+        "returns": "CLOB_CSV",
+        "output_filename_pattern": "detailed_trans_rpt_s{p_sess_id}_{p_partic_code}.csv"
+      },
+      "execution": {
+        "call_style": "named_params",
+        "csv": { "delimiter": ",", "header": true, "quote": "\"" }
+      },
+      "context": {
+        "category": {
+          "value": "Operational",
+          "options": ["Regulatory", "Operational", "Analytical"]
+        },
+        "purpose": {
+          "value": "For internal monitoring",
+          "options": ["For external regulator", "For internal monitoring", "For management analytics", "Other"]
+        },
+
+      "parameters": {        
+        "output_format": {
+          "name": "Output Format",  
+          "value": ["Excel"],
+          "options": ["Excel", "PDF", "CSV"]
+        },
+        "delivery_channel": {
+          "value": ["Portal"],
+          "options": ["DBO", "PSWA", "Portal", "Tmon"]
+        },
+        "data_depth": {
+          "name": "Maximum data depth",  
+          "value": "Full history",
+          "options": ["Today", "Last week", "Last month", "Full history"]
+        },
+        "allowed_generation_time": {
+          "value": "1–5 minutes",
+          "options": ["1–5 minutes", "5–10 minutes", "No preference"]
+        }
+      },
+      
+      "edge_cases": {
+        "if_no_data_found": {
+          "name": "if no data found",  
+          "value": "Show message \"No Data Available\"",
+          "options": ["Show message \"No Data Available\"", "Generate empty file", "Do not generate the report"]
+        },
+        "if_dataset_too_large": {
+          "name": "if dataset is too large",  
+          "value": "Split into pages/parts",
+          "options": ["Truncate data to a fixed limit", "Split into pages/parts", "No limit (generate all)"]
+        }
+      },
+      "acceptance": {
+        "success_criteria": {
+          "name": "Success Criteria",  
+          "value": "Column order matches specification",
+          "options": ["Column order matches specification", "Filters and parameters applied as provided", "File name matches pattern","Generation time within selected limit"]
+        }
+      },
+      "inputs": [
+        { "param": "p_acc_code", "label": "Internal Account Code", "type": "string", "required": true },
+        { "param": "p_sess_id", "label": "Clearing Session ID", "type": "number", "required": true },
+        { "param": "p_bank_op_code", "label": "Instrument Type (Bank Operation Code)", "type": "string", "required": false },
+        { "param": "p_ttc", "label": "Transaction Type Code", "type": "string", "required": false },
+        { "param": "p_payment_status", "label": "Payment Status", "type": "enum", "required": false, "options": ["Posted", "Declined", "Rejected", "Returned"] },
+        { "param": "p_partic_code", "label": "Participant Code (BIC)", "type": "string", "required": true }
+      ],
+      "fields": [
+        { "order": 1,  "id": "payment_reference",       "label": "Payment Reference",          "type": "string" },
+        { "order": 2,  "id": "clearing_session_id",     "label": "Clearing Session ID",        "type": "number" },
+        { "order": 3,  "id": "clearing_session_status", "label": "Clearing Session Status",    "type": "enum",   "options": ["Waiting","Settled","Partial","Rejected"] },
+        { "order": 4,  "id": "instruction_id",          "label": "Instruction ID",             "type": "string" },
+        { "order": 5,  "id": "transaction_id",          "label": "Transaction ID",             "type": "string" },
+        { "order": 6,  "id": "endtoend",                "label": "End To End",                 "type": "string" },
+        { "order": 7,  "id": "payment_value_date",      "label": "Payment Value Date",         "type": "date" },
+        { "order": 8,  "id": "payment_timestamp",       "label": "Payment Value Timestamp",    "type": "datetime" },
+        { "order": 9,  "id": "amount",                  "label": "Amount",                     "type": "number", "format": "decimal(18,2)" },
+        { "order": 10, "id": "currency",                "label": "Currency",                   "type": "string" },
+        { "order": 11, "id": "debtor_person_name",      "label": "Debtor Person Name",         "type": "string" },
+        { "order": 12, "id": "debtor_account",          "label": "Debtor Account",             "type": "string" },
+        { "order": 13, "id": "creditor_person_name",    "label": "Creditor Person Name",       "type": "string" },
+        { "order": 14, "id": "creditor_account",        "label": "Creditor Account",           "type": "string" },
+        { "order": 15, "id": "debtor_agent_BIC",        "label": "Debtor Agent BIC",           "type": "string" },
+        { "order": 16, "id": "creditor_agent_BIC",      "label": "Creditor Agent BIC",         "type": "string" },
+        { "order": 17, "id": "payment_status",          "label": "Payment Status",             "type": "enum",   "options": ["Posted","Declined","Rejected","Returned"] },
+        { "order": 18, "id": "reject_reason",           "label": "Reject Reason",              "type": "string", "nullable": true },
+        { "order": 19, "id": "transaction_type_code",   "label": "Transaction Type Code",      "type": "string" },
+        { "order": 20, "id": "instrument_type",         "label": "Instrument Type",            "type": "string" },
+        { "order": 21, "id": "payment_type",            "label": "Payment Type",               "type": "enum",   "options": ["PAYMENT","RETURN","102NRTBTCH","102NRTSMPL","102NRTBTRT","102NRTRTRN"] },
+        { "order": 22, "id": "payment_direction",       "label": "Payment Direction",          "type": "enum",   "options": ["CREDIT","DEBIT"] }
+      ],
+      "ui": {
+        "primary_filters": ["p_acc_code", "p_sess_id", "p_payment_status"],
+        "export": ["CSV", "XLSX", "PDF", "BI dashboard"],
+        "tabs": ["Context", "Parameters", "Edge Cases", "Acceptance"]
+      }
+    }
+  ]
+}
