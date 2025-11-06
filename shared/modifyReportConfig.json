@@ -89,15 +89,6 @@
       "description": "Tell me what needs to be changed and provide an example of the desired result.",
       "questions": [
         {
-          "id": "desiredOutputFile",
-          "label": "Upload desired output example",
-          "type": "file-upload",
-          "required": false,
-          "accept": [".xlsx", ".xls", ".csv", ".pdf"],
-          "maxSize": 10485760,
-          "description": "Upload an example of the desired output (Excel, CSV, or PDF, max 10MB)"
-        },
-        {
           "id": "fieldChanges",
           "label": "Define field changes",
           "type": "field-changes-tabs",
@@ -109,6 +100,15 @@
           "type": "textarea",
           "required": false,
           "placeholder": "e.g., Add column Fee Amount, modify Total formula"
+        },
+        {
+          "id": "desiredOutputFile",
+          "label": "Upload desired output example",
+          "type": "file-upload",
+          "required": false,
+          "accept": [".xlsx", ".xls", ".csv", ".pdf"],
+          "maxSize": 10485760,
+          "description": "Upload an example of the desired output (Excel, CSV, or PDF, max 10MB)"
         }
       ]
     },
