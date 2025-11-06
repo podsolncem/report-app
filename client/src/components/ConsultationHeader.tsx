@@ -1,5 +1,7 @@
 import ThemeToggle from "./ThemeToggle";
-import { FileText } from "lucide-react";
+import { FileText, Home } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
 
 export default function ConsultationHeader() {
   return (
@@ -19,7 +21,15 @@ export default function ConsultationHeader() {
               </p>
             </div>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-3">
+            <Link href="/">
+              <Button variant="outline" size="sm" className="gap-2">
+                <Home className="w-4 h-4" />
+                Home
+              </Button>
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </div>
     </header>

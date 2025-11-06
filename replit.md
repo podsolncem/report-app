@@ -19,6 +19,16 @@ The system helps users define:
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+**November 6, 2025:**
+- Updated home page to display both flow options directly: "Create New Report" and "Modify Existing Report" as side-by-side cards
+- Simplified tab names in "Other report parameters": Context, Parameters, Edge Cases, Acceptance
+- Added "No changes planned" checkbox to step 3 for quick skip option
+- Removed "Formula" column from "Add new fields" comparison table
+- Added minimum height to field change tabs to prevent file upload field from jumping when switching tabs
+- Added "Home" button to header for easy navigation back to the start screen
+
 ## System Architecture
 
 ### Frontend Architecture
