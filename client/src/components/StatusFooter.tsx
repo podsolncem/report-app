@@ -25,9 +25,10 @@ export default function StatusFooter() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
           <div className="flex items-center justify-between">
             <span className="text-sm text-green-700 dark:text-green-400 font-medium">
-              ✓ Bundle: {bundle.bundle_name}
-              {selectedReport && (
-                <span className="ml-2">→ Report: {selectedReport.report_name}</span>
+              {selectedReport ? (
+                <>✓ {selectedReport.report_name}</>
+              ) : (
+                <>✓ Bundle: {bundle.bundle_name}</>
               )}
             </span>
             {isHomePage && (
