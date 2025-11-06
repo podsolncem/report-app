@@ -38,6 +38,7 @@ Preferred communication style: Simple, everyday language.
 - Implemented FieldRemovalSelector component in the "Remove fields" tab with checkbox selection, red highlighting for items marked for removal, and selection counter for clear visual feedback
 - Moved "Briefly describe the change" section to the top of step 2 (Describe) and made the label slightly smaller (text-xs)
 - Moved "Upload desired output example" section from step 2 (Describe) to step 3 (Detail)
+- Replaced ComparisonTable with FieldAdditionBuilder in "Add new fields" tab for simpler field/filter addition with name and description only
 
 ## System Architecture
 
