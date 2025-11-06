@@ -383,24 +383,6 @@ export default function ModifyReportConsultation() {
           </div>
         );
 
-      case 'field-modification-selector':
-        return (
-          <div className="space-y-2">
-            <label className="text-sm font-medium flex items-center gap-1">
-              {question.label}
-              {question.required && <span className="text-red-500">*</span>}
-            </label>
-            {question.description && (
-              <p className="text-sm text-muted-foreground">{question.description}</p>
-            )}
-            <FieldModificationSelector
-              value={value || { fields: {}, inputs: {} }}
-              onChange={(val) => updateFormData(question.id, val)}
-              selectedReportId={formData.reportName || ''}
-            />
-          </div>
-        );
-
       case 'field-changes-tabs':
         return (
           <div className="space-y-2">
