@@ -14,6 +14,7 @@ import StepIndicator from "@/components/StepIndicator";
 import FileUpload from "@/components/FileUpload";
 import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTable";
 import FieldChangeTabs from "@/components/FieldChangeTabs";
+import FieldModificationSelector from "@/components/FieldModificationSelector";
 import { useToast } from "@/hooks/use-toast";
 import { useBundle } from "@/contexts/BundleContext";
 
@@ -378,6 +379,24 @@ export default function ModifyReportConsultation() {
               value={value || []}
               onChange={(rows) => updateFormData(question.id, rows)}
               sections={question.sections || []}
+            />
+          </div>
+        );
+
+      case 'field-modification-selector':
+        return (
+          <div className="space-y-2">
+            <label className="text-sm font-medium flex items-center gap-1">
+              {question.label}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            {question.description && (
+              <p className="text-sm text-muted-foreground">{question.description}</p>
+            )}
+            <FieldModificationSelector
+              value={value || { fields: {}, inputs: {} }}
+              onChange={(val) => updateFormData(question.id, val)}
+              selectedReportId={formData.reportName || ''}
             />
           </div>
         );
