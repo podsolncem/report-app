@@ -643,6 +643,7 @@ export default function ModifyReportConsultation() {
             {!isLastStep && (
               <Button
                 onClick={handleNext}
+                disabled={!canProceed()}
               >
                 Next
                 <ArrowRight className="w-4 h-4 ml-2" />
