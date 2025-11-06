@@ -2,17 +2,19 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTable";
 import ExistingFieldsForm from "@/components/ExistingFieldsForm";
+import FieldModificationSelector from "@/components/FieldModificationSelector";
 
 interface FieldChangeTabsProps {
   value: {
     addFields?: ComparisonRow[];
-    modifyFields?: any[];
+    modifyFields?: { fields: Record<string, string>; inputs: Record<string, string> };
     removeFields?: any[];
   };
   onChange: (value: any) => void;
+  selectedReportId: string;
 }
 
-export default function FieldChangeTabs({ value, onChange }: FieldChangeTabsProps) {
+export default function FieldChangeTabs({ value, onChange, selectedReportId }: FieldChangeTabsProps) {
   const [activeTab, setActiveTab] = useState("add");
 
   const comparisonSections = [
@@ -27,10 +29,10 @@ export default function FieldChangeTabs({ value, onChange }: FieldChangeTabsProp
     });
   };
 
-  const handleModifyFieldsChange = (fields: any[]) => {
+  const handleModifyFieldsChange = (modifyData: { fields: Record<string, string>; inputs: Record<string, string> }) => {
     onChange({
       ...value,
-      modifyFields: fields
+      modifyFields: modifyData
     });
   };
 
@@ -58,10 +60,10 @@ export default function FieldChangeTabs({ value, onChange }: FieldChangeTabsProp
       </TabsContent>
 
       <TabsContent value="modify" className="mt-6 min-h-[400px]">
-        <ExistingFieldsForm
-          value={value.modifyFields || []}
+        <FieldModificationSelector
+          value={value.modifyFields || { fields: {}, inputs: {} }}
           onChange={handleModifyFieldsChange}
-          mode="modify"
+          selectedReportId={selectedReportId}
         />
       </TabsContent>
 

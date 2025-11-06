@@ -22,13 +22,6 @@
       "description": "Tell me what needs to be changed and provide an example of the desired result.",
       "questions": [
         {
-          "id": "modifyFields",
-          "label": "Modify existing fields and parameters",
-          "type": "field-modification-selector",
-          "required": false,
-          "description": "Select which fields or input parameters you want to modify and describe the changes"
-        },
-        {
           "id": "fieldChanges",
           "label": "Define field changes",
           "type": "field-changes-tabs",
