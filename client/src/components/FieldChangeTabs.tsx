@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTable";
-import ExistingFieldsForm from "@/components/ExistingFieldsForm";
 import FieldModificationSelector from "@/components/FieldModificationSelector";
+import FieldRemovalSelector from "@/components/FieldRemovalSelector";
 
 interface FieldChangeTabsProps {
   value: {
     addFields?: ComparisonRow[];
     modifyFields?: { fields: Record<string, string>; inputs: Record<string, string> };
-    removeFields?: any[];
+    removeFields?: { fields: string[]; inputs: string[] };
   };
   onChange: (value: any) => void;
   selectedReportId: string;
@@ -36,10 +36,10 @@ export default function FieldChangeTabs({ value, onChange, selectedReportId }: F
     });
   };
 
-  const handleRemoveFieldsChange = (fields: any[]) => {
+  const handleRemoveFieldsChange = (removalData: { fields: string[]; inputs: string[] }) => {
     onChange({
       ...value,
-      removeFields: fields
+      removeFields: removalData
     });
   };
 
@@ -68,10 +68,10 @@ export default function FieldChangeTabs({ value, onChange, selectedReportId }: F
       </TabsContent>
 
       <TabsContent value="remove" className="mt-6 min-h-[400px]">
-        <ExistingFieldsForm
-          value={value.removeFields || []}
+        <FieldRemovalSelector
+          value={value.removeFields || { fields: [], inputs: [] }}
           onChange={handleRemoveFieldsChange}
-          mode="remove"
+          selectedReportId={selectedReportId}
         />
       </TabsContent>
     </Tabs>
