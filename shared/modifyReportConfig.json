@@ -33,6 +33,20 @@
           "type": "textarea",
           "required": false,
           "placeholder": "e.g., Add column Fee Amount, modify Total formula"
+        }
+      ]
+    },
+    {
+      "id": "step3",
+      "title": "Detail",
+      "description": "Define the context and parameters for this report.",
+      "questions": [
+        {
+          "id": "modifyFields",
+          "label": "Modify existing fields and parameters",
+          "type": "field-modification-selector",
+          "required": false,
+          "description": "Select which fields or input parameters you want to modify and describe the changes"
         },
         {
           "id": "desiredOutputFile",
@@ -42,14 +56,7 @@
           "accept": [".xlsx", ".xls", ".csv", ".pdf"],
           "maxSize": 10485760,
           "description": "Upload an example of the desired output (Excel, CSV, or PDF, max 10MB)"
-        }
-      ]
-    },
-    {
-      "id": "step3",
-      "title": "Detail",
-      "description": "Define the context and parameters for this report.",
-      "questions": [
+        },
         {
           "id": "noChangesPlanned",
           "label": "No changes planned",
