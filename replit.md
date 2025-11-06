@@ -110,7 +110,9 @@ Preferred communication style: Simple, everyday language.
 - Flexible navigation: users can click any step circle to jump directly to that step
 - No validation required for navigation - users can skip steps and return later
 - Configuration-driven questionnaire via modifyReportConfig.json
-- Step 3 "Other report parameters" uses tabs to organize: Report Context, Report Parameters, Edge Cases, Acceptance and Validation
+- Step 3 "Other report parameters" features:
+  - "No changes planned" checkbox for quick skip option
+  - 4 tabs with simplified names: Context, Parameters, Edge Cases, Acceptance
 - File upload support for current/desired report versions
 - ZIP bundle generation with DOCX, Markdown, uploaded files, and config JSON
 - Delivery channels: DBO, PSWA, Portal, Tmon
