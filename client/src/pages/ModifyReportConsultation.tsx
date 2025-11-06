@@ -534,19 +534,21 @@ export default function ModifyReportConsultation() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 pb-16">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="mb-8">
+        <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold mb-2">{config.title}</h1>
           <p className="text-muted-foreground">{config.description}</p>
         </div>
 
         <ProgressBar progress={progress} />
 
-        <div className="mt-8 mb-6 flex justify-center">
-          <StepIndicator
-            steps={config.steps.map((s, idx) => ({ id: idx + 1, label: s.title }))}
-            currentStep={currentStep + 1}
-            onStepClick={handleStepClick}
-          />
+        <div className="mt-8 mb-6 text-center">
+          <div className="inline-block">
+            <StepIndicator
+              steps={config.steps.map((s, idx) => ({ id: idx + 1, label: s.title }))}
+              currentStep={currentStep + 1}
+              onStepClick={handleStepClick}
+            />
+          </div>
         </div>
 
         <AnimatePresence mode="wait">
