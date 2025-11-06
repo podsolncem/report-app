@@ -87,7 +87,7 @@ export default function JsonUploadZone({ onValidBundle, onReset }: JsonUploadZon
 
   if (uploadStatus === 'success' && uploadedBundle) {
     return (
-      <div className="w-full max-w-2xl mx-auto mb-8 p-8 border-2 border-green-500 rounded-2xl bg-green-50 dark:bg-green-950/20">
+      <div className="w-full max-w-3xl mx-auto mb-8 p-6 border-2 border-green-500 rounded-2xl bg-green-50 dark:bg-green-950/20">
         <div className="flex items-center justify-center mb-4">
           <div className="w-16 h-16 rounded-full bg-green-500 flex items-center justify-center">
             <Check className="w-10 h-10 text-white" />
@@ -110,13 +110,13 @@ export default function JsonUploadZone({ onValidBundle, onReset }: JsonUploadZon
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto mb-8">
+    <div className="w-full max-w-3xl mx-auto mb-8">
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`
-          relative p-12 border-2 border-dashed rounded-2xl transition-all
+          relative p-8 border-2 border-dashed rounded-2xl transition-all
           ${isDragging 
             ? 'border-primary bg-primary/5 scale-105' 
             : uploadStatus === 'error'
