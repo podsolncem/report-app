@@ -23,6 +23,8 @@ Preferred communication style: Simple, everyday language.
 
 **November 6, 2025:**
 - Updated home page to display both flow options directly: "Create New Report" and "Modify Existing Report" as side-by-side cards
+- "Create New Report" is always available (no bundle required)
+- "Modify Existing Report" requires bundle upload - displays disabled state with clear messaging when no bundle is uploaded
 - Simplified tab names in "Other report parameters": Context, Parameters, Edge Cases, Acceptance
 - Added "No changes planned" checkbox to step 3 for quick skip option
 - Removed "Formula" column from "Add new fields" comparison table
