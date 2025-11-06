@@ -15,6 +15,7 @@ import FileUpload from "@/components/FileUpload";
 import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTable";
 import FieldChangeTabs from "@/components/FieldChangeTabs";
 import FieldModificationSelector from "@/components/FieldModificationSelector";
+import BundleFieldSelector from "@/components/BundleFieldSelector";
 import { useToast } from "@/hooks/use-toast";
 import { useBundle } from "@/contexts/BundleContext";
 
@@ -50,6 +51,8 @@ interface Question {
   dataSource?: string;
   sections?: Section[];
   tabs?: Tab[];
+  bundleFieldPath?: string;
+  multiSelect?: boolean;
   showIf?: {
     field: string;
     notEquals?: string;
@@ -79,6 +82,64 @@ export default function ModifyReportConsultation() {
   useEffect(() => {
     loadConfiguration();
   }, []);
+
+  useEffect(() => {
+    if (!bundle || !config || !formData.reportName) return;
+
+    const selectedReport = bundle.reports.find(r => r.report_id === formData.reportName);
+    if (!selectedReport) return;
+
+    const bundleFieldIds: string[] = [];
+    const bundleFieldValues: Record<string, any> = {};
+
+    config.steps.forEach(step => {
+      step.questions.forEach(question => {
+        if (question.type === 'bundle-field' && question.bundleFieldPath) {
+          bundleFieldIds.push(question.id);
+          const pathParts = question.bundleFieldPath.split('.');
+          let currentData: any = selectedReport;
+          
+          for (const part of pathParts) {
+            currentData = currentData?.[part];
+          }
+          
+          if (currentData && currentData.value !== undefined) {
+            bundleFieldValues[question.id] = currentData.value;
+          } else {
+            bundleFieldValues[question.id] = question.multiSelect ? [] : '';
+          }
+        }
+        
+        if (question.type === 'tabbed-questions' && question.tabs) {
+          question.tabs.forEach(tab => {
+            tab.questions.forEach(subQuestion => {
+              if (subQuestion.type === 'bundle-field' && subQuestion.bundleFieldPath) {
+                bundleFieldIds.push(subQuestion.id);
+                const pathParts = subQuestion.bundleFieldPath.split('.');
+                let currentData: any = selectedReport;
+                
+                for (const part of pathParts) {
+                  currentData = currentData?.[part];
+                }
+                
+                if (currentData && currentData.value !== undefined) {
+                  bundleFieldValues[subQuestion.id] = currentData.value;
+                } else {
+                  bundleFieldValues[subQuestion.id] = subQuestion.multiSelect ? [] : '';
+                }
+              }
+            });
+          });
+        }
+      });
+    });
+
+    setFormData(prev => {
+      const newData = { ...prev };
+      bundleFieldIds.forEach(id => delete newData[id]);
+      return { ...newData, ...bundleFieldValues };
+    });
+  }, [bundle, config, formData.reportName]);
 
   const loadConfiguration = async () => {
     try {
@@ -284,6 +345,19 @@ export default function ModifyReportConsultation() {
               </div>
             </div>
           </div>
+        );
+
+      case 'bundle-field':
+        return (
+          <BundleFieldSelector
+            selectedReportId={formData.reportName || ''}
+            fieldPath={question.bundleFieldPath || ''}
+            label={question.label}
+            value={value || (question.multiSelect ? [] : '')}
+            onChange={(newValue) => updateFormData(question.id, newValue)}
+            required={question.required}
+            multiSelect={question.multiSelect}
+          />
         );
 
       case 'text':

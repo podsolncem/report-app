@@ -70,53 +70,16 @@
                 {
                   "id": "reportCategory",
                   "label": "Select report category",
-                  "type": "single-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {
-                      "value": "regulatory",
-                      "label": "Regulatory",
-                      "description": "Reports required for compliance and regulatory purposes"
-                    },
-                    {
-                      "value": "operational",
-                      "label": "Operational",
-                      "description": "Day-to-day operational reports"
-                    },
-                    {
-                      "value": "analytical",
-                      "label": "Analytical",
-                      "description": "Business intelligence and analytical reports"
-                    }
-                  ]
+                  "bundleFieldPath": "context.category"
                 },
                 {
                   "id": "reportPurpose",
                   "label": "Select report purpose",
-                  "type": "single-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {
-                      "value": "external-regulator",
-                      "label": "For external regulator",
-                      "description": "Submitted to regulatory bodies"
-                    },
-                    {
-                      "value": "internal-monitoring",
-                      "label": "For internal monitoring",
-                      "description": "Internal tracking and monitoring"
-                    },
-                    {
-                      "value": "management-analytics",
-                      "label": "For management analytics",
-                      "description": "Executive and management decision support"
-                    },
-                    {
-                      "value": "other",
-                      "label": "Other",
-                      "description": "Other purposes"
-                    }
-                  ]
+                  "bundleFieldPath": "context.purpose"
                 }
               ]
             },
@@ -140,49 +103,32 @@
                 {
                   "id": "outputFormat",
                   "label": "Output format",
-                  "type": "single-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {"value": "excel", "label": "Excel"},
-                    {"value": "pdf", "label": "PDF"},
-                    {"value": "csv", "label": "CSV"},
-                    {"value": "bi-dashboard", "label": "BI dashboard"}
-                  ]
+                  "bundleFieldPath": "parameters.output_format",
+                  "multiSelect": true
                 },
                 {
                   "id": "deliveryChannel",
                   "label": "Delivery channel",
-                  "type": "multi-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {"value": "dbo", "label": "DBO"},
-                    {"value": "pswa", "label": "PSWA"},
-                    {"value": "portal", "label": "Portal"},
-                    {"value": "tmon", "label": "Tmon"}
-                  ]
+                  "bundleFieldPath": "parameters.delivery_channel",
+                  "multiSelect": true
                 },
                 {
                   "id": "dataDepth",
                   "label": "Data depth",
-                  "type": "single-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {"value": "today", "label": "Today"},
-                    {"value": "last-week", "label": "Last week"},
-                    {"value": "last-month", "label": "Last month"},
-                    {"value": "full-history", "label": "Full history"}
-                  ]
+                  "bundleFieldPath": "parameters.data_depth"
                 },
                 {
                   "id": "generationTime",
                   "label": "Allowed generation time",
-                  "type": "single-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {"value": "1-5", "label": "1–5 minutes"},
-                    {"value": "5-10", "label": "5–10 minutes"},
-                    {"value": "no-preference", "label": "No preference"}
-                  ]
+                  "bundleFieldPath": "parameters.allowed_generation_time"
                 }
               ]
             },
@@ -193,24 +139,16 @@
                 {
                   "id": "noDataBehavior",
                   "label": "If no data found",
-                  "type": "single-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {"value": "show-message", "label": "Show message \"No Data Available\""},
-                    {"value": "empty-file", "label": "Generate empty file"},
-                    {"value": "no-report", "label": "Do not generate the report"}
-                  ]
+                  "bundleFieldPath": "edge_cases.if_no_data_found"
                 },
                 {
                   "id": "largeDatasetBehavior",
                   "label": "If dataset is too large",
-                  "type": "single-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {"value": "truncate", "label": "Truncate data to a fixed limit"},
-                    {"value": "split", "label": "Split into pages/parts"},
-                    {"value": "no-limit", "label": "No limit (generate all)"}
-                  ]
+                  "bundleFieldPath": "edge_cases.if_dataset_too_large"
                 }
               ]
             },
@@ -221,13 +159,9 @@
                 {
                   "id": "validationMethod",
                   "label": "Validation method",
-                  "type": "multi-choice",
+                  "type": "bundle-field",
                   "required": true,
-                  "options": [
-                    {"value": "compare-versions", "label": "Compare with current version"},
-                    {"value": "check-totals", "label": "Check control totals (checksum)"},
-                    {"value": "visual-review", "label": "Visual layout review"}
-                  ]
+                  "bundleFieldPath": "acceptance.success_criteria"
                 }
               ]
             }
