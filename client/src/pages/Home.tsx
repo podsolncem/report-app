@@ -1,11 +1,24 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, FileEdit, FilePlus } from "lucide-react";
 import { Link } from "wouter";
+import JsonUploadZone from "@/components/JsonUploadZone";
+import type { ReportBundle } from "@shared/bundleSchema";
 
 export default function Home() {
+  const [uploadedBundle, setUploadedBundle] = useState<ReportBundle | null>(null);
+
+  const handleValidBundle = (bundle: ReportBundle) => {
+    setUploadedBundle(bundle);
+  };
+
+  const handleResetBundle = () => {
+    setUploadedBundle(null);
+  };
+
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background flex items-center justify-center py-12">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4">
             Report Consultation Assistant
@@ -15,6 +28,8 @@ export default function Home() {
             Generate comprehensive report specifications through a simple guided consultation.
           </p>
         </div>
+
+        <JsonUploadZone onValidBundle={handleValidBundle} onReset={handleResetBundle} />
 
         <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
           <Link href="/consultation">

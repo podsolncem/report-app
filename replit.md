@@ -29,6 +29,7 @@ Preferred communication style: Simple, everyday language.
 - Added minimum height to field change tabs to prevent file upload field from jumping when switching tabs
 - Added "Home" button to header for easy navigation back to the start screen
 - Renamed step circles to shorter labels: Choose, Describe, Detail, Contact, Conclude
+- Added drag-and-drop JSON upload zone on home screen for Customer Report Bundle with schema validation
 
 ## System Architecture
 
