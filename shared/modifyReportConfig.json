@@ -89,53 +89,6 @@
       "description": "Tell me what needs to be changed and provide an example of the desired result.",
       "questions": [
         {
-          "id": "changeTypes",
-          "label": "Select change type (check all that apply)",
-          "type": "multi-choice",
-          "required": true,
-          "options": [
-            {
-              "value": "add-fields",
-              "label": "Add new fields"
-            },
-            {
-              "value": "modify-fields",
-              "label": "Modify existing fields"
-            },
-            {
-              "value": "remove-fields",
-              "label": "Remove unnecessary fields"
-            },
-            {
-              "value": "add-filters",
-              "label": "Add filters"
-            },
-            {
-              "value": "modify-filters",
-              "label": "Modify filters"
-            },
-            {
-              "value": "modify-calculations",
-              "label": "Modify existing calculations or formulas"
-            },
-            {
-              "value": "change-format",
-              "label": "Change output format (Excel/PDF/BI)"
-            },
-            {
-              "value": "other",
-              "label": "Other"
-            }
-          ]
-        },
-        {
-          "id": "changeDescription",
-          "label": "Briefly describe the change",
-          "type": "textarea",
-          "required": true,
-          "placeholder": "e.g., Add column Fee Amount, modify Total formula"
-        },
-        {
           "id": "desiredOutputFile",
           "label": "Upload desired output example",
           "type": "file-upload",
@@ -149,6 +102,13 @@
           "label": "Define field changes",
           "type": "field-changes-tabs",
           "required": false
+        },
+        {
+          "id": "changeDescription",
+          "label": "Briefly describe the change",
+          "type": "textarea",
+          "required": false,
+          "placeholder": "e.g., Add column Fee Amount, modify Total formula"
         }
       ]
     },
