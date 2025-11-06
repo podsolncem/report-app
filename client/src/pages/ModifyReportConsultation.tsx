@@ -55,7 +55,8 @@ interface Question {
   multiSelect?: boolean;
   showIf?: {
     field: string;
-    notEquals?: string;
+    equals?: any;
+    notEquals?: any;
   };
 }
 
@@ -182,11 +183,11 @@ export default function ModifyReportConsultation() {
       // Check if this question should be shown based on showIf condition
       if (question.showIf) {
         const fieldValue = formData[question.showIf.field];
-        if (question.showIf.notEquals && fieldValue === question.showIf.notEquals) {
-          continue; // Skip validation if field should be hidden
+        if (question.showIf.equals !== undefined && fieldValue !== question.showIf.equals) {
+          continue; // Skip validation if field should be hidden (equals condition not met)
         }
-        if (!question.showIf.notEquals && fieldValue !== question.showIf.field) {
-          continue; // Skip if condition not met
+        if (question.showIf.notEquals !== undefined && fieldValue === question.showIf.notEquals) {
+          continue; // Skip validation if field should be hidden (notEquals condition met)
         }
       }
 
@@ -244,8 +245,11 @@ export default function ModifyReportConsultation() {
   const renderQuestion = (question: Question) => {
     if (question.showIf) {
       const fieldValue = formData[question.showIf.field];
-      if (question.showIf.notEquals && fieldValue === question.showIf.notEquals) {
-        return null;
+      if (question.showIf.equals !== undefined && fieldValue !== question.showIf.equals) {
+        return null; // Hide if equals condition not met
+      }
+      if (question.showIf.notEquals !== undefined && fieldValue === question.showIf.notEquals) {
+        return null; // Hide if notEquals condition met
       }
     }
 

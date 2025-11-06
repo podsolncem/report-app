@@ -42,20 +42,24 @@
       "description": "Define the context and parameters for this report.",
       "questions": [
         {
+          "id": "newLayoutNeeded",
+          "label": "New layout needed",
+          "type": "checkbox",
+          "required": false,
+          "description": "Check this if the report needs a new layout design"
+        },
+        {
           "id": "desiredOutputFile",
           "label": "Upload desired output example",
           "type": "file-upload",
           "required": false,
           "accept": [".xlsx", ".xls", ".csv", ".pdf"],
           "maxSize": 10485760,
-          "description": "Upload an example of the desired output (Excel, CSV, or PDF, max 10MB)"
-        },
-        {
-          "id": "noChangesPlanned",
-          "label": "No changes planned",
-          "type": "checkbox",
-          "required": false,
-          "description": "Check this if no changes are planned for these parameters"
+          "description": "Upload an example of the desired output (Excel, CSV, or PDF, max 10MB)",
+          "showIf": {
+            "field": "newLayoutNeeded",
+            "equals": true
+          }
         },
         {
           "id": "otherParameters",

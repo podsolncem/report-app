@@ -55,6 +55,12 @@ Preferred communication style: Simple, everyday language.
   - Prevents users from accidentally marking a field for both modification and removal
   - Clear amber warning messages indicate why a field is disabled
   - State synchronization ensures toggling off in one tab immediately re-enables in the other tab
+- Updated Detail step configuration:
+  - Removed "No changes planned" checkbox
+  - Added "New layout needed" checkbox
+  - "Upload desired output example" now shows conditionally only when "New layout needed" is checked
+  - Enhanced showIf logic to support both "equals" and "notEquals" conditions for better conditional rendering
+- Removed frequency field from Parameters tab (not present in bundle data)
 
 ## System Architecture
 
