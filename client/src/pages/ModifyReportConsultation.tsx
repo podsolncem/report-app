@@ -15,6 +15,7 @@ import FileUpload from "@/components/FileUpload";
 import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTable";
 import FieldChangeTabs from "@/components/FieldChangeTabs";
 import { useToast } from "@/hooks/use-toast";
+import { useBundle } from "@/contexts/BundleContext";
 
 interface ModifyConfig {
   title: string;
@@ -65,18 +66,10 @@ interface Section {
   label: string;
 }
 
-interface ExistingReport {
-  id: string;
-  name: string;
-  workplaces: string[];
-  category: string;
-  description: string;
-}
-
 export default function ModifyReportConsultation() {
   const { toast } = useToast();
+  const { bundle } = useBundle();
   const [config, setConfig] = useState<ModifyConfig | null>(null);
-  const [existingReports, setExistingReports] = useState<ExistingReport[]>([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
@@ -88,16 +81,9 @@ export default function ModifyReportConsultation() {
 
   const loadConfiguration = async () => {
     try {
-      const [configRes, reportsRes] = await Promise.all([
-        fetch('/api/modify-report-config'),
-        fetch('/api/existing-reports')
-      ]);
-
+      const configRes = await fetch('/api/modify-report-config');
       const configData = await configRes.json();
-      const reportsData = await reportsRes.json();
-
       setConfig(configData);
-      setExistingReports(reportsData);
     } catch (error) {
       console.error('Failed to load configuration:', error);
     } finally {
@@ -333,29 +319,38 @@ export default function ModifyReportConsultation() {
         );
 
       case 'report-dropdown':
+        const bundleReports = bundle?.reports || [];
         return (
           <div className="space-y-2">
             <label className="text-sm font-medium flex items-center gap-1">
               {question.label}
               {question.required && <span className="text-red-500">*</span>}
             </label>
-            <Select value={value || ''} onValueChange={(val) => updateFormData(question.id, val)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a report..." />
-              </SelectTrigger>
-              <SelectContent>
-                {existingReports.map(report => (
-                  <SelectItem key={report.id} value={report.id}>
-                    <div>
-                      <div>{report.name}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {report.workplaces.join(', ')}
+            {bundleReports.length === 0 ? (
+              <div className="p-4 border rounded-lg bg-muted/30 text-center">
+                <p className="text-sm text-muted-foreground">
+                  No reports found. Please upload a bundle on the home screen first.
+                </p>
+              </div>
+            ) : (
+              <Select value={value || ''} onValueChange={(val) => updateFormData(question.id, val)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a report..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {bundleReports.map(report => (
+                    <SelectItem key={report.report_id} value={report.report_id}>
+                      <div>
+                        <div>{report.report_name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {report.category}
+                        </div>
                       </div>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
         );
 

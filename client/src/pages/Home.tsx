@@ -1,19 +1,19 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, FileEdit, FilePlus } from "lucide-react";
 import { Link } from "wouter";
 import JsonUploadZone from "@/components/JsonUploadZone";
+import { useBundle } from "@/contexts/BundleContext";
 import type { ReportBundle } from "@shared/bundleSchema";
 
 export default function Home() {
-  const [uploadedBundle, setUploadedBundle] = useState<ReportBundle | null>(null);
+  const { setBundle } = useBundle();
 
   const handleValidBundle = (bundle: ReportBundle) => {
-    setUploadedBundle(bundle);
+    setBundle(bundle);
   };
 
   const handleResetBundle = () => {
-    setUploadedBundle(null);
+    setBundle(null);
   };
 
   return (

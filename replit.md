@@ -30,6 +30,10 @@ Preferred communication style: Simple, everyday language.
 - Added "Home" button to header for easy navigation back to the start screen
 - Renamed step circles to shorter labels: Choose, Describe, Detail, Contact, Conclude
 - Added drag-and-drop JSON upload zone on home screen for Customer Report Bundle with schema validation
+- Created BundleContext with sessionStorage persistence to share uploaded bundle data across pages
+- Modified "Choose" step dropdown to show reports from uploaded bundle (bundle.reports[].report_name)
+- Removed "Upload current version" file upload from Choose step
+- Bundle data persists across page navigation within the same session
 
 ## System Architecture
 
