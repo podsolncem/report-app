@@ -39,6 +39,7 @@ Preferred communication style: Simple, everyday language.
 - Moved "Briefly describe the change" section to the top of step 2 (Describe) and made the label slightly smaller (text-xs) and textarea height reduced to 80px
 - Moved "Upload desired output example" section from step 2 (Describe) to step 3 (Detail)
 - Replaced ComparisonTable with FieldAdditionBuilder in "Add new fields" tab for simpler field/filter addition with name and description only
+- Updated report dropdown in "Choose" step to display full report name without truncation using multi-line layout
 
 ## System Architecture
 

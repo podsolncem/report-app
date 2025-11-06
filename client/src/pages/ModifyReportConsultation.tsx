@@ -321,6 +321,7 @@ export default function ModifyReportConsultation() {
 
       case 'report-dropdown':
         const bundleReports = bundle?.reports || [];
+        const selectedReport = bundleReports.find(r => r.report_id === value);
         return (
           <div className="space-y-2">
             <label className="text-sm font-medium flex items-center gap-1">
@@ -335,8 +336,15 @@ export default function ModifyReportConsultation() {
               </div>
             ) : (
               <Select value={value || ''} onValueChange={(val) => updateFormData(question.id, val)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a report..." />
+                <SelectTrigger className="h-auto min-h-[40px]">
+                  <SelectValue placeholder="Select a report...">
+                    {selectedReport && (
+                      <div className="text-left py-1">
+                        <div className="font-normal">{selectedReport.report_name}</div>
+                        <div className="text-xs text-muted-foreground">{selectedReport.category}</div>
+                      </div>
+                    )}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {bundleReports.map(report => (
