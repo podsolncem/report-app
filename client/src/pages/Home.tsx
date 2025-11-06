@@ -67,7 +67,7 @@ export default function Home() {
               </div>
             </Link>
           ) : (
-            <div className="p-8 border-2 border-dashed rounded-2xl bg-muted/30 opacity-60 cursor-not-allowed h-full flex flex-col items-center text-center">
+            <div className="p-8 border-2 border-dashed rounded-2xl bg-muted/30 opacity-60 cursor-not-allowed h-full flex flex-col items-center text-center pointer-events-none select-none">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <FileEdit className="w-8 h-8 text-muted-foreground" />
               </div>
