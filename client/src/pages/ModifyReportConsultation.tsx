@@ -314,7 +314,7 @@ export default function ModifyReportConsultation() {
               placeholder={question.placeholder}
               value={value || ''}
               onChange={(e) => updateFormData(question.id, e.target.value)}
-              className="min-h-[120px]"
+              className={question.id === 'changeDescription' ? 'min-h-[80px]' : 'min-h-[120px]'}
             />
           </div>
         );

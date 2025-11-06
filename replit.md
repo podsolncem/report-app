@@ -36,7 +36,7 @@ Preferred communication style: Simple, everyday language.
 - Bundle data persists across page navigation within the same session
 - Implemented FieldModificationSelector component integrated into the "Modify fields" tab within "Define field changes" section for selecting and modifying existing report fields and input parameters with collapsible card UI and progressive disclosure
 - Implemented FieldRemovalSelector component in the "Remove fields" tab with checkbox selection, red highlighting for items marked for removal, and selection counter for clear visual feedback
-- Moved "Briefly describe the change" section to the top of step 2 (Describe) and made the label slightly smaller (text-xs)
+- Moved "Briefly describe the change" section to the top of step 2 (Describe) and made the label slightly smaller (text-xs) and textarea height reduced to 80px
 - Moved "Upload desired output example" section from step 2 (Describe) to step 3 (Detail)
 - Replaced ComparisonTable with FieldAdditionBuilder in "Add new fields" tab for simpler field/filter addition with name and description only
 
