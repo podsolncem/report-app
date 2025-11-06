@@ -5,7 +5,7 @@ const fieldSchema = z.object({
   order: z.number(),
   id: z.string(),
   label: z.string(),
-  type: z.enum(["string", "number", "date", "datetime", "enum"]),
+  type: z.enum(["string", "number", "date", "datetime"]),
   format: z.string().optional(),
   nullable: z.boolean().optional(),
   options: z.array(z.string()).optional(),
@@ -15,7 +15,7 @@ const fieldSchema = z.object({
 const inputSchema = z.object({
   param: z.string(),
   label: z.string(),
-  type: z.enum(["string", "number", "enum"]),
+  type: z.enum(["string", "number", "date"]),
   required: z.boolean(),
   options: z.array(z.string()).optional(),
 });

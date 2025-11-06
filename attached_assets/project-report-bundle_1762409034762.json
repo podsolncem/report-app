@@ -75,13 +75,13 @@
         { "param": "p_sess_id", "label": "Clearing Session ID", "type": "number", "required": true },
         { "param": "p_bank_op_code", "label": "Instrument Type (Bank Operation Code)", "type": "string", "required": false },
         { "param": "p_ttc", "label": "Transaction Type Code", "type": "string", "required": false },
-        { "param": "p_payment_status", "label": "Payment Status", "type": "enum", "required": false, "options": ["Posted", "Declined", "Rejected", "Returned"] },
+        { "param": "p_payment_status", "label": "Payment Status", "type": "string", "required": false, "options": ["Posted", "Declined", "Rejected", "Returned"] },
         { "param": "p_partic_code", "label": "Participant Code (BIC)", "type": "string", "required": true }
       ],
       "fields": [
         { "order": 1,  "id": "payment_reference",       "label": "Payment Reference",          "type": "string" },
         { "order": 2,  "id": "clearing_session_id",     "label": "Clearing Session ID",        "type": "number" },
-        { "order": 3,  "id": "clearing_session_status", "label": "Clearing Session Status",    "type": "enum",   "options": ["Waiting","Settled","Partial","Rejected"] },
+        { "order": 3,  "id": "clearing_session_status", "label": "Clearing Session Status",    "type": "string",   "options": ["Waiting","Settled","Partial","Rejected"] },
         { "order": 4,  "id": "instruction_id",          "label": "Instruction ID",             "type": "string" },
         { "order": 5,  "id": "transaction_id",          "label": "Transaction ID",             "type": "string" },
         { "order": 6,  "id": "endtoend",                "label": "End To End",                 "type": "string" },
@@ -95,12 +95,12 @@
         { "order": 14, "id": "creditor_account",        "label": "Creditor Account",           "type": "string" },
         { "order": 15, "id": "debtor_agent_BIC",        "label": "Debtor Agent BIC",           "type": "string" },
         { "order": 16, "id": "creditor_agent_BIC",      "label": "Creditor Agent BIC",         "type": "string" },
-        { "order": 17, "id": "payment_status",          "label": "Payment Status",             "type": "enum",   "options": ["Posted","Declined","Rejected","Returned"] },
+        { "order": 17, "id": "payment_status",          "label": "Payment Status",             "type": "string",   "options": ["Posted","Declined","Rejected","Returned"] },
         { "order": 18, "id": "reject_reason",           "label": "Reject Reason",              "type": "string", "nullable": true },
         { "order": 19, "id": "transaction_type_code",   "label": "Transaction Type Code",      "type": "string" },
         { "order": 20, "id": "instrument_type",         "label": "Instrument Type",            "type": "string" },
-        { "order": 21, "id": "payment_type",            "label": "Payment Type",               "type": "enum",   "options": ["PAYMENT","RETURN","102NRTBTCH","102NRTSMPL","102NRTBTRT","102NRTRTRN"] },
-        { "order": 22, "id": "payment_direction",       "label": "Payment Direction",          "type": "enum",   "options": ["CREDIT","DEBIT"] }
+        { "order": 21, "id": "payment_type",            "label": "Payment Type",               "type": "string",   "options": ["PAYMENT","RETURN","102NRTBTCH","102NRTSMPL","102NRTBTRT","102NRTRTRN"] },
+        { "order": 22, "id": "payment_direction",       "label": "Payment Direction",          "type": "string",   "options": ["CREDIT","DEBIT"] }
       ],
       "ui": {
         "primary_filters": ["p_acc_code", "p_sess_id", "p_payment_status"],
