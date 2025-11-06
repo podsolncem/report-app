@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, ArrowRight, Download, Loader2 } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
@@ -28,6 +29,12 @@ interface Step {
   questions: Question[];
 }
 
+interface Tab {
+  id: string;
+  label: string;
+  questions: Question[];
+}
+
 interface Question {
   id: string;
   label: string;
@@ -40,6 +47,7 @@ interface Question {
   maxSize?: number;
   dataSource?: string;
   sections?: Section[];
+  tabs?: Tab[];
   showIf?: {
     field: string;
     notEquals?: string;
@@ -367,6 +375,30 @@ export default function ModifyReportConsultation() {
           </div>
         );
 
+      case 'tabbed-questions':
+        return (
+          <div className="space-y-4">
+            <Tabs defaultValue={question.tabs?.[0]?.id || ''} className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                {question.tabs?.map(tab => (
+                  <TabsTrigger key={tab.id} value={tab.id}>
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              {question.tabs?.map(tab => (
+                <TabsContent key={tab.id} value={tab.id} className="space-y-6 mt-6">
+                  {tab.questions.map(subQuestion => (
+                    <div key={subQuestion.id}>
+                      {renderQuestion(subQuestion)}
+                    </div>
+                  ))}
+                </TabsContent>
+              ))}
+            </Tabs>
+          </div>
+        );
+
       default:
         return (
           <div className="p-4 border border-yellow-500 rounded-lg bg-yellow-50 dark:bg-yellow-900/20">
@@ -387,7 +419,7 @@ export default function ModifyReportConsultation() {
   const progress = ((currentStep + 1) / config.steps.length) * 100;
   const currentStepConfig = config.steps[currentStep];
   const isLastStep = currentStep === config.steps.length - 1;
-  const isConclusionPage = currentStepConfig.id === 'step9';
+  const isConclusionPage = currentStepConfig.id === 'step6';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">

@@ -4,64 +4,6 @@
   "steps": [
     {
       "id": "step1",
-      "title": "Report Context",
-      "description": "Let's start by identifying what kind of report you want to modify.",
-      "questions": [
-        {
-          "id": "reportCategory",
-          "label": "Select report category",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {
-              "value": "regulatory",
-              "label": "Regulatory",
-              "description": "Reports required for compliance and regulatory purposes"
-            },
-            {
-              "value": "operational",
-              "label": "Operational",
-              "description": "Day-to-day operational reports"
-            },
-            {
-              "value": "analytical",
-              "label": "Analytical",
-              "description": "Business intelligence and analytical reports"
-            }
-          ]
-        },
-        {
-          "id": "reportPurpose",
-          "label": "Select report purpose",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {
-              "value": "external-regulator",
-              "label": "For external regulator",
-              "description": "Submitted to regulatory bodies"
-            },
-            {
-              "value": "internal-monitoring",
-              "label": "For internal monitoring",
-              "description": "Internal tracking and monitoring"
-            },
-            {
-              "value": "management-analytics",
-              "label": "For management analytics",
-              "description": "Executive and management decision support"
-            },
-            {
-              "value": "other",
-              "label": "Other",
-              "description": "Other purposes"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "step2",
       "title": "Identify Existing Report",
       "description": "Please select the report to be modified and upload the current example file.",
       "questions": [
@@ -84,7 +26,7 @@
       ]
     },
     {
-      "id": "step3",
+      "id": "step2",
       "title": "Describe the Change",
       "description": "Tell me what needs to be changed and provide an example of the desired result.",
       "questions": [
@@ -113,121 +55,173 @@
       ]
     },
     {
-      "id": "step4",
-      "title": "Report Fields",
-      "description": "Define the specific field changes you need in the report.",
+      "id": "step3",
+      "title": "Other report parameters",
+      "description": "Define the context and parameters for this report.",
       "questions": [
         {
-          "id": "reportFields",
-          "label": "Describe field changes",
-          "type": "comparison-table",
+          "id": "otherParameters",
+          "label": "Report configuration",
+          "type": "tabbed-questions",
           "required": false,
-          "sections": [
-            {"id": "fields", "label": "Fields"},
-            {"id": "formulas", "label": "Formula"},
-            {"id": "filters", "label": "Filters"}
+          "tabs": [
+            {
+              "id": "context",
+              "label": "Report Context",
+              "questions": [
+                {
+                  "id": "reportCategory",
+                  "label": "Select report category",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {
+                      "value": "regulatory",
+                      "label": "Regulatory",
+                      "description": "Reports required for compliance and regulatory purposes"
+                    },
+                    {
+                      "value": "operational",
+                      "label": "Operational",
+                      "description": "Day-to-day operational reports"
+                    },
+                    {
+                      "value": "analytical",
+                      "label": "Analytical",
+                      "description": "Business intelligence and analytical reports"
+                    }
+                  ]
+                },
+                {
+                  "id": "reportPurpose",
+                  "label": "Select report purpose",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {
+                      "value": "external-regulator",
+                      "label": "For external regulator",
+                      "description": "Submitted to regulatory bodies"
+                    },
+                    {
+                      "value": "internal-monitoring",
+                      "label": "For internal monitoring",
+                      "description": "Internal tracking and monitoring"
+                    },
+                    {
+                      "value": "management-analytics",
+                      "label": "For management analytics",
+                      "description": "Executive and management decision support"
+                    },
+                    {
+                      "value": "other",
+                      "label": "Other",
+                      "description": "Other purposes"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "parameters",
+              "label": "Report Parameters",
+              "questions": [
+                {
+                  "id": "frequency",
+                  "label": "Frequency",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "daily", "label": "Daily"},
+                    {"value": "weekly", "label": "Weekly"},
+                    {"value": "monthly", "label": "Monthly"},
+                    {"value": "on-demand", "label": "On demand"},
+                    {"value": "real-time", "label": "Real time"}
+                  ]
+                },
+                {
+                  "id": "outputFormat",
+                  "label": "Output format",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "excel", "label": "Excel"},
+                    {"value": "pdf", "label": "PDF"},
+                    {"value": "csv", "label": "CSV"},
+                    {"value": "bi-dashboard", "label": "BI dashboard"}
+                  ]
+                },
+                {
+                  "id": "deliveryChannel",
+                  "label": "Delivery channel",
+                  "type": "multi-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "dbo", "label": "DBO"},
+                    {"value": "pswa", "label": "PSWA"},
+                    {"value": "portal", "label": "Portal"},
+                    {"value": "tmon", "label": "Tmon"}
+                  ]
+                },
+                {
+                  "id": "dataDepth",
+                  "label": "Data depth",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "today", "label": "Today"},
+                    {"value": "last-week", "label": "Last week"},
+                    {"value": "last-month", "label": "Last month"},
+                    {"value": "full-history", "label": "Full history"}
+                  ]
+                },
+                {
+                  "id": "generationTime",
+                  "label": "Allowed generation time",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "1-5", "label": "1–5 minutes"},
+                    {"value": "5-10", "label": "5–10 minutes"},
+                    {"value": "no-preference", "label": "No preference"}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "edgeCases",
+              "label": "Edge Cases",
+              "questions": [
+                {
+                  "id": "noDataBehavior",
+                  "label": "If no data found",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "show-message", "label": "Show message \"No Data Available\""},
+                    {"value": "empty-file", "label": "Generate empty file"},
+                    {"value": "no-report", "label": "Do not generate the report"}
+                  ]
+                },
+                {
+                  "id": "largeDatasetBehavior",
+                  "label": "If dataset is too large",
+                  "type": "single-choice",
+                  "required": true,
+                  "options": [
+                    {"value": "truncate", "label": "Truncate data to a fixed limit"},
+                    {"value": "split", "label": "Split into pages/parts"},
+                    {"value": "no-limit", "label": "No limit (generate all)"}
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
-      "id": "step5",
-      "title": "Report Parameters",
-      "description": "Now, let's define how and when this report should be generated.",
-      "questions": [
-        {
-          "id": "frequency",
-          "label": "Frequency",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {"value": "daily", "label": "Daily"},
-            {"value": "weekly", "label": "Weekly"},
-            {"value": "monthly", "label": "Monthly"},
-            {"value": "on-demand", "label": "On demand"},
-            {"value": "real-time", "label": "Real time"}
-          ]
-        },
-        {
-          "id": "outputFormat",
-          "label": "Output format",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {"value": "excel", "label": "Excel"},
-            {"value": "pdf", "label": "PDF"},
-            {"value": "csv", "label": "CSV"},
-            {"value": "bi-dashboard", "label": "BI dashboard"}
-          ]
-        },
-        {
-          "id": "deliveryChannel",
-          "label": "Delivery channel",
-          "type": "multi-choice",
-          "required": true,
-          "options": [
-            {"value": "dbo", "label": "DBO"},
-            {"value": "pswa", "label": "PSWA"},
-            {"value": "portal", "label": "Portal"},
-            {"value": "tmon", "label": "Tmon"}
-          ]
-        },
-        {
-          "id": "dataDepth",
-          "label": "Data depth",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {"value": "today", "label": "Today"},
-            {"value": "last-week", "label": "Last week"},
-            {"value": "last-month", "label": "Last month"},
-            {"value": "full-history", "label": "Full history"}
-          ]
-        },
-        {
-          "id": "generationTime",
-          "label": "Allowed generation time",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {"value": "1-5", "label": "1–5 minutes"},
-            {"value": "5-10", "label": "5–10 minutes"},
-            {"value": "no-preference", "label": "No preference"}
-          ]
-        }
-      ]
-    },
-    {
-      "id": "step6",
-      "title": "Edge Cases and Limits",
-      "description": "How should the system behave in special situations?",
-      "questions": [
-        {
-          "id": "noDataBehavior",
-          "label": "If no data found",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {"value": "show-message", "label": "Show message \"No Data Available\""},
-            {"value": "empty-file", "label": "Generate empty file"},
-            {"value": "no-report", "label": "Do not generate the report"}
-          ]
-        },
-        {
-          "id": "largeDatasetBehavior",
-          "label": "If dataset is too large",
-          "type": "single-choice",
-          "required": true,
-          "options": [
-            {"value": "truncate", "label": "Truncate data to a fixed limit"},
-            {"value": "split", "label": "Split into pages/parts"},
-            {"value": "no-limit", "label": "No limit (generate all)"}
-          ]
-        }
-      ]
-    },
-    {
-      "id": "step7",
+      "id": "step4",
       "title": "Responsible Person",
       "description": "Who is responsible for this change?",
       "questions": [
@@ -248,7 +242,7 @@
       ]
     },
     {
-      "id": "step8",
+      "id": "step5",
       "title": "Acceptance and Validation",
       "description": "How will you confirm the new report works correctly?",
       "questions": [
@@ -266,7 +260,7 @@
       ]
     },
     {
-      "id": "step9",
+      "id": "step6",
       "title": "Conclusion",
       "description": "All inputs will be compiled into a structured package including DOCX, Markdown summary, and uploaded files.",
       "questions": []
