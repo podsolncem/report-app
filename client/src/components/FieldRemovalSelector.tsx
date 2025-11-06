@@ -13,12 +13,14 @@ interface FieldRemovalSelectorProps {
   value?: FieldRemovalData;
   onChange: (value: FieldRemovalData) => void;
   selectedReportId: string;
+  excludedFields?: { fields: string[]; inputs: string[] };
 }
 
 export default function FieldRemovalSelector({
   value = { fields: [], inputs: [] },
   onChange,
   selectedReportId,
+  excludedFields = { fields: [], inputs: [] },
 }: FieldRemovalSelectorProps) {
   const { bundle } = useBundle();
   const [selectedFields, setSelectedFields] = useState<Set<string>>(
@@ -100,6 +102,9 @@ export default function FieldRemovalSelector({
 
   const totalSelected = selectedFields.size + selectedInputs.size;
 
+  const isFieldExcluded = (fieldId: string) => excludedFields.fields.includes(fieldId);
+  const isInputExcluded = (inputParam: string) => excludedFields.inputs.includes(inputParam);
+
   return (
     <div className="space-y-6">
       {totalSelected > 0 && (
@@ -114,33 +119,48 @@ export default function FieldRemovalSelector({
         <div className="space-y-3">
           <h3 className="text-lg font-semibold">Fields</h3>
           <div className="space-y-2">
-            {selectedReport.fields.map((field) => (
-              <div
-                key={field.id}
-                className={`border rounded-lg p-4 transition-colors ${
-                  selectedFields.has(field.id)
-                    ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800'
-                    : 'bg-card hover:bg-accent/5'
-                }`}
-              >
+            {selectedReport.fields.map((field) => {
+              const isExcluded = isFieldExcluded(field.id);
+              return (
+                <div
+                  key={field.id}
+                  className={`border rounded-lg p-4 transition-colors ${
+                    isExcluded
+                      ? 'bg-muted/30 opacity-60 cursor-not-allowed'
+                      : selectedFields.has(field.id)
+                      ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800'
+                      : 'bg-card hover:bg-accent/5'
+                  }`}
+                >
                 <div className="flex items-center gap-3">
                   <Checkbox
                     id={`field-${field.id}`}
                     checked={selectedFields.has(field.id)}
-                    onCheckedChange={() => handleFieldToggle(field.id)}
+                    onCheckedChange={() => !isExcluded && handleFieldToggle(field.id)}
+                    disabled={isExcluded}
                   />
-                  <Label
-                    htmlFor={`field-${field.id}`}
-                    className="flex-1 text-base font-medium cursor-pointer"
-                  >
-                    {field.label}
-                    <span className="ml-2 text-sm text-muted-foreground font-normal">
-                      ({formatFieldType(field)})
-                    </span>
-                  </Label>
+                  <div className="flex-1 space-y-1">
+                    <Label
+                      htmlFor={`field-${field.id}`}
+                      className={`text-base font-medium ${
+                        isExcluded ? 'cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                    >
+                      {field.label}
+                      <span className="ml-2 text-sm text-muted-foreground font-normal">
+                        ({formatFieldType(field)})
+                      </span>
+                    </Label>
+                    {isExcluded && (
+                      <p className="text-xs text-amber-600 dark:text-amber-400">
+                        ⚠️ This field is marked for modification
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}
@@ -149,33 +169,48 @@ export default function FieldRemovalSelector({
         <div className="space-y-3">
           <h3 className="text-lg font-semibold">Input Parameters / Filters</h3>
           <div className="space-y-2">
-            {selectedReport.inputs.map((input) => (
-              <div
-                key={input.param}
-                className={`border rounded-lg p-4 transition-colors ${
-                  selectedInputs.has(input.param)
-                    ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800'
-                    : 'bg-card hover:bg-accent/5'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    id={`input-${input.param}`}
-                    checked={selectedInputs.has(input.param)}
-                    onCheckedChange={() => handleInputToggle(input.param)}
-                  />
-                  <Label
-                    htmlFor={`input-${input.param}`}
-                    className="flex-1 text-base font-medium cursor-pointer"
-                  >
-                    {input.label}
-                    <span className="ml-2 text-sm text-muted-foreground font-normal">
-                      ({formatInputType(input)})
-                    </span>
-                  </Label>
+            {selectedReport.inputs.map((input) => {
+              const isExcluded = isInputExcluded(input.param);
+              return (
+                <div
+                  key={input.param}
+                  className={`border rounded-lg p-4 transition-colors ${
+                    isExcluded
+                      ? 'bg-muted/30 opacity-60 cursor-not-allowed'
+                      : selectedInputs.has(input.param)
+                      ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800'
+                      : 'bg-card hover:bg-accent/5'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id={`input-${input.param}`}
+                      checked={selectedInputs.has(input.param)}
+                      onCheckedChange={() => !isExcluded && handleInputToggle(input.param)}
+                      disabled={isExcluded}
+                    />
+                    <div className="flex-1 space-y-1">
+                      <Label
+                        htmlFor={`input-${input.param}`}
+                        className={`text-base font-medium ${
+                          isExcluded ? 'cursor-not-allowed' : 'cursor-pointer'
+                        }`}
+                      >
+                        {input.label}
+                        <span className="ml-2 text-sm text-muted-foreground font-normal">
+                          ({formatInputType(input)})
+                        </span>
+                      </Label>
+                      {isExcluded && (
+                        <p className="text-xs text-amber-600 dark:text-amber-400">
+                          ⚠️ This parameter is marked for modification
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}

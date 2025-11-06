@@ -38,6 +38,11 @@ export default function FieldChangeTabs({ value, onChange, selectedReportId }: F
     });
   };
 
+  const modifiedFieldIds = Object.keys(value.modifyFields?.fields || {});
+  const modifiedInputIds = Object.keys(value.modifyFields?.inputs || {});
+  const removedFieldIds = value.removeFields?.fields || [];
+  const removedInputIds = value.removeFields?.inputs || [];
+
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
       <TabsList className="grid w-full grid-cols-3">
@@ -58,6 +63,7 @@ export default function FieldChangeTabs({ value, onChange, selectedReportId }: F
           value={value.modifyFields || { fields: {}, inputs: {} }}
           onChange={handleModifyFieldsChange}
           selectedReportId={selectedReportId}
+          excludedFields={{ fields: removedFieldIds, inputs: removedInputIds }}
         />
       </TabsContent>
 
@@ -66,6 +72,7 @@ export default function FieldChangeTabs({ value, onChange, selectedReportId }: F
           value={value.removeFields || { fields: [], inputs: [] }}
           onChange={handleRemoveFieldsChange}
           selectedReportId={selectedReportId}
+          excludedFields={{ fields: modifiedFieldIds, inputs: modifiedInputIds }}
         />
       </TabsContent>
     </Tabs>
