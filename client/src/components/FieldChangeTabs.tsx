@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTable";
+import FieldAdditionBuilder, { type FieldItem } from "@/components/FieldAdditionBuilder";
 import FieldModificationSelector from "@/components/FieldModificationSelector";
 import FieldRemovalSelector from "@/components/FieldRemovalSelector";
 
 interface FieldChangeTabsProps {
   value: {
-    addFields?: ComparisonRow[];
+    addFields?: FieldItem[];
     modifyFields?: { fields: Record<string, string>; inputs: Record<string, string> };
     removeFields?: { fields: string[]; inputs: string[] };
   };
@@ -17,15 +17,10 @@ interface FieldChangeTabsProps {
 export default function FieldChangeTabs({ value, onChange, selectedReportId }: FieldChangeTabsProps) {
   const [activeTab, setActiveTab] = useState("add");
 
-  const comparisonSections = [
-    { id: "fields", label: "Fields" },
-    { id: "filters", label: "Filters" }
-  ];
-
-  const handleAddFieldsChange = (rows: ComparisonRow[]) => {
+  const handleAddFieldsChange = (items: FieldItem[]) => {
     onChange({
       ...value,
-      addFields: rows
+      addFields: items
     });
   };
 
@@ -52,10 +47,9 @@ export default function FieldChangeTabs({ value, onChange, selectedReportId }: F
       </TabsList>
 
       <TabsContent value="add" className="mt-6 min-h-[400px]">
-        <ComparisonTable
+        <FieldAdditionBuilder
           value={value.addFields || []}
           onChange={handleAddFieldsChange}
-          sections={comparisonSections}
         />
       </TabsContent>
 
