@@ -91,12 +91,19 @@ function generateChangeRequestMarkdown(formData: any): string {
   }
 
   if (formData.fieldChanges) {
-    markdown += `## Field Changes\n\n`;
-    
     const fc = formData.fieldChanges;
     
-    // Modified fields
-    if (fc.modified && (Object.keys(fc.modified.fields || {}).length > 0 || Object.keys(fc.modified.inputs || {}).length > 0)) {
+    // Check if there's any actual field changes data
+    const hasModified = fc.modified && (Object.keys(fc.modified.fields || {}).length > 0 || Object.keys(fc.modified.inputs || {}).length > 0);
+    const hasRemoved = fc.removed && ((fc.removed.fields && fc.removed.fields.length > 0) || (fc.removed.inputs && fc.removed.inputs.length > 0));
+    const hasAdded = fc.added && ((fc.added.fields && fc.added.fields.length > 0) || (fc.added.filters && fc.added.filters.length > 0));
+    
+    // Only add section if there's actual content
+    if (hasModified || hasRemoved || hasAdded) {
+      markdown += `## Field Changes\n\n`;
+    
+      // Modified fields
+      if (hasModified) {
       markdown += `### Modified Fields\n\n`;
       if (fc.modified.fields) {
         Object.entries(fc.modified.fields).forEach(([fieldId, newValue]: [string, any]) => {
@@ -145,6 +152,7 @@ function generateChangeRequestMarkdown(formData: any): string {
         });
       }
       markdown += `\n`;
+    }
     }
   }
 
@@ -300,16 +308,23 @@ async function generateChangeRequestDocx(formData: any): Promise<Document> {
   if (formData.fieldChanges) {
     const fc = formData.fieldChanges;
     
-    paragraphs.push(
-      new Paragraph({
-        text: "Field Changes",
-        heading: HeadingLevel.HEADING_2,
-        spacing: { before: 200, after: 100 },
-      })
-    );
+    // Check if there's any actual field changes data
+    const hasModified = fc.modified && (Object.keys(fc.modified.fields || {}).length > 0 || Object.keys(fc.modified.inputs || {}).length > 0);
+    const hasRemoved = fc.removed && ((fc.removed.fields && fc.removed.fields.length > 0) || (fc.removed.inputs && fc.removed.inputs.length > 0));
+    const hasAdded = fc.added && ((fc.added.fields && fc.added.fields.length > 0) || (fc.added.filters && fc.added.filters.length > 0));
+    
+    // Only add section if there's actual content
+    if (hasModified || hasRemoved || hasAdded) {
+      paragraphs.push(
+        new Paragraph({
+          text: "Field Changes",
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 200, after: 100 },
+        })
+      );
 
-    // Modified fields
-    if (fc.modified && (Object.keys(fc.modified.fields || {}).length > 0 || Object.keys(fc.modified.inputs || {}).length > 0)) {
+      // Modified fields
+      if (hasModified) {
       paragraphs.push(
         new Paragraph({
           text: "Modified Fields",
@@ -345,89 +360,82 @@ async function generateChangeRequestDocx(formData: any): Promise<Document> {
           );
         });
       }
-    }
+      }
 
-    // Removed fields
-    if (fc.removed && ((fc.removed.fields && fc.removed.fields.length > 0) || (fc.removed.inputs && fc.removed.inputs.length > 0))) {
-      paragraphs.push(
-        new Paragraph({
-          text: "Removed Fields",
-          heading: HeadingLevel.HEADING_3,
-          spacing: { before: 100, after: 50 },
-        })
-      );
-      
-      if (fc.removed.fields) {
-        fc.removed.fields.forEach((fieldId: string) => {
-          paragraphs.push(
-            new Paragraph({
-              text: `• ${fieldId}`,
-              spacing: { after: 50 },
-            })
-          );
-        });
+      // Removed fields
+      if (hasRemoved) {
+        paragraphs.push(
+          new Paragraph({
+            text: "Removed Fields",
+            heading: HeadingLevel.HEADING_3,
+            spacing: { before: 100, after: 50 },
+          })
+        );
+        
+        if (fc.removed.fields) {
+          fc.removed.fields.forEach((fieldId: string) => {
+            paragraphs.push(
+              new Paragraph({
+                text: `• ${fieldId}`,
+                spacing: { after: 50 },
+              })
+            );
+          });
+        }
+        
+        if (fc.removed.inputs) {
+          fc.removed.inputs.forEach((inputId: string) => {
+            paragraphs.push(
+              new Paragraph({
+                text: `• ${inputId}`,
+                spacing: { after: 50 },
+              })
+            );
+          });
+        }
       }
-      
-      if (fc.removed.inputs) {
-        fc.removed.inputs.forEach((inputId: string) => {
-          paragraphs.push(
-            new Paragraph({
-              text: `• ${inputId}`,
-              spacing: { after: 50 },
-            })
-          );
-        });
+
+      // Added fields
+      if (hasAdded) {
+        paragraphs.push(
+          new Paragraph({
+            text: "Added Fields",
+            heading: HeadingLevel.HEADING_3,
+            spacing: { before: 100, after: 50 },
+          })
+        );
+        
+        if (fc.added.fields) {
+          fc.added.fields.forEach((field: any) => {
+            paragraphs.push(
+              new Paragraph({
+                children: [
+                  new TextRun({ text: `• `, bold: false }),
+                  new TextRun({ text: field.name, bold: true }),
+                  ...(field.description ? [new TextRun(`: ${field.description}`)] : []),
+                ],
+                spacing: { after: 50 },
+              })
+            );
+          });
+        }
+        
+        if (fc.added.filters) {
+          fc.added.filters.forEach((filter: any) => {
+            paragraphs.push(
+              new Paragraph({
+                children: [
+                  new TextRun({ text: `• `, bold: false }),
+                  new TextRun({ text: `${filter.name} (Filter)`, bold: true }),
+                  ...(filter.description ? [new TextRun(`: ${filter.description}`)] : []),
+                ],
+                spacing: { after: 50 },
+              })
+            );
+          });
+        }
       }
     }
-
-    // Added fields
-    if (fc.added && ((fc.added.fields && fc.added.fields.length > 0) || (fc.added.filters && fc.added.filters.length > 0))) {
-      paragraphs.push(
-        new Paragraph({
-          text: "Added Fields",
-          heading: HeadingLevel.HEADING_3,
-          spacing: { before: 100, after: 50 },
-        })
-      );
-      
-      if (fc.added.fields) {
-        fc.added.fields.forEach((field: any) => {
-          const text = field.description ? `${field.name}: ${field.description}` : field.name;
-          paragraphs.push(
-            new Paragraph({
-              children: [
-                new TextRun({ text: `• `, bold: false }),
-                new TextRun({ text: field.name, bold: true }),
-                ...(field.description ? [new TextRun(`: ${field.description}`)] : []),
-              ],
-              spacing: { after: 50 },
-            })
-          );
-        });
-      }
-      
-      if (fc.added.filters) {
-        fc.added.filters.forEach((filter: any) => {
-          paragraphs.push(
-            new Paragraph({
-              children: [
-                new TextRun({ text: `• `, bold: false }),
-                new TextRun({ text: `${filter.name} (Filter)`, bold: true }),
-                ...(filter.description ? [new TextRun(`: ${filter.description}`)] : []),
-              ],
-              spacing: { after: 50 },
-            })
-          );
-        });
-      }
-    }
-
-    paragraphs.push(
-      new Paragraph({
-        text: "",
-        spacing: { after: 100 },
-      })
-    );
   }
 
   if (formData.outputFormat || formData.deliveryChannel || formData.dataDepth || formData.generationTime) {
