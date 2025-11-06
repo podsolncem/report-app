@@ -17,7 +17,6 @@ export default function FieldChangeTabs({ value, onChange }: FieldChangeTabsProp
 
   const comparisonSections = [
     { id: "fields", label: "Fields" },
-    { id: "formulas", label: "Formula" },
     { id: "filters", label: "Filters" }
   ];
 
