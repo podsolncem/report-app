@@ -16,6 +16,7 @@ import ComparisonTable, { type ComparisonRow } from "@/components/ComparisonTabl
 import FieldChangeTabs from "@/components/FieldChangeTabs";
 import FieldModificationSelector from "@/components/FieldModificationSelector";
 import BundleFieldSelector from "@/components/BundleFieldSelector";
+import ChangeRequestSummary from "@/components/ChangeRequestSummary";
 import { useToast } from "@/hooks/use-toast";
 import { useBundle } from "@/contexts/BundleContext";
 
@@ -555,36 +556,33 @@ export default function ModifyReportConsultation() {
             description={currentStepConfig.description}
           >
             {isConclusionPage ? (
-              <div className="text-center py-8">
-                <div className="mb-6">
-                  <div className="text-6xl mb-4">✓</div>
-                  <h2 className="text-2xl font-semibold mb-2">All Set!</h2>
-                  <p className="text-muted-foreground">
-                    Your change request has been completed. Click the button below to download your specification bundle.
-                  </p>
-                </div>
-                <Button
-                  onClick={handleDownloadBundle}
-                  disabled={downloading}
-                  size="lg"
-                  className="px-8"
-                >
-                  {downloading ? (
-                    <>
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      Generating Bundle...
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-5 h-5 mr-2" />
-                      Download Bundle
-                    </>
-                  )}
-                </Button>
-                <div className="mt-8 pt-6 border-t">
-                  <p className="text-sm text-muted-foreground">
-                    Need to make changes? Use the back button to review your answers.
-                  </p>
+              <div className="space-y-8">
+                <ChangeRequestSummary formData={formData} />
+                
+                <div className="text-center py-6 border-t">
+                  <Button
+                    onClick={handleDownloadBundle}
+                    disabled={downloading}
+                    size="lg"
+                    className="px-8"
+                  >
+                    {downloading ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Generating Bundle...
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-5 h-5 mr-2" />
+                        Download Bundle
+                      </>
+                    )}
+                  </Button>
+                  <div className="mt-6">
+                    <p className="text-sm text-muted-foreground">
+                      Need to make changes? Use the back button to review your answers.
+                    </p>
+                  </div>
                 </div>
               </div>
             ) : (

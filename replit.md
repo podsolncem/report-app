@@ -61,6 +61,15 @@ Preferred communication style: Simple, everyday language.
   - "Upload desired output example" now shows conditionally only when "New layout needed" is checked
   - Enhanced showIf logic to support both "equals" and "notEquals" conditions for better conditional rendering
 - Removed frequency field from Parameters tab (not present in bundle data)
+- Implemented Conclude step with comprehensive change request summary:
+  - Created ChangeRequestSummary component that displays all collected information in organized cards
+  - Shows report information, change description, field changes (modified/removed/added), parameters, layout changes, contact info
+  - Field changes displayed with color-coded icons (blue for modified, red for removed, green for added)
+  - Download button generates ZIP bundle with DOCX, Markdown, uploaded files, and JSON config
+  - Updated backend to properly format fieldChanges structure in generated documents
+  - DOCX and Markdown now include sections for: Field Changes, Report Parameters, Edge Cases, Layout Changes, Acceptance Criteria
+  - All parameter fields properly formatted (outputFormat, deliveryChannel, dataDepth, generationTime)
+  - Back button available to review/edit answers before final download
 
 ## System Architecture
 
