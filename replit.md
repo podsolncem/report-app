@@ -34,7 +34,7 @@ Preferred communication style: Simple, everyday language.
 - Modified "Choose" step dropdown to show reports from uploaded bundle (bundle.reports[].report_name)
 - Removed "Upload current version" file upload from Choose step
 - Bundle data persists across page navigation within the same session
-- Implemented FieldModificationSelector component in "Describe" step for selecting and modifying existing report fields and input parameters with collapsible card UI and progressive disclosure
+- Implemented FieldModificationSelector component integrated into the "Modify fields" tab within "Define field changes" section for selecting and modifying existing report fields and input parameters with collapsible card UI and progressive disclosure
 
 ## System Architecture
 
