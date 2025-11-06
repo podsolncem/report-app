@@ -107,12 +107,14 @@ Preferred communication style: Simple, everyday language.
 - AI-powered Q&A for comprehensive specification
 
 *Modify Existing Report (9 steps):*
-- Flexible navigation allowing users to skip and return to steps
+- Flexible navigation: users can click any step circle to jump directly to that step
+- No validation required for navigation - users can skip steps and return later
 - Configuration-driven questionnaire via modifyReportConfig.json
 - File upload support for current/desired report versions
 - Comparison table for field changes (Current → Change → New)
 - ZIP bundle generation with DOCX, Markdown, uploaded files, and config JSON
 - Delivery channels: DBO, PSWA, Portal, Tmon
+- Responsive 2-column grid layout for all selection cards (category, purpose, etc.)
 
 **Interactive Components**
 - ChoiceButton: Selection cards with icons and descriptions

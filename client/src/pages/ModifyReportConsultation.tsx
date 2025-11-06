@@ -113,6 +113,10 @@ export default function ModifyReportConsultation() {
     }
   };
 
+  const handleStepClick = (stepIndex: number) => {
+    setCurrentStep(stepIndex);
+  };
+
   const canProceed = (): boolean => {
     if (!config) return false;
 
@@ -399,6 +403,7 @@ export default function ModifyReportConsultation() {
           <StepIndicator
             steps={config.steps.map((s, idx) => ({ id: idx + 1, label: s.title }))}
             currentStep={currentStep + 1}
+            onStepClick={handleStepClick}
           />
         </div>
 
