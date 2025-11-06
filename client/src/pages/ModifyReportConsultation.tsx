@@ -143,6 +143,13 @@ export default function ModifyReportConsultation() {
     });
   }, [bundle, config, formData.reportName]);
 
+  useEffect(() => {
+    const addedFields = formData.addFields || [];
+    if (addedFields.length > 0 && !formData.newLayoutNeeded) {
+      setFormData(prev => ({ ...prev, newLayoutNeeded: true }));
+    }
+  }, [formData.addFields]);
+
   const loadConfiguration = async () => {
     try {
       const configRes = await fetch('/api/modify-report-config');
@@ -327,22 +334,33 @@ export default function ModifyReportConsultation() {
         );
 
       case 'checkbox':
+        const isNewLayoutCheckbox = question.id === 'newLayoutNeeded';
+        const addedFields = formData.addFields || [];
+        const hasAddedFields = addedFields.length > 0;
+        const isDisabled = isNewLayoutCheckbox && hasAddedFields;
+        
         return (
           <div className="space-y-2">
             <div className="flex items-center space-x-2 p-4 border rounded-xl bg-muted/30">
               <Checkbox
                 id={question.id}
                 checked={value === true}
+                disabled={isDisabled}
                 onCheckedChange={(checked) => updateFormData(question.id, checked)}
               />
               <div className="flex flex-col">
                 <label
                   htmlFor={question.id}
-                  className="text-sm font-medium leading-none cursor-pointer"
+                  className={`text-sm font-medium leading-none ${isDisabled ? 'text-muted-foreground' : 'cursor-pointer'}`}
                 >
                   {question.label}
                 </label>
-                {question.description && (
+                {isDisabled && (
+                  <p className="text-xs text-amber-600 mt-1">
+                    Required when adding new fields
+                  </p>
+                )}
+                {!isDisabled && question.description && (
                   <p className="text-xs text-muted-foreground mt-1">
                     {question.description}
                   </p>
