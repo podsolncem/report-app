@@ -35,6 +35,7 @@ Preferred communication style: Simple, everyday language.
 - Removed "Upload current version" file upload from Choose step
 - Bundle data persists across page navigation within the same session
 - Implemented FieldModificationSelector component integrated into the "Modify fields" tab within "Define field changes" section for selecting and modifying existing report fields and input parameters with collapsible card UI and progressive disclosure
+- Implemented FieldRemovalSelector component in the "Remove fields" tab with checkbox selection, red highlighting for items marked for removal, and selection counter for clear visual feedback
 
 ## System Architecture
 
