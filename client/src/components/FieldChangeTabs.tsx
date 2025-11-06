@@ -49,7 +49,7 @@ export default function FieldChangeTabs({ value, onChange }: FieldChangeTabsProp
         <TabsTrigger value="remove">Remove fields</TabsTrigger>
       </TabsList>
 
-      <TabsContent value="add" className="mt-6">
+      <TabsContent value="add" className="mt-6 min-h-[400px]">
         <ComparisonTable
           value={value.addFields || []}
           onChange={handleAddFieldsChange}
@@ -57,7 +57,7 @@ export default function FieldChangeTabs({ value, onChange }: FieldChangeTabsProp
         />
       </TabsContent>
 
-      <TabsContent value="modify" className="mt-6">
+      <TabsContent value="modify" className="mt-6 min-h-[400px]">
         <ExistingFieldsForm
           value={value.modifyFields || []}
           onChange={handleModifyFieldsChange}
@@ -65,7 +65,7 @@ export default function FieldChangeTabs({ value, onChange }: FieldChangeTabsProp
         />
       </TabsContent>
 
-      <TabsContent value="remove" className="mt-6">
+      <TabsContent value="remove" className="mt-6 min-h-[400px]">
         <ExistingFieldsForm
           value={value.removeFields || []}
           onChange={handleRemoveFieldsChange}
