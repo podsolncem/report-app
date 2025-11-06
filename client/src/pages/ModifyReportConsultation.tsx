@@ -273,6 +273,32 @@ export default function ModifyReportConsultation() {
           </div>
         );
 
+      case 'checkbox':
+        return (
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2 p-4 border rounded-xl bg-muted/30">
+              <Checkbox
+                id={question.id}
+                checked={value === true}
+                onCheckedChange={(checked) => updateFormData(question.id, checked)}
+              />
+              <div className="flex flex-col">
+                <label
+                  htmlFor={question.id}
+                  className="text-sm font-medium leading-none cursor-pointer"
+                >
+                  {question.label}
+                </label>
+                {question.description && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {question.description}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+
       case 'text':
       case 'email':
         return (

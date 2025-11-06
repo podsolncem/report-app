@@ -60,6 +60,13 @@
       "description": "Define the context and parameters for this report.",
       "questions": [
         {
+          "id": "noChangesPlanned",
+          "label": "No changes planned",
+          "type": "checkbox",
+          "required": false,
+          "description": "Check this if no changes are planned for these parameters"
+        },
+        {
           "id": "otherParameters",
           "label": "Report configuration",
           "type": "tabbed-questions",
@@ -67,7 +74,7 @@
           "tabs": [
             {
               "id": "context",
-              "label": "Report Context",
+              "label": "Context",
               "questions": [
                 {
                   "id": "reportCategory",
@@ -124,7 +131,7 @@
             },
             {
               "id": "parameters",
-              "label": "Report Parameters",
+              "label": "Parameters",
               "questions": [
                 {
                   "id": "frequency",
@@ -218,7 +225,7 @@
             },
             {
               "id": "validation",
-              "label": "Acceptance and Validation",
+              "label": "Acceptance",
               "questions": [
                 {
                   "id": "validationMethod",
