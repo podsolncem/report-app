@@ -144,11 +144,11 @@ export default function ModifyReportConsultation() {
   }, [bundle, config, formData.reportName]);
 
   useEffect(() => {
-    const addedFields = formData.addFields || [];
+    const addedFields = formData.fieldChanges?.addFields || [];
     if (addedFields.length > 0 && !formData.newLayoutNeeded) {
       setFormData(prev => ({ ...prev, newLayoutNeeded: true }));
     }
-  }, [formData.addFields]);
+  }, [formData.fieldChanges?.addFields]);
 
   const loadConfiguration = async () => {
     try {
@@ -335,7 +335,7 @@ export default function ModifyReportConsultation() {
 
       case 'checkbox':
         const isNewLayoutCheckbox = question.id === 'newLayoutNeeded';
-        const addedFields = formData.addFields || [];
+        const addedFields = formData.fieldChanges?.addFields || [];
         const hasAddedFields = addedFields.length > 0;
         const isDisabled = isNewLayoutCheckbox && hasAddedFields;
         
