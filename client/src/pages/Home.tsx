@@ -16,12 +16,12 @@ export default function Home() {
     setBundle(null);
   };
 
-  const hasBundleUploaded = !!bundle;
+  const hasBundleUploaded = bundle !== null && bundle !== undefined;
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center py-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center mb-12">
+        <div className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4">
             Report Consultation Assistant
           </h1>
@@ -29,6 +29,20 @@ export default function Home() {
           <p className="text-lg text-muted-foreground">
             Generate comprehensive report specifications through a simple guided consultation.
           </p>
+          
+          {hasBundleUploaded && (
+            <div className="flex items-center justify-center gap-3 mt-4 p-3 bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg max-w-2xl mx-auto">
+              <span className="text-sm text-green-700 dark:text-green-400 font-medium">
+                ✓ Bundle: {bundle.bundle_name}
+              </span>
+              <button
+                onClick={handleResetBundle}
+                className="text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 underline font-medium"
+              >
+                Clear Bundle
+              </button>
+            </div>
+          )}
         </div>
 
         <JsonUploadZone onValidBundle={handleValidBundle} onReset={handleResetBundle} />
