@@ -74,7 +74,7 @@ interface Section {
 
 export default function ModifyReportConsultation() {
   const { toast } = useToast();
-  const { bundle } = useBundle();
+  const { bundle, setSelectedReportId } = useBundle();
   const [config, setConfig] = useState<ModifyConfig | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<Record<string, any>>({});
@@ -149,6 +149,14 @@ export default function ModifyReportConsultation() {
       setFormData(prev => ({ ...prev, newLayoutNeeded: true }));
     }
   }, [formData.fieldChanges?.addFields]);
+
+  useEffect(() => {
+    if (formData.reportName) {
+      setSelectedReportId(formData.reportName);
+    } else {
+      setSelectedReportId(null);
+    }
+  }, [formData.reportName, setSelectedReportId]);
 
   const loadConfiguration = async () => {
     try {

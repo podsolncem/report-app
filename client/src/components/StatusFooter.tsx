@@ -2,7 +2,7 @@ import { useLocation } from "wouter";
 import { useBundle } from "@/contexts/BundleContext";
 
 export default function StatusFooter() {
-  const { bundle, setBundle } = useBundle();
+  const { bundle, setBundle, selectedReportId } = useBundle();
   const [location] = useLocation();
   const isHomePage = location === "/";
 
@@ -14,6 +14,10 @@ export default function StatusFooter() {
     return null;
   }
 
+  const selectedReport = selectedReportId 
+    ? bundle.reports.find(r => r.report_id === selectedReportId)
+    : null;
+
   return (
     <>
       <div className="h-10" />
@@ -22,6 +26,9 @@ export default function StatusFooter() {
           <div className="flex items-center justify-between">
             <span className="text-sm text-green-700 dark:text-green-400 font-medium">
               ✓ Bundle: {bundle.bundle_name}
+              {selectedReport && (
+                <span className="ml-2">→ Report: {selectedReport.report_name}</span>
+              )}
             </span>
             {isHomePage && (
               <button
