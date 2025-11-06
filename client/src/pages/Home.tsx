@@ -19,7 +19,7 @@ export default function Home() {
   const hasBundleUploaded = bundle !== null && bundle !== undefined;
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center py-12">
+    <div className="min-h-screen bg-background flex items-center justify-center py-12 pb-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4">

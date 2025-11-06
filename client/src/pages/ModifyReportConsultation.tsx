@@ -532,7 +532,7 @@ export default function ModifyReportConsultation() {
   const isConclusionPage = currentStepConfig.id === 'step5';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 pb-16">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">{config.title}</h1>
