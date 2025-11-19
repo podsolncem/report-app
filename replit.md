@@ -30,8 +30,8 @@ Core data models include:
 ### Key Features
 
 **Multi-Step Consultation Flows**
-- **New Report Creation**: A 6-step flow with progressive disclosure, AI-powered gap analysis, and visual progress tracking.
-- **Modify Existing Report**: A flexible, 9-step guided consultation with configurable questions, dynamic navigation, and support for file uploads. It includes a "No changes planned" quick-skip option and dynamically loads bundle fields from uploaded data for various parameters.
+- **Create New Report**: A 4-step guided consultation (`/consultation/create`) with Step 1 featuring a tabbed interface (Name and Appearance, Filter options, Grouping options, Delivery channels). Delivery channels are populated from bundle's workplaces.options. Includes step navigation protection with highestCompletedStep tracking and visual progress indicators. Steps 2-4 are placeholder containers ready for future content (Additional Details, Contact Information, Review & Conclude).
+- **Modify Existing Report**: A flexible, configuration-driven guided consultation (`/consultation/modify`) with configurable questions, dynamic navigation, and support for file uploads. It includes a "No changes planned" quick-skip option and dynamically loads bundle fields from uploaded data for various parameters.
 
 **Interactive Components**
 The application features interactive components such as `ChoiceButton` for selections, `WorkstationSelector` for multi-select, `LayoutEditor` and `ElementEditor` for report structure, and an `AdvancedTableBuilder` for visual table editing with merge/unmerge and styling capabilities. `AIQuestionAnswer` facilitates AI-powered gap analysis, and `ReportMockup` provides a visual preview.
