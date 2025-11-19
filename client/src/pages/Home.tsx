@@ -34,21 +34,37 @@ export default function Home() {
         <JsonUploadZone onValidBundle={handleValidBundle} onReset={handleResetBundle} />
 
         <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-          <Link href="/consultation">
-            <div className="group p-8 border-2 rounded-2xl hover:border-primary hover:bg-accent/50 transition-all cursor-pointer h-full flex flex-col items-center text-center">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                <FilePlus className="w-8 h-8 text-primary" />
+          {hasBundleUploaded ? (
+            <Link href="/consultation">
+              <div className="group p-8 border-2 rounded-2xl hover:border-primary hover:bg-accent/50 transition-all cursor-pointer h-full flex flex-col items-center text-center">
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                  <FilePlus className="w-8 h-8 text-primary" />
+                </div>
+                <h2 className="text-2xl font-semibold mb-3">Create New Report</h2>
+                <p className="text-muted-foreground mb-6 flex-1">
+                  Start from scratch with an interactive questionnaire to define your report specifications.
+                </p>
+                <Button size="lg" className="gap-2 w-full group-hover:bg-primary group-hover:text-primary-foreground">
+                  Get Started
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
               </div>
-              <h2 className="text-2xl font-semibold mb-3">Create New Report</h2>
+            </Link>
+          ) : (
+            <div className="p-8 border-2 border-dashed rounded-2xl bg-muted/30 opacity-60 cursor-not-allowed h-full flex flex-col items-center text-center pointer-events-none select-none">
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+                <FilePlus className="w-8 h-8 text-muted-foreground" />
+              </div>
+              <h2 className="text-2xl font-semibold mb-3 text-muted-foreground">Create New Report</h2>
               <p className="text-muted-foreground mb-6 flex-1">
-                Start from scratch with an interactive questionnaire to define your report specifications.
+                Upload a Customer Report Bundle above to create a new report.
               </p>
-              <Button size="lg" className="gap-2 w-full group-hover:bg-primary group-hover:text-primary-foreground">
-                Get Started
+              <Button size="lg" className="gap-2 w-full" disabled>
+                Upload Bundle First
                 <ArrowRight className="w-5 h-5" />
               </Button>
             </div>
-          </Link>
+          )}
 
           {hasBundleUploaded ? (
             <Link href="/consultation/modify">
