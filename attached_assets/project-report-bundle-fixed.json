@@ -3,6 +3,11 @@
   "version": "1.0",
   "created_by": "Analytics Team",
   "created_date": "2025-11-06",
+  "workplaces": {
+    "name": "Reporting workplaces",
+    "value": ["PSWA", "API", "PORTAL"],
+    "options": ["PSWA", "DBO", "API", "PORTAL"]
+  },
   "reports": [
     {
       "report_id": "IPS_DET_TXN_V1",

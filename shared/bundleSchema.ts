@@ -120,13 +120,41 @@ const reportSchema = z.object({
   ui: uiSchema.optional(),
 });
 
+// Workplaces schema
+const workplacesSchema = z.object({
+  name: z.string(),
+  value: z.array(z.string()),
+  options: z.array(z.string()),
+});
+
 // Main bundle schema
 export const reportBundleSchema = z.object({
   bundle_name: z.string(),
   version: z.string(),
   created_by: z.string(),
   created_date: z.string(),
+  workplaces: workplacesSchema,
   reports: z.array(reportSchema),
+}).refine((data) => {
+  // Validate that each report's delivery_channel values are in workplaces.options
+  const workplaceOptions = data.workplaces.options.map(opt => opt.toUpperCase());
+  
+  for (const report of data.reports) {
+    if (report.parameters?.delivery_channel?.value) {
+      const deliveryChannels = report.parameters.delivery_channel.value;
+      
+      for (const channel of deliveryChannels) {
+        if (!workplaceOptions.includes(channel.toUpperCase())) {
+          return false;
+        }
+      }
+    }
+  }
+  
+  return true;
+}, {
+  message: "All delivery_channel values in reports must be valid workplaces options",
+  path: ["reports"],
 });
 
 export type ReportBundle = z.infer<typeof reportBundleSchema>;

@@ -25,6 +25,7 @@ Core data models include:
 - **Consultation Schema**: Tracks session data, report type, workstation selections, report metadata, data definitions, layout elements, and timestamps.
 - **Report Element Schema**: Defines structured layout components with types, field definitions, and ordering.
 - **Table Structure Schema**: Supports complex advanced tables with merged cells, types, and styling.
+- **Bundle Schema**: Validates uploaded JSON bundles including workplaces definition and cross-validates that all report delivery_channel values correspond to workplaces.options (case-insensitive).
 
 ### Key Features
 
