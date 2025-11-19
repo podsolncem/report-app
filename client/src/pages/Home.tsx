@@ -35,7 +35,7 @@ export default function Home() {
 
         <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {hasBundleUploaded ? (
-            <Link href="/consultation">
+            <Link href="/consultation/create">
               <div className="group p-8 border-2 rounded-2xl hover:border-primary hover:bg-accent/50 transition-all cursor-pointer h-full flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                   <FilePlus className="w-8 h-8 text-primary" />

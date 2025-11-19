@@ -9,6 +9,7 @@ import StatusFooter from "@/components/StatusFooter";
 import Home from "@/pages/Home";
 import Consultation from "@/pages/Consultation";
 import ModifyReportConsultation from "@/pages/ModifyReportConsultation";
+import CreateNewReportConsultation from "@/pages/CreateNewReportConsultation";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/consultation" component={Consultation} />
       <Route path="/consultation/modify" component={ModifyReportConsultation} />
+      <Route path="/consultation/create" component={CreateNewReportConsultation} />
       <Route component={NotFound} />
     </Switch>
   );
