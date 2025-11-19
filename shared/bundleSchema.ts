@@ -144,8 +144,8 @@ export const reportBundleSchema = z.object({
     if (report.parameters?.delivery_channel) {
       const dc = report.parameters.delivery_channel;
       
-      // Check delivery_channel.value array
-      if (dc.value) {
+      // Check delivery_channel.value array (if present)
+      if (dc.value && Array.isArray(dc.value)) {
         for (const channel of dc.value) {
           if (!workplaceOptions.includes(channel.toUpperCase())) {
             return false;
@@ -153,8 +153,8 @@ export const reportBundleSchema = z.object({
         }
       }
       
-      // Check delivery_channel.options array
-      if (dc.options) {
+      // Check delivery_channel.options array (if present)
+      if (dc.options && Array.isArray(dc.options)) {
         for (const channel of dc.options) {
           if (!workplaceOptions.includes(channel.toUpperCase())) {
             return false;

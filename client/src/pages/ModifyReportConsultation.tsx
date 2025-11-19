@@ -77,6 +77,7 @@ export default function ModifyReportConsultation() {
   const { bundle, setSelectedReportId } = useBundle();
   const [config, setConfig] = useState<ModifyConfig | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
+  const [highestCompletedStep, setHighestCompletedStep] = useState(-1);
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
@@ -175,7 +176,11 @@ export default function ModifyReportConsultation() {
   };
 
   const handleNext = () => {
-    if (config && currentStep < config.steps.length - 1) {
+    if (config && currentStep < config.steps.length - 1 && canProceed()) {
+      // Update highest completed step when moving forward
+      if (currentStep > highestCompletedStep) {
+        setHighestCompletedStep(currentStep);
+      }
       setCurrentStep(currentStep + 1);
     }
   };
@@ -187,6 +192,21 @@ export default function ModifyReportConsultation() {
   };
 
   const handleStepClick = (stepIndex: number) => {
+    // Only allow clicking on completed steps or the next available step (if current step is valid)
+    if (stepIndex > highestCompletedStep + 1) {
+      return; // Block skipping ahead past completed steps
+    }
+    
+    // If clicking on the next step, validate current step first
+    if (stepIndex > currentStep && !canProceed()) {
+      return; // Block navigation if current step requirements aren't met
+    }
+    
+    // Update highest completed step if moving forward from current position
+    if (stepIndex > currentStep && canProceed() && currentStep > highestCompletedStep) {
+      setHighestCompletedStep(currentStep);
+    }
+    
     setCurrentStep(stepIndex);
   };
 
