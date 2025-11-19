@@ -39,7 +39,17 @@ export default function JsonUploadZone({ onValidBundle, onReset }: JsonUploadZon
         if (error instanceof SyntaxError) {
           setErrorMessage('Invalid JSON format');
         } else {
-          setErrorMessage('Bundle validation failed: ' + (error as Error).message);
+          // Handle Zod validation errors with better formatting
+          const errorObj = error as any;
+          if (errorObj.errors && Array.isArray(errorObj.errors)) {
+            const messages = errorObj.errors.map((e: any) => {
+              const path = e.path.join('.');
+              return path ? `${path}: ${e.message}` : e.message;
+            }).join('; ');
+            setErrorMessage('Bundle validation failed: ' + messages);
+          } else {
+            setErrorMessage('Bundle validation failed: ' + (error as Error).message);
+          }
         }
       }
     };

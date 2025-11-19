@@ -136,16 +136,29 @@ export const reportBundleSchema = z.object({
   workplaces: workplacesSchema,
   reports: z.array(reportSchema),
 }).refine((data) => {
-  // Validate that each report's delivery_channel values are in workplaces.options
+  // Validate that each report's delivery_channel values AND options are in workplaces.options
   const workplaceOptions = data.workplaces.options.map(opt => opt.toUpperCase());
   
-  for (const report of data.reports) {
-    if (report.parameters?.delivery_channel?.value) {
-      const deliveryChannels = report.parameters.delivery_channel.value;
+  for (let i = 0; i < data.reports.length; i++) {
+    const report = data.reports[i];
+    if (report.parameters?.delivery_channel) {
+      const dc = report.parameters.delivery_channel;
       
-      for (const channel of deliveryChannels) {
-        if (!workplaceOptions.includes(channel.toUpperCase())) {
-          return false;
+      // Check delivery_channel.value array
+      if (dc.value) {
+        for (const channel of dc.value) {
+          if (!workplaceOptions.includes(channel.toUpperCase())) {
+            return false;
+          }
+        }
+      }
+      
+      // Check delivery_channel.options array
+      if (dc.options) {
+        for (const channel of dc.options) {
+          if (!workplaceOptions.includes(channel.toUpperCase())) {
+            return false;
+          }
         }
       }
     }
@@ -153,7 +166,7 @@ export const reportBundleSchema = z.object({
   
   return true;
 }, {
-  message: "All delivery_channel values in reports must be valid workplaces options",
+  message: "All delivery_channel values and options in reports must be valid workplaces options",
   path: ["reports"],
 });
 
