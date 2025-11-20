@@ -31,7 +31,7 @@ Core data models include:
 
 **Multi-Step Consultation Flows**
 - **Create New Report**: A 4-step guided consultation (`/consultation/create`) with Step 1 featuring a tabbed interface:
-  - **Name and Appearance**: Report name, description, language selection (English/Other with conditional "Specify language" field)
+  - **Name and Appearance**: Report name, description, language selection (English/Other radio buttons with conditional "Specify language" field), optional logo upload (.png, .jpg, .jpeg, .svg, 10MB max)
   - **Page Template**: Orientation (Portrait/Landscape), repeat header row, show page number, footer text, timestamp in footer
   - **Layout**: Layout description and Excel template upload (.xlsx, 10MB max)
   - **Delivery Channels**: Multi-select from bundle's workplaces.options
