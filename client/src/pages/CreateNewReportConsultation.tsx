@@ -35,6 +35,7 @@ export default function CreateNewReportConsultation() {
     reportDescription: "",
     language: "English",
     specifyLanguage: "",
+    logoFile: null,
     // Page Template fields
     orientation: "Portrait",
     repeatHeaderRow: false,
@@ -213,6 +214,15 @@ export default function CreateNewReportConsultation() {
               </div>
             )}
           </div>
+
+          <FileUpload
+            label="Logo (Optional)"
+            description="Upload a logo image to be used in the report header"
+            accept={[".png", ".jpg", ".jpeg", ".svg"]}
+            maxSize={10485760}
+            onFileSelect={(file, fileInfo) => handleInputChange("logoFile", fileInfo)}
+            value={formData.logoFile}
+          />
         </TabsContent>
 
         <TabsContent value="pageTemplate" className="space-y-6">
