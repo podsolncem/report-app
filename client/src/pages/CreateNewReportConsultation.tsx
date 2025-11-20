@@ -33,6 +33,8 @@ export default function CreateNewReportConsultation() {
   const [formData, setFormData] = useState<Record<string, any>>({
     reportName: "",
     reportDescription: "",
+    languages: [],
+    specifyLanguage: "",
     // Page Template fields
     orientation: "Portrait",
     repeatHeaderRow: false,
@@ -74,12 +76,30 @@ export default function CreateNewReportConsultation() {
     handleInputChange("deliveryChannels", updated);
   };
 
+  const handleLanguageToggle = (language: string) => {
+    const current = formData.languages || [];
+    const updated = current.includes(language)
+      ? current.filter((l: string) => l !== language)
+      : [...current, language];
+    
+    handleInputChange("languages", updated);
+    
+    // Clear specifyLanguage if "Other" is unchecked
+    if (language === "Other" && current.includes("Other")) {
+      handleInputChange("specifyLanguage", "");
+    }
+  };
+
   const canProceedToStep = (stepIndex: number): boolean => {
     if (stepIndex === 0) return true;
     
     // Check if previous step is completed
     if (stepIndex === 1) {
-      return formData.reportName.trim() !== "";
+      const hasReportName = formData.reportName.trim() !== "";
+      const hasOtherLanguage = formData.languages.includes("Other");
+      const hasSpecifiedLanguage = hasOtherLanguage ? formData.specifyLanguage.trim() !== "" : true;
+      
+      return hasReportName && hasSpecifiedLanguage;
     }
     
     if (stepIndex === 2) {
@@ -159,6 +179,49 @@ export default function CreateNewReportConsultation() {
               onChange={(e) => handleInputChange("reportDescription", e.target.value)}
               rows={4}
             />
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-medium text-gray-700">
+              Language
+            </label>
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="languageEnglish"
+                  checked={formData.languages.includes("English")}
+                  onCheckedChange={() => handleLanguageToggle("English")}
+                />
+                <Label htmlFor="languageEnglish" className="font-normal cursor-pointer">
+                  English
+                </Label>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="languageOther"
+                  checked={formData.languages.includes("Other")}
+                  onCheckedChange={() => handleLanguageToggle("Other")}
+                />
+                <Label htmlFor="languageOther" className="font-normal cursor-pointer">
+                  Other
+                </Label>
+              </div>
+
+              {formData.languages.includes("Other") && (
+                <div className="ml-6 space-y-2 mt-3">
+                  <label htmlFor="specifyLanguage" className="text-sm font-medium text-gray-700">
+                    Specify language <span className="text-red-500">*</span>
+                  </label>
+                  <Input
+                    id="specifyLanguage"
+                    placeholder="Enter language name"
+                    value={formData.specifyLanguage}
+                    onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </TabsContent>
 
