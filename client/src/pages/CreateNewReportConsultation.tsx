@@ -36,6 +36,7 @@ export default function CreateNewReportConsultation() {
     language: "English",
     specifyLanguage: "",
     logoFile: null,
+    basicAppearanceNotes: "",
     // Page Template fields
     orientation: "Portrait",
     repeatHeaderRow: false,
@@ -223,6 +224,19 @@ export default function CreateNewReportConsultation() {
             onFileSelect={(file, fileInfo) => handleInputChange("logoFile", fileInfo)}
             value={formData.logoFile}
           />
+
+          <div className="space-y-2">
+            <label htmlFor="basicAppearanceNotes" className="text-sm font-medium text-gray-700">
+              Basic Appearance Notes
+            </label>
+            <Textarea
+              id="basicAppearanceNotes"
+              placeholder="Add any notes about the report's appearance, styling preferences, color schemes, fonts, or visual requirements"
+              value={formData.basicAppearanceNotes}
+              onChange={(e) => handleInputChange("basicAppearanceNotes", e.target.value)}
+              rows={4}
+            />
+          </div>
         </TabsContent>
 
         <TabsContent value="pageTemplate" className="space-y-6">
