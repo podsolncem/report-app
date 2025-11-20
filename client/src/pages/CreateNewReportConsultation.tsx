@@ -4,12 +4,16 @@ import { AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, ArrowRight, Home as HomeIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
 import ChoiceButton from "@/components/ChoiceButton";
+import FileUpload from "@/components/FileUpload";
 import { useBundle } from "@/contexts/BundleContext";
 import { useToast } from "@/hooks/use-toast";
 
@@ -29,9 +33,18 @@ export default function CreateNewReportConsultation() {
   const [formData, setFormData] = useState<Record<string, any>>({
     reportName: "",
     reportDescription: "",
-    filterOptions: "",
-    groupingOptions: "",
+    // Page Template fields
+    orientation: "Portrait",
+    repeatHeaderRow: false,
+    showPageNumber: false,
+    footerText: "",
+    showTimestamp: false,
+    // Layout fields
+    layoutDescription: "",
+    layoutFile: null,
+    // Delivery channels
     deliveryChannels: [],
+    // Contact info
     contactName: "",
     contactEmail: "",
     contactPhone: ""
@@ -117,8 +130,8 @@ export default function CreateNewReportConsultation() {
       <Tabs defaultValue="name" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-6">
           <TabsTrigger value="name">Name and Appearance</TabsTrigger>
-          <TabsTrigger value="filter">Filter Options</TabsTrigger>
-          <TabsTrigger value="grouping">Grouping Options</TabsTrigger>
+          <TabsTrigger value="pageTemplate">Page Template</TabsTrigger>
+          <TabsTrigger value="layout">Layout</TabsTrigger>
           <TabsTrigger value="delivery">Delivery Channels</TabsTrigger>
         </TabsList>
 
@@ -149,33 +162,105 @@ export default function CreateNewReportConsultation() {
           </div>
         </TabsContent>
 
-        <TabsContent value="filter" className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="filterOptions" className="text-sm font-medium text-gray-700">
-              Filter Options
-            </label>
-            <Textarea
-              id="filterOptions"
-              placeholder="Define filter criteria (placeholder - will be enhanced later)"
-              value={formData.filterOptions}
-              onChange={(e) => handleInputChange("filterOptions", e.target.value)}
-              rows={6}
-            />
+        <TabsContent value="pageTemplate" className="space-y-6">
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <label className="text-sm font-medium text-gray-700">
+                Orientation
+              </label>
+              <RadioGroup
+                value={formData.orientation}
+                onValueChange={(value) => handleInputChange("orientation", value)}
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="Portrait" id="portrait" />
+                  <Label htmlFor="portrait" className="font-normal cursor-pointer">Portrait</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="Landscape" id="landscape" />
+                  <Label htmlFor="landscape" className="font-normal cursor-pointer">Landscape</Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="repeatHeaderRow"
+                checked={formData.repeatHeaderRow}
+                onCheckedChange={(checked) => handleInputChange("repeatHeaderRow", checked)}
+              />
+              <Label htmlFor="repeatHeaderRow" className="font-normal cursor-pointer">
+                Repeat header row on each page
+              </Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="showPageNumber"
+                checked={formData.showPageNumber}
+                onCheckedChange={(checked) => handleInputChange("showPageNumber", checked)}
+              />
+              <Label htmlFor="showPageNumber" className="font-normal cursor-pointer">
+                Show page number
+              </Label>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="footerText" className="text-sm font-medium text-gray-700">
+                Footer text
+              </label>
+              <Textarea
+                id="footerText"
+                placeholder="Enter footer text (optional)"
+                value={formData.footerText}
+                onChange={(e) => handleInputChange("footerText", e.target.value)}
+                rows={3}
+              />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="showTimestamp"
+                checked={formData.showTimestamp}
+                onCheckedChange={(checked) => handleInputChange("showTimestamp", checked)}
+              />
+              <Label htmlFor="showTimestamp" className="font-normal cursor-pointer">
+                Show generated timestamp in footer
+              </Label>
+            </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="grouping" className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="groupingOptions" className="text-sm font-medium text-gray-700">
-              Grouping Options
-            </label>
-            <Textarea
-              id="groupingOptions"
-              placeholder="Define grouping criteria (placeholder - will be enhanced later)"
-              value={formData.groupingOptions}
-              onChange={(e) => handleInputChange("groupingOptions", e.target.value)}
-              rows={6}
-            />
+        <TabsContent value="layout" className="space-y-6">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="layoutDescription" className="text-sm font-medium text-gray-700">
+                Layout description
+              </label>
+              <Textarea
+                id="layoutDescription"
+                placeholder="Describe the logical structure of the page..."
+                value={formData.layoutDescription}
+                onChange={(e) => handleInputChange("layoutDescription", e.target.value)}
+                rows={6}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                Layout file (Excel template)
+              </label>
+              <p className="text-xs text-gray-500 mb-2">
+                Upload a ready Excel template containing column widths, fonts, borders, placeholder headers, and signature blocks
+              </p>
+              <FileUpload
+                onFileSelect={(_, fileInfo) => handleInputChange("layoutFile", fileInfo)}
+                accept={[".xlsx"]}
+                maxSize={10 * 1024 * 1024}
+                label="Upload Excel template (.xlsx)"
+                value={formData.layoutFile}
+              />
+            </div>
           </div>
         </TabsContent>
 
