@@ -33,7 +33,7 @@ export default function CreateNewReportConsultation() {
   const [formData, setFormData] = useState<Record<string, any>>({
     reportName: "",
     reportDescription: "",
-    languages: [],
+    language: "English",
     specifyLanguage: "",
     // Page Template fields
     orientation: "Portrait",
@@ -76,16 +76,11 @@ export default function CreateNewReportConsultation() {
     handleInputChange("deliveryChannels", updated);
   };
 
-  const handleLanguageToggle = (language: string) => {
-    const current = formData.languages || [];
-    const updated = current.includes(language)
-      ? current.filter((l: string) => l !== language)
-      : [...current, language];
+  const handleLanguageChange = (language: string) => {
+    handleInputChange("language", language);
     
-    handleInputChange("languages", updated);
-    
-    // Clear specifyLanguage if "Other" is unchecked
-    if (language === "Other" && current.includes("Other")) {
+    // Clear specifyLanguage if switching away from "Other"
+    if (language !== "Other") {
       handleInputChange("specifyLanguage", "");
     }
   };
@@ -96,7 +91,7 @@ export default function CreateNewReportConsultation() {
     // Check if previous step is completed
     if (stepIndex === 1) {
       const hasReportName = formData.reportName.trim() !== "";
-      const hasOtherLanguage = formData.languages.includes("Other");
+      const hasOtherLanguage = formData.language === "Other";
       const hasSpecifiedLanguage = hasOtherLanguage ? formData.specifyLanguage.trim() !== "" : true;
       
       return hasReportName && hasSpecifiedLanguage;
@@ -185,43 +180,38 @@ export default function CreateNewReportConsultation() {
             <label className="text-sm font-medium text-gray-700">
               Language
             </label>
-            <div className="space-y-2">
+            <RadioGroup
+              value={formData.language}
+              onValueChange={handleLanguageChange}
+            >
               <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="languageEnglish"
-                  checked={formData.languages.includes("English")}
-                  onCheckedChange={() => handleLanguageToggle("English")}
-                />
+                <RadioGroupItem value="English" id="languageEnglish" />
                 <Label htmlFor="languageEnglish" className="font-normal cursor-pointer">
                   English
                 </Label>
               </div>
               
               <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="languageOther"
-                  checked={formData.languages.includes("Other")}
-                  onCheckedChange={() => handleLanguageToggle("Other")}
-                />
+                <RadioGroupItem value="Other" id="languageOther" />
                 <Label htmlFor="languageOther" className="font-normal cursor-pointer">
                   Other
                 </Label>
               </div>
+            </RadioGroup>
 
-              {formData.languages.includes("Other") && (
-                <div className="ml-6 space-y-2 mt-3">
-                  <label htmlFor="specifyLanguage" className="text-sm font-medium text-gray-700">
-                    Specify language <span className="text-red-500">*</span>
-                  </label>
-                  <Input
-                    id="specifyLanguage"
-                    placeholder="Enter language name"
-                    value={formData.specifyLanguage}
-                    onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
+            {formData.language === "Other" && (
+              <div className="ml-6 space-y-2 mt-3">
+                <label htmlFor="specifyLanguage" className="text-sm font-medium text-gray-700">
+                  Specify language <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  id="specifyLanguage"
+                  placeholder="Enter language name"
+                  value={formData.specifyLanguage}
+                  onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
+                />
+              </div>
+            )}
           </div>
         </TabsContent>
 
