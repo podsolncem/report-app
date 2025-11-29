@@ -259,8 +259,22 @@ export default function ReportPreview({
 
       {/* Report Template Form Mockup */}
       <div className="space-y-2">
-        <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Report template form (mockup)</h4>
-        <div className="bg-white dark:bg-zinc-900 border-2 border-primary/30 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Report template form (mockup)</h4>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {orientation?.toLowerCase() === 'landscape' ? (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="5" y="2" width="14" height="20" rx="2" />
+              </svg>
+            )}
+            <span>{orientation || 'Portrait'}</span>
+          </div>
+        </div>
+        <div className={`bg-white dark:bg-zinc-900 border-2 border-primary/30 rounded-lg shadow-lg overflow-hidden ${orientation?.toLowerCase() === 'landscape' ? 'aspect-[1.414/1]' : ''}`} style={{ fontFamily }}>
       <div style={{ 
         paddingTop: `${parseInt(marginTop) * 1.5}px`,
         paddingLeft: `${parseInt(marginLeft) * 1.5}px`,
