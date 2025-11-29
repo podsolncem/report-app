@@ -8,6 +8,15 @@ This AI-powered customer consultation application guides users through an intera
 
 Preferred communication style: Simple, everyday language.
 
+### UI Typography Standards
+All accordion sections use unified font styling:
+- **Accordion headers**: `text-sm font-semibold` with `w-4 h-4` icons
+- **Section titles**: `text-sm font-medium text-gray-700`
+- **Field labels**: `text-sm font-medium text-gray-600`
+- **Radio/Checkbox labels**: `text-sm font-normal`
+- **Helper text**: `text-xs text-gray-500`
+- **Counters/badges**: `text-xs font-normal text-gray-400`
+
 ## System Architecture
 
 ### Frontend Architecture

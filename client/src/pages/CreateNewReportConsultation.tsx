@@ -463,7 +463,7 @@ export default function CreateNewReportConsultation() {
               <Accordion type="multiple" defaultValue={[]} className="w-full mt-4">
                 {/* Report Format */}
                 <AccordionItem value="previewFormat" className="border rounded-lg bg-gradient-to-br from-violet-50 to-white mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-violet-500" />
                       Report Format
@@ -489,7 +489,7 @@ export default function CreateNewReportConsultation() {
                     </div>
                     {formData.reportFormats.includes("CSV") && (
                       <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                        <label className="text-xs font-medium text-gray-600 block mb-2">
+                        <label className="text-sm font-medium text-gray-600 block mb-2">
                           CSV Delimiter
                         </label>
                         <RadioGroup
@@ -499,19 +499,19 @@ export default function CreateNewReportConsultation() {
                         >
                           <div className="flex items-center space-x-1.5">
                             <RadioGroupItem value="comma" id="delimiterComma" className="w-3.5 h-3.5" />
-                            <Label htmlFor="delimiterComma" className="font-normal cursor-pointer text-xs">
+                            <Label htmlFor="delimiterComma" className="font-normal cursor-pointer text-sm">
                               Comma (,)
                             </Label>
                           </div>
                           <div className="flex items-center space-x-1.5">
                             <RadioGroupItem value="tab" id="delimiterTab" className="w-3.5 h-3.5" />
-                            <Label htmlFor="delimiterTab" className="font-normal cursor-pointer text-xs">
+                            <Label htmlFor="delimiterTab" className="font-normal cursor-pointer text-sm">
                               Tab
                             </Label>
                           </div>
                           <div className="flex items-center space-x-1.5">
                             <RadioGroupItem value="semicolon" id="delimiterSemicolon" className="w-3.5 h-3.5" />
-                            <Label htmlFor="delimiterSemicolon" className="font-normal cursor-pointer text-xs">
+                            <Label htmlFor="delimiterSemicolon" className="font-normal cursor-pointer text-sm">
                               Semicolon (;)
                             </Label>
                           </div>
@@ -528,7 +528,7 @@ export default function CreateNewReportConsultation() {
 
                 {/* Delivery Channels */}
                 <AccordionItem value="previewDelivery" className="border rounded-lg bg-gradient-to-br from-green-50 to-white mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-green-500" />
                       Delivery Channels
@@ -558,7 +558,7 @@ export default function CreateNewReportConsultation() {
 
                 {/* Report Language */}
                 <AccordionItem value="previewLanguage" className="border rounded-lg bg-gradient-to-br from-sky-50 to-white mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-sky-500" />
                       Report Language
@@ -573,13 +573,13 @@ export default function CreateNewReportConsultation() {
                     >
                       <div className="flex items-center space-x-1.5">
                         <RadioGroupItem value="English" id="languageEnglish2" className="w-3.5 h-3.5" />
-                        <Label htmlFor="languageEnglish2" className="font-normal cursor-pointer text-xs">
+                        <Label htmlFor="languageEnglish2" className="font-normal cursor-pointer text-sm">
                           English
                         </Label>
                       </div>
                       <div className="flex items-center space-x-1.5">
                         <RadioGroupItem value="Other" id="languageOther2" className="w-3.5 h-3.5" />
-                        <Label htmlFor="languageOther2" className="font-normal cursor-pointer text-xs">
+                        <Label htmlFor="languageOther2" className="font-normal cursor-pointer text-sm">
                           Other
                         </Label>
                       </div>
@@ -600,7 +600,7 @@ export default function CreateNewReportConsultation() {
 
                 {/* Report Settings */}
                 <AccordionItem value="previewSettings" className="border rounded-lg bg-gradient-to-br from-slate-50 to-white">
-                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-slate-500" />
                       Report Settings
@@ -610,7 +610,7 @@ export default function CreateNewReportConsultation() {
                   <AccordionContent className="px-3 pb-3">
                     <div className="flex gap-6">
                       <div>
-                        <span className="text-[10px] text-gray-400 block mb-1">Layout</span>
+                        <span className="text-sm font-medium text-gray-600 block mb-1">Layout</span>
                         <RadioGroup
                           value={formData.layout}
                           onValueChange={(value) => handleInputChange("layout", value)}
@@ -618,16 +618,16 @@ export default function CreateNewReportConsultation() {
                         >
                           <div className="flex items-center space-x-1">
                             <RadioGroupItem value="Portrait" id="layoutPortrait2" className="w-3.5 h-3.5" />
-                            <Label htmlFor="layoutPortrait2" className="font-normal cursor-pointer text-xs">Portrait</Label>
+                            <Label htmlFor="layoutPortrait2" className="font-normal cursor-pointer text-sm">Portrait</Label>
                           </div>
                           <div className="flex items-center space-x-1">
                             <RadioGroupItem value="Landscape" id="layoutLandscape2" className="w-3.5 h-3.5" />
-                            <Label htmlFor="layoutLandscape2" className="font-normal cursor-pointer text-xs">Landscape</Label>
+                            <Label htmlFor="layoutLandscape2" className="font-normal cursor-pointer text-sm">Landscape</Label>
                           </div>
                         </RadioGroup>
                       </div>
                       <div>
-                        <span className="text-[10px] text-gray-400 block mb-1">Format</span>
+                        <span className="text-sm font-medium text-gray-600 block mb-1">Format</span>
                         <RadioGroup
                           value={formData.pageFormat}
                           onValueChange={(value) => handleInputChange("pageFormat", value)}
@@ -635,11 +635,11 @@ export default function CreateNewReportConsultation() {
                         >
                           <div className="flex items-center space-x-1">
                             <RadioGroupItem value="A4" id="formatA42" className="w-3.5 h-3.5" />
-                            <Label htmlFor="formatA42" className="font-normal cursor-pointer text-xs">A4</Label>
+                            <Label htmlFor="formatA42" className="font-normal cursor-pointer text-sm">A4</Label>
                           </div>
                           <div className="flex items-center space-x-1">
                             <RadioGroupItem value="A3" id="formatA32" className="w-3.5 h-3.5" />
-                            <Label htmlFor="formatA32" className="font-normal cursor-pointer text-xs">A3</Label>
+                            <Label htmlFor="formatA32" className="font-normal cursor-pointer text-sm">A3</Label>
                           </div>
                         </RadioGroup>
                       </div>
@@ -655,7 +655,7 @@ export default function CreateNewReportConsultation() {
             
             {/* Report Definition Section */}
             <AccordionItem value="identity">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-blue-500" />
                   Report Definition
@@ -665,7 +665,7 @@ export default function CreateNewReportConsultation() {
                 <div className="space-y-4">
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-50 to-white shadow-sm space-y-3">
                     <div className="space-y-2">
-                      <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                      <label className="text-sm font-medium text-gray-600 mb-1.5 block">
                         Report Title <span className="text-red-500">*</span>
                       </label>
                       <Input
@@ -676,7 +676,7 @@ export default function CreateNewReportConsultation() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                      <label className="text-sm font-medium text-gray-600 mb-1.5 block">
                         Report Description
                       </label>
                       <Textarea
@@ -693,7 +693,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Report Header Info Section */}
             <AccordionItem value="headerInfo">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-emerald-500" />
                   Report Header
@@ -745,7 +745,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Label */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Label</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Label</label>
                             <Input
                               placeholder="e.g., Report generated:"
                               value={info.label}
@@ -756,7 +756,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Value */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Value</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Value</label>
                             <Input
                               placeholder="e.g., DD.MM.YYYY"
                               value={info.value}
@@ -782,7 +782,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Filters Section */}
             <AccordionItem value="filters">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Filter className="w-4 h-4 text-amber-500" />
                   Report Filters
@@ -837,7 +837,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Filter Name */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Filter Name</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Filter Name</label>
                             <Input
                               placeholder="e.g., Date From, Participant"
                               value={filter.name}
@@ -848,7 +848,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Sample Value */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Sample Value</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Sample Value</label>
                             <Input
                               placeholder="e.g., 27-07-2017 To 22-04-2020"
                               value={filter.sample}
@@ -874,7 +874,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Report Columns Section */}
             <AccordionItem value="columns">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-indigo-500" />
                   Report Columns
@@ -926,7 +926,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Header */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Header</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Header</label>
                             <Input
                               placeholder="e.g., Row Number, Name, Amount"
                               value={col.header}
@@ -937,7 +937,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Sample */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Sample</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Sample</label>
                             <Input
                               placeholder="e.g., 123,456.99 or DD.MM.YYYY"
                               value={col.sample}
@@ -948,7 +948,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Description */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Description</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Description</label>
                             <Input
                               placeholder="What data this column shows"
                               value={col.description}
@@ -959,7 +959,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Alignment */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Alignment</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Alignment</label>
                             <Select
                               value={col.alignment}
                               onValueChange={(value) => updateColumn(col.id, "alignment", value)}
@@ -992,7 +992,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Totals Section */}
             <AccordionItem value="totals">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-orange-500" />
                   Report Totals
@@ -1006,7 +1006,7 @@ export default function CreateNewReportConsultation() {
                       checked={formData.hasTotals}
                       onCheckedChange={(checked) => handleInputChange("hasTotals", checked)}
                     />
-                    <Label htmlFor="hasTotals" className="font-normal cursor-pointer">
+                    <Label htmlFor="hasTotals" className="font-normal cursor-pointer text-sm">
                       Include totals row(s)
                     </Label>
                   </div>
@@ -1014,7 +1014,7 @@ export default function CreateNewReportConsultation() {
                   {formData.hasTotals && (
                     <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-50 to-white shadow-sm">
                       <div className="space-y-2">
-                        <label className="text-xs font-medium text-gray-500 mb-1.5 block">Placement</label>
+                        <label className="text-sm font-medium text-gray-600 mb-1.5 block">Placement</label>
                         <RadioGroup
                           value={formData.totalsPlacement}
                           onValueChange={(value) => handleInputChange("totalsPlacement", value)}
@@ -1022,15 +1022,15 @@ export default function CreateNewReportConsultation() {
                           <div className="flex items-center space-x-4">
                             <div className="flex items-center space-x-2">
                               <RadioGroupItem value="bottom" id="totalsBottom" />
-                              <Label htmlFor="totalsBottom" className="font-normal">Bottom of report</Label>
+                              <Label htmlFor="totalsBottom" className="font-normal text-sm">Bottom of report</Label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <RadioGroupItem value="per-page" id="totalsPerPage" />
-                              <Label htmlFor="totalsPerPage" className="font-normal">Per page</Label>
+                              <Label htmlFor="totalsPerPage" className="font-normal text-sm">Per page</Label>
                             </div>
                             <div className="flex items-center space-x-2">
                               <RadioGroupItem value="both" id="totalsBoth" />
-                              <Label htmlFor="totalsBoth" className="font-normal">Both</Label>
+                              <Label htmlFor="totalsBoth" className="font-normal text-sm">Both</Label>
                             </div>
                           </div>
                         </RadioGroup>
@@ -1043,7 +1043,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Signatures Section */}
             <AccordionItem value="signatures">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-purple-500" />
                   Report Signatures
@@ -1105,7 +1105,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Label */}
                           <div>
-                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Signature Label</label>
+                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Signature Label</label>
                             <Input
                               placeholder="e.g., Prepared by, Approved by"
                               value={sig.label}
@@ -1131,7 +1131,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Report Footer Section */}
             <AccordionItem value="footer">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-teal-500" />
                   Report Footer
@@ -1147,7 +1147,7 @@ export default function CreateNewReportConsultation() {
                         checked={formData.showPageNumber}
                         onCheckedChange={(checked) => handleInputChange("showPageNumber", checked)}
                       />
-                      <Label htmlFor="showPageNumber" className="font-medium cursor-pointer text-sm">
+                      <Label htmlFor="showPageNumber" className="font-normal cursor-pointer text-sm">
                         Show Page Number
                       </Label>
                     </div>
@@ -1155,7 +1155,7 @@ export default function CreateNewReportConsultation() {
                     {formData.showPageNumber && (
                       <div className="space-y-3 pl-6 border-l-2 border-teal-200 ml-2">
                         <div className="space-y-2">
-                          <label className="text-xs font-medium text-gray-500 block">Format</label>
+                          <label className="text-sm font-medium text-gray-600 block">Format</label>
                           <RadioGroup
                             value={formData.pageNumberFormat}
                             onValueChange={(value) => handleInputChange("pageNumberFormat", value)}
@@ -1174,7 +1174,7 @@ export default function CreateNewReportConsultation() {
                         </div>
                         
                         <div className="space-y-2">
-                          <label className="text-xs font-medium text-gray-500 block">Alignment</label>
+                          <label className="text-sm font-medium text-gray-600 block">Alignment</label>
                           <RadioGroup
                             value={formData.pageNumberAlignment}
                             onValueChange={(value) => handleInputChange("pageNumberAlignment", value)}
@@ -1207,7 +1207,7 @@ export default function CreateNewReportConsultation() {
                         checked={formData.showTimestamp}
                         onCheckedChange={(checked) => handleInputChange("showTimestamp", checked)}
                       />
-                      <Label htmlFor="showTimestamp" className="font-medium cursor-pointer text-sm">
+                      <Label htmlFor="showTimestamp" className="font-normal cursor-pointer text-sm">
                         Show Timestamp
                       </Label>
                     </div>
@@ -1223,7 +1223,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Report Misc Section */}
             <AccordionItem value="misc">
-              <AccordionTrigger className="text-base font-semibold">
+              <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-rose-500" />
                   Report Misc
@@ -1233,7 +1233,7 @@ export default function CreateNewReportConsultation() {
                 <div className="space-y-4">
                   {/* Font Family */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-base font-semibold text-gray-700 block">Font Family</label>
+                    <label className="text-sm font-medium text-gray-700 block">Font Family</label>
                     <RadioGroup
                       value={formData.fontFamily}
                       onValueChange={(value) => handleInputChange("fontFamily", value)}
@@ -1241,15 +1241,15 @@ export default function CreateNewReportConsultation() {
                       <div className="flex items-center space-x-6">
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="Arial" id="fontArial" />
-                          <Label htmlFor="fontArial" className="font-normal text-base cursor-pointer" style={{ fontFamily: 'Arial' }}>Arial</Label>
+                          <Label htmlFor="fontArial" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Arial' }}>Arial</Label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="Times New Roman" id="fontTimes" />
-                          <Label htmlFor="fontTimes" className="font-normal text-base cursor-pointer" style={{ fontFamily: 'Times New Roman' }}>Times New Roman</Label>
+                          <Label htmlFor="fontTimes" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Times New Roman' }}>Times New Roman</Label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="Courier New" id="fontCourier" />
-                          <Label htmlFor="fontCourier" className="font-normal text-base cursor-pointer" style={{ fontFamily: 'Courier New' }}>Courier New</Label>
+                          <Label htmlFor="fontCourier" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Courier New' }}>Courier New</Label>
                         </div>
                       </div>
                     </RadioGroup>
@@ -1257,7 +1257,7 @@ export default function CreateNewReportConsultation() {
 
                   {/* Font Sizes */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-base font-semibold text-gray-700 block">Font Sizes</label>
+                    <label className="text-sm font-medium text-gray-700 block">Font Sizes</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-gray-600 block">Report Title</label>
@@ -1312,7 +1312,7 @@ export default function CreateNewReportConsultation() {
 
                   {/* Date/Time Formats */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-base font-semibold text-gray-700 block">Date & Time Formats</label>
+                    <label className="text-sm font-medium text-gray-700 block">Date & Time Formats</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-gray-600 block">Date Format</label>
@@ -1371,7 +1371,7 @@ export default function CreateNewReportConsultation() {
 
                   {/* Number Formatting */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-base font-semibold text-gray-700 block">Number Formatting</label>
+                    <label className="text-sm font-medium text-gray-700 block">Number Formatting</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-gray-600 block">Thousands Separator</label>
