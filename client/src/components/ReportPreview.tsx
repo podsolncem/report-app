@@ -51,6 +51,10 @@ interface ReportPreviewProps {
   fontSizeColumns?: string;
   fontSizeDetails?: string;
   deliveryChannels?: string[];
+  marginTop?: string;
+  marginLeft?: string;
+  marginRight?: string;
+  marginBottom?: string;
 }
 
 export default function ReportPreview({
@@ -78,7 +82,11 @@ export default function ReportPreview({
   fontSizeTitle = "14",
   fontSizeColumns = "10",
   fontSizeDetails = "8",
-  deliveryChannels = []
+  deliveryChannels = [],
+  marginTop = "10",
+  marginLeft = "20",
+  marginRight = "10",
+  marginBottom = "10"
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -253,7 +261,18 @@ export default function ReportPreview({
       <div className="space-y-2">
         <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide">Report template form (mockup)</h4>
         <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
-      <div className="p-4 md:p-6">
+      {/* Margin indicator */}
+      <div className="bg-gray-100 text-center py-1 border-b border-gray-200">
+        <span className="text-[10px] text-gray-400">
+          Margins: T:{marginTop}mm L:{marginLeft}mm R:{marginRight}mm B:{marginBottom}mm
+        </span>
+      </div>
+      <div style={{ 
+        paddingTop: `${parseInt(marginTop) * 1.5}px`,
+        paddingLeft: `${parseInt(marginLeft) * 1.5}px`,
+        paddingRight: `${parseInt(marginRight) * 1.5}px`,
+        paddingBottom: `${parseInt(marginBottom) * 1.5}px`
+      }}>
         {/* Header Section - replaced with CSV banner when CSV only */}
         {isCSVOnly ? (
           <div className="mb-4 space-y-2">

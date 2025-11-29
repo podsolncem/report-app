@@ -466,6 +466,10 @@ export default function CreateNewReportConsultation() {
                 fontSizeColumns={formData.fontSizeColumns}
                 fontSizeDetails={formData.fontSizeDetails}
                 deliveryChannels={formData.deliveryChannels}
+                marginTop={formData.marginTop}
+                marginLeft={formData.marginLeft}
+                marginRight={formData.marginRight}
+                marginBottom={formData.marginBottom}
               />
               
               {/* Format, Delivery, Language & Settings Accordion */}
@@ -1489,8 +1493,8 @@ export default function CreateNewReportConsultation() {
                         <div className="relative">
                           <Input
                             type="number"
-                            min="0"
-                            max="100"
+                            min="10"
+                            max="35"
                             value={formData.marginTop}
                             onChange={(e) => handleInputChange("marginTop", e.target.value)}
                             className="h-9 pr-8"
@@ -1503,8 +1507,8 @@ export default function CreateNewReportConsultation() {
                         <div className="relative">
                           <Input
                             type="number"
-                            min="0"
-                            max="100"
+                            min="10"
+                            max="35"
                             value={formData.marginLeft}
                             onChange={(e) => handleInputChange("marginLeft", e.target.value)}
                             className="h-9 pr-8"
@@ -1517,8 +1521,8 @@ export default function CreateNewReportConsultation() {
                         <div className="relative">
                           <Input
                             type="number"
-                            min="0"
-                            max="100"
+                            min="10"
+                            max="35"
                             value={formData.marginRight}
                             onChange={(e) => handleInputChange("marginRight", e.target.value)}
                             className="h-9 pr-8"
@@ -1531,8 +1535,8 @@ export default function CreateNewReportConsultation() {
                         <div className="relative">
                           <Input
                             type="number"
-                            min="0"
-                            max="100"
+                            min="10"
+                            max="35"
                             value={formData.marginBottom}
                             onChange={(e) => handleInputChange("marginBottom", e.target.value)}
                             className="h-9 pr-8"
