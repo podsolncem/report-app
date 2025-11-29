@@ -470,7 +470,7 @@ export default function CreateNewReportConsultation() {
               <AccordionTrigger className="text-base font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-emerald-500" />
-                  Report Info (Header Right)
+                  Report Header
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
