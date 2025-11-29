@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -58,6 +58,27 @@ export default function CreateNewReportConsultation() {
     // Totals
     hasTotals: false,
     totalsPlacement: "bottom",
+    
+    // Data Processing - Groupings
+    groupings: [] as Array<{
+      id: string;
+      field: string;
+      showHeader: boolean;
+    }>,
+    
+    // Data Processing - Group Totals
+    groupTotals: [] as Array<{
+      id: string;
+      columnId: string;
+      aggregationType: string; // sum, avg, min, max, count
+    }>,
+    
+    // Data Processing - Sorting Rules
+    sortingRules: [] as Array<{
+      id: string;
+      field: string;
+      direction: string; // asc, desc
+    }>,
     
     // Signatures
     signatures: [] as Array<{
@@ -1203,6 +1224,306 @@ export default function CreateNewReportConsultation() {
                       </div>
                     </div>
                   )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Data Processing Section */}
+            <AccordionItem value="dataProcessing">
+              <AccordionTrigger className="text-sm font-semibold">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-cyan-500" />
+                  Data Processing
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                    ({formData.groupings.length} groups, {formData.sortingRules.length} sorts)
+                  </span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-6">
+                  
+                  {/* Groupings Subsection */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                          <Layers className="w-4 h-4 text-cyan-500" />
+                          Groupings
+                        </h4>
+                        <p className="text-xs text-muted-foreground mt-0.5">Define how data is grouped in the report</p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={() => {
+                          const newGrouping = {
+                            id: `grp-${Date.now()}`,
+                            field: "",
+                            showHeader: true
+                          };
+                          handleInputChange("groupings", [...formData.groupings, newGrouping]);
+                        }}
+                        className="bg-cyan-600 hover:bg-cyan-700"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Group
+                      </Button>
+                    </div>
+                    
+                    {formData.groupings.length > 0 ? (
+                      <div className="space-y-2">
+                        {formData.groupings.map((grp: any, index: number) => (
+                          <div key={grp.id} className="flex items-center gap-3 p-3 border rounded-lg bg-gradient-to-br from-cyan-500/10 to-card dark:from-cyan-500/20">
+                            <span className="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                              {index + 1}
+                            </span>
+                            <Input
+                              placeholder="Field name or formula"
+                              value={grp.field}
+                              onChange={(e) => {
+                                const updated = formData.groupings.map((g: any) =>
+                                  g.id === grp.id ? { ...g, field: e.target.value } : g
+                                );
+                                handleInputChange("groupings", updated);
+                              }}
+                              className="flex-1 h-9"
+                            />
+                            <div className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`showHeader-${grp.id}`}
+                                checked={grp.showHeader}
+                                onCheckedChange={(checked) => {
+                                  const updated = formData.groupings.map((g: any) =>
+                                    g.id === grp.id ? { ...g, showHeader: checked } : g
+                                  );
+                                  handleInputChange("groupings", updated);
+                                }}
+                              />
+                              <Label htmlFor={`showHeader-${grp.id}`} className="text-xs font-normal whitespace-nowrap">
+                                Show header
+                              </Label>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                handleInputChange("groupings", formData.groupings.filter((g: any) => g.id !== grp.id));
+                              }}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-8 w-8 p-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-4 text-muted-foreground text-xs border border-dashed rounded-lg">
+                        No groupings defined. Data will be displayed as a flat list.
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Group Totals Subsection */}
+                  <div className="space-y-3 pt-3 border-t">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                          <Eye className="w-4 h-4 text-amber-500" />
+                          Group Totals
+                        </h4>
+                        <p className="text-xs text-muted-foreground mt-0.5">Aggregations calculated per group</p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={() => {
+                          const newTotal = {
+                            id: `gtotal-${Date.now()}`,
+                            columnId: "",
+                            aggregationType: "sum"
+                          };
+                          handleInputChange("groupTotals", [...formData.groupTotals, newTotal]);
+                        }}
+                        className="bg-amber-600 hover:bg-amber-700"
+                        disabled={formData.columns.length === 0}
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Total
+                      </Button>
+                    </div>
+                    
+                    {formData.groupTotals.length > 0 ? (
+                      <div className="space-y-2">
+                        {formData.groupTotals.map((gt: any) => (
+                          <div key={gt.id} className="flex items-center gap-3 p-3 border rounded-lg bg-gradient-to-br from-amber-500/10 to-card dark:from-amber-500/20">
+                            <Select
+                              value={gt.columnId}
+                              onValueChange={(value) => {
+                                const updated = formData.groupTotals.map((t: any) =>
+                                  t.id === gt.id ? { ...t, columnId: value } : t
+                                );
+                                handleInputChange("groupTotals", updated);
+                              }}
+                            >
+                              <SelectTrigger className="w-[180px] h-9">
+                                <SelectValue placeholder="Select column" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {formData.columns.map((col: any) => (
+                                  <SelectItem key={col.id} value={col.id}>{col.header || "Untitled"}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <Select
+                              value={gt.aggregationType}
+                              onValueChange={(value) => {
+                                const updated = formData.groupTotals.map((t: any) =>
+                                  t.id === gt.id ? { ...t, aggregationType: value } : t
+                                );
+                                handleInputChange("groupTotals", updated);
+                              }}
+                            >
+                              <SelectTrigger className="w-[120px] h-9">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="sum">Sum</SelectItem>
+                                <SelectItem value="avg">Average</SelectItem>
+                                <SelectItem value="min">Min</SelectItem>
+                                <SelectItem value="max">Max</SelectItem>
+                                <SelectItem value="count">Count</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                handleInputChange("groupTotals", formData.groupTotals.filter((t: any) => t.id !== gt.id));
+                              }}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-8 w-8 p-0 ml-auto"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-4 text-muted-foreground text-xs border border-dashed rounded-lg">
+                        {formData.columns.length === 0 
+                          ? "Add columns first to define group totals" 
+                          : "No group totals defined"}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Sorting Rules Subsection */}
+                  <div className="space-y-3 pt-3 border-t">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                          <ArrowUpDown className="w-4 h-4 text-violet-500" />
+                          Sorting Rules
+                        </h4>
+                        <p className="text-xs text-muted-foreground mt-0.5">Order of data within groups or report</p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={() => {
+                          const newSort = {
+                            id: `sort-${Date.now()}`,
+                            field: "",
+                            direction: "asc"
+                          };
+                          handleInputChange("sortingRules", [...formData.sortingRules, newSort]);
+                        }}
+                        className="bg-violet-600 hover:bg-violet-700"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Sort
+                      </Button>
+                    </div>
+                    
+                    {formData.sortingRules.length > 0 ? (
+                      <div className="space-y-2">
+                        {formData.sortingRules.map((sort: any, index: number) => (
+                          <div key={sort.id} className="flex items-center gap-3 p-3 border rounded-lg bg-gradient-to-br from-violet-500/10 to-card dark:from-violet-500/20">
+                            <span className="w-6 h-6 rounded-full bg-violet-500/20 text-violet-600 dark:text-violet-400 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                              {index + 1}
+                            </span>
+                            <Input
+                              placeholder="Field name"
+                              value={sort.field}
+                              onChange={(e) => {
+                                const updated = formData.sortingRules.map((s: any) =>
+                                  s.id === sort.id ? { ...s, field: e.target.value } : s
+                                );
+                                handleInputChange("sortingRules", updated);
+                              }}
+                              className="flex-1 h-9"
+                            />
+                            <div className="flex items-center border rounded-lg overflow-hidden">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = formData.sortingRules.map((s: any) =>
+                                    s.id === sort.id ? { ...s, direction: "asc" } : s
+                                  );
+                                  handleInputChange("sortingRules", updated);
+                                }}
+                                className={`px-3 py-1.5 text-xs font-medium flex items-center gap-1 transition-colors ${
+                                  sort.direction === "asc" 
+                                    ? "bg-violet-500 text-white" 
+                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                }`}
+                              >
+                                <ChevronUp className="w-3 h-3" />
+                                ASC
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = formData.sortingRules.map((s: any) =>
+                                    s.id === sort.id ? { ...s, direction: "desc" } : s
+                                  );
+                                  handleInputChange("sortingRules", updated);
+                                }}
+                                className={`px-3 py-1.5 text-xs font-medium flex items-center gap-1 transition-colors ${
+                                  sort.direction === "desc" 
+                                    ? "bg-violet-500 text-white" 
+                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                }`}
+                              >
+                                <ChevronDown className="w-3 h-3" />
+                                DESC
+                              </button>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                handleInputChange("sortingRules", formData.sortingRules.filter((s: any) => s.id !== sort.id));
+                              }}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-8 w-8 p-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-4 text-muted-foreground text-xs border border-dashed rounded-lg">
+                        No sorting rules defined. Default database order will be used.
+                      </div>
+                    )}
+                  </div>
+                  
                 </div>
               </AccordionContent>
             </AccordionItem>
