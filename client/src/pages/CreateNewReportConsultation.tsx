@@ -217,6 +217,28 @@ export default function CreateNewReportConsultation() {
     }
   };
 
+  const handleThousandsSeparatorChange = (value: string) => {
+    // If choosing same as decimal separator, swap them
+    if (value === "comma" && formData.decimalSeparator === "comma") {
+      setFormData(prev => ({ ...prev, thousandsSeparator: value, decimalSeparator: "dot" }));
+    } else if (value === "dot" && formData.decimalSeparator === "dot") {
+      setFormData(prev => ({ ...prev, thousandsSeparator: value, decimalSeparator: "comma" }));
+    } else {
+      handleInputChange("thousandsSeparator", value);
+    }
+  };
+
+  const handleDecimalSeparatorChange = (value: string) => {
+    // If choosing same as thousands separator, change thousands to none
+    if (value === "comma" && formData.thousandsSeparator === "comma") {
+      setFormData(prev => ({ ...prev, decimalSeparator: value, thousandsSeparator: "none" }));
+    } else if (value === "dot" && formData.thousandsSeparator === "dot") {
+      setFormData(prev => ({ ...prev, decimalSeparator: value, thousandsSeparator: "none" }));
+    } else {
+      handleInputChange("decimalSeparator", value);
+    }
+  };
+
   // Filter management functions
   const addFilter = () => {
     const newFilter = {
@@ -1347,16 +1369,16 @@ export default function CreateNewReportConsultation() {
                         <label className="text-xs text-gray-500 block">Thousands Separator</label>
                         <Select
                           value={formData.thousandsSeparator}
-                          onValueChange={(value) => handleInputChange("thousandsSeparator", value)}
+                          onValueChange={handleThousandsSeparatorChange}
                         >
                           <SelectTrigger className="h-9">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="none">None</SelectItem>
-                            <SelectItem value="comma">Comma (,)</SelectItem>
+                            <SelectItem value="comma" disabled={formData.decimalSeparator === "comma"}>Comma (,)</SelectItem>
                             <SelectItem value="space">Space ( )</SelectItem>
-                            <SelectItem value="dot">Dot (.)</SelectItem>
+                            <SelectItem value="dot" disabled={formData.decimalSeparator === "dot"}>Dot (.)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1364,14 +1386,14 @@ export default function CreateNewReportConsultation() {
                         <label className="text-xs text-gray-500 block">Decimal Separator</label>
                         <Select
                           value={formData.decimalSeparator}
-                          onValueChange={(value) => handleInputChange("decimalSeparator", value)}
+                          onValueChange={handleDecimalSeparatorChange}
                         >
                           <SelectTrigger className="h-9">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="comma">Comma (,)</SelectItem>
-                            <SelectItem value="dot">Dot (.)</SelectItem>
+                            <SelectItem value="comma" disabled={formData.thousandsSeparator === "comma"}>Comma (,)</SelectItem>
+                            <SelectItem value="dot" disabled={formData.thousandsSeparator === "dot"}>Dot (.)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
