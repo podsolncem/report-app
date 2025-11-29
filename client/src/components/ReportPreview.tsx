@@ -161,22 +161,24 @@ export default function ReportPreview({
 
   return (
     <div className="space-y-4">
-      {/* Report Invocation Form Mockup */}
-      {isAPIOnly ? (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex items-start gap-3">
-            <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-medium text-blue-800">API Delivery Selected</p>
-              <p className="text-xs text-blue-600 mt-1">
-                When using API delivery, the report invocation form is not generated. 
-                Reports will be requested programmatically via API calls.
-              </p>
+      {/* Report Request Form Mockup */}
+      <div className="space-y-2">
+        <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide">Report request form (mockup)</h4>
+        {isAPIOnly ? (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex items-start gap-3">
+              <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-blue-800">API Delivery Selected</p>
+                <p className="text-xs text-blue-600 mt-1">
+                  When using API delivery, the report invocation form is not generated. 
+                  Reports will be requested programmatically via API calls.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="border rounded-lg bg-white shadow-sm overflow-hidden">
+        ) : (
+          <div className="border rounded-lg bg-white shadow-sm overflow-hidden">
           {/* Form Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b">
             <span className="text-sm font-medium text-gray-700">Query central report</span>
@@ -236,15 +238,21 @@ export default function ReportPreview({
           
           {/* Form Footer */}
           <div className="flex items-center justify-end px-4 py-2.5 bg-gray-50 border-t">
-            <button className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded">
+            <button 
+              disabled
+              className="px-3 py-1.5 bg-blue-400 text-white text-xs font-medium rounded cursor-not-allowed opacity-60"
+            >
               Send report request
             </button>
           </div>
         </div>
-      )}
+        )}
+      </div>
 
-      {/* Report Preview */}
-      <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
+      {/* Report Template Form Mockup */}
+      <div className="space-y-2">
+        <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide">Report template form (mockup)</h4>
+        <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
       <div className="p-4 md:p-6">
         {/* Header Section - replaced with CSV banner when CSV only */}
         {isCSVOnly ? (
@@ -445,7 +453,8 @@ export default function ReportPreview({
           </span>
         </div>
       </div>
-    </div>
+        </div>
+      </div>
     </div>
   );
 }
