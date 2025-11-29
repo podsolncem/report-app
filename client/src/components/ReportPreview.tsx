@@ -8,9 +8,16 @@ interface Column {
   alignment: string;
 }
 
+interface Filter {
+  id: string;
+  name: string;
+  sample: string;
+}
+
 interface ReportPreviewProps {
   reportName: string;
   columns: Column[];
+  filters?: Filter[];
   hasTotals: boolean;
   logoFile?: File | null;
   orientation?: string;
@@ -19,6 +26,7 @@ interface ReportPreviewProps {
 export default function ReportPreview({
   reportName,
   columns,
+  filters = [],
   hasTotals,
   logoFile,
   orientation = "portrait"
@@ -67,8 +75,17 @@ export default function ReportPreview({
               {reportName || "Report Title"}
             </h3>
             <div className="text-sm text-gray-500 mt-1 space-y-0.5">
-              <div>Date From 27-07-2017 To 22-04-2020</div>
-              <div>Participant: HABBMUMU</div>
+              {filters.length > 0 ? (
+                filters.map((filter) => (
+                  <div key={filter.id}>
+                    {filter.name ? `${filter.name}: ` : ""}{filter.sample || "Sample value"}
+                  </div>
+                ))
+              ) : (
+                <>
+                  <div className="text-gray-400 italic">No filters defined</div>
+                </>
+              )}
             </div>
           </div>
           

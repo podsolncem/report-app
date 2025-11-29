@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -37,6 +37,13 @@ export default function CreateNewReportConsultation() {
     // Report Identity
     reportName: "",
     reportDescription: "",
+    
+    // Filters
+    filters: [] as Array<{
+      id: string;
+      name: string;
+      sample: string;
+    }>,
     
     // Column Structure
     columns: [] as Array<{
@@ -155,6 +162,27 @@ export default function CreateNewReportConsultation() {
     if (language !== "Other") {
       handleInputChange("specifyLanguage", "");
     }
+  };
+
+  // Filter management functions
+  const addFilter = () => {
+    const newFilter = {
+      id: `filter-${Date.now()}`,
+      name: "",
+      sample: ""
+    };
+    handleInputChange("filters", [...formData.filters, newFilter]);
+  };
+
+  const updateFilter = (id: string, field: string, value: string) => {
+    const updated = formData.filters.map((f: any) => 
+      f.id === id ? { ...f, [field]: value } : f
+    );
+    handleInputChange("filters", updated);
+  };
+
+  const removeFilter = (id: string) => {
+    handleInputChange("filters", formData.filters.filter((f: any) => f.id !== id));
   };
 
   // Column management functions
@@ -294,6 +322,98 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
+            {/* Filters Section */}
+            <AccordionItem value="filters">
+              <AccordionTrigger className="text-base font-semibold">
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4 text-amber-500" />
+                  Report Filters
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <p className="text-sm text-gray-500 mb-4">
+                  Define the filters/parameters that appear in the report header (e.g., Date Range, Participant, Department).
+                </p>
+                
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold text-gray-700">
+                      Filters
+                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.filters.length} filters)</span>
+                    </h4>
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={addFilter}
+                      className="bg-amber-500 hover:bg-amber-600"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Add Filter
+                    </Button>
+                  </div>
+                  
+                  {formData.filters.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {formData.filters.map((filter: any, index: number) => (
+                        <div key={filter.id} className="p-4 border rounded-xl bg-gradient-to-br from-amber-50 to-white shadow-sm space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 text-sm font-bold flex items-center justify-center">
+                                {index + 1}
+                              </span>
+                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                                {filter.name || "Untitled"}
+                              </span>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeFilter(filter.id)}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                          
+                          {/* Filter Name */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Filter Name</label>
+                            <Input
+                              placeholder="e.g., Date From, Participant"
+                              value={filter.name}
+                              onChange={(e) => updateFilter(filter.id, "name", e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                          
+                          {/* Sample Value */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Sample Value</label>
+                            <Input
+                              placeholder="e.g., 27-07-2017 To 22-04-2020"
+                              value={filter.sample}
+                              onChange={(e) => updateFilter(filter.id, "sample", e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-8 border-2 border-dashed border-amber-200 rounded-xl text-center bg-amber-50/50">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-100 flex items-center justify-center">
+                        <Filter className="w-6 h-6 text-amber-400" />
+                      </div>
+                      <p className="text-sm font-medium text-gray-500">No filters defined yet</p>
+                      <p className="text-xs text-gray-400 mt-1">Click "Add Filter" to define report parameters</p>
+                    </div>
+                  )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
             {/* Column Definition Section - Combined Structure and Content */}
             <AccordionItem value="columns">
               <AccordionTrigger className="text-base font-semibold">
@@ -346,6 +466,7 @@ export default function CreateNewReportConsultation() {
                   <ReportPreview
                     reportName={formData.reportName}
                     columns={formData.columns}
+                    filters={formData.filters}
                     hasTotals={formData.hasTotals}
                     logoFile={formData.logoFile}
                     orientation={formData.orientation}
