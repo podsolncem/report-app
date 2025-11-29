@@ -92,6 +92,18 @@ export default function CreateNewReportConsultation() {
     pageNumberAlignment: "center",
     showTimestamp: false,
     
+    // Report Misc
+    fontFamily: "Arial",
+    fontSizeTitle: "14",
+    fontSizeColumns: "10",
+    fontSizeDetails: "8",
+    dateFormat: "DD.MM.YYYY",
+    timeFormat: "HH24:MI:SS",
+    timestampFormat: "DD.MM.YYYY HH24:MI",
+    thousandsSeparator: "none",
+    decimalSeparator: "comma",
+    decimalPlaces: "2",
+    
     // Layout fields
     layoutDescription: "",
     layoutFile: null,
@@ -1174,6 +1186,212 @@ export default function CreateNewReportConsultation() {
                         Generated timestamp will appear in the footer
                       </p>
                     )}
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Report Misc Section */}
+            <AccordionItem value="misc">
+              <AccordionTrigger className="text-base font-semibold">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-rose-500" />
+                  Report Misc
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-4">
+                  {/* Font Family */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                    <label className="text-sm font-medium text-gray-700 block">Font Family</label>
+                    <RadioGroup
+                      value={formData.fontFamily}
+                      onValueChange={(value) => handleInputChange("fontFamily", value)}
+                    >
+                      <div className="flex items-center space-x-4">
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="Arial" id="fontArial" />
+                          <Label htmlFor="fontArial" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Arial' }}>Arial</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="Times New Roman" id="fontTimes" />
+                          <Label htmlFor="fontTimes" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Times New Roman' }}>Times New Roman</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="Courier New" id="fontCourier" />
+                          <Label htmlFor="fontCourier" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Courier New' }}>Courier New</Label>
+                        </div>
+                      </div>
+                    </RadioGroup>
+                  </div>
+
+                  {/* Font Sizes */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                    <label className="text-sm font-medium text-gray-700 block">Font Sizes</label>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Report Title</label>
+                        <Select
+                          value={formData.fontSizeTitle}
+                          onValueChange={(value) => handleInputChange("fontSizeTitle", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {["10", "11", "12", "14", "16", "18", "20", "24"].map((size) => (
+                              <SelectItem key={size} value={size}>{size}pt</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Column Headers</label>
+                        <Select
+                          value={formData.fontSizeColumns}
+                          onValueChange={(value) => handleInputChange("fontSizeColumns", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {["8", "9", "10", "11", "12", "14"].map((size) => (
+                              <SelectItem key={size} value={size}>{size}pt</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Report Details</label>
+                        <Select
+                          value={formData.fontSizeDetails}
+                          onValueChange={(value) => handleInputChange("fontSizeDetails", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {["6", "7", "8", "9", "10", "11", "12"].map((size) => (
+                              <SelectItem key={size} value={size}>{size}pt</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Date/Time Formats */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                    <label className="text-sm font-medium text-gray-700 block">Date & Time Formats</label>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Date Format</label>
+                        <Select
+                          value={formData.dateFormat}
+                          onValueChange={(value) => handleInputChange("dateFormat", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="DD.MM.YYYY">DD.MM.YYYY</SelectItem>
+                            <SelectItem value="DD-MM-YYYY">DD-MM-YYYY</SelectItem>
+                            <SelectItem value="DD/MM/YYYY">DD/MM/YYYY</SelectItem>
+                            <SelectItem value="MM/DD/YYYY">MM/DD/YYYY</SelectItem>
+                            <SelectItem value="YYYY-MM-DD">YYYY-MM-DD</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Time Format</label>
+                        <Select
+                          value={formData.timeFormat}
+                          onValueChange={(value) => handleInputChange("timeFormat", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="HH24:MI:SS">HH24:MI:SS</SelectItem>
+                            <SelectItem value="HH24:MI">HH24:MI</SelectItem>
+                            <SelectItem value="HH:MI:SS AM">HH:MI:SS AM</SelectItem>
+                            <SelectItem value="HH:MI AM">HH:MI AM</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Timestamp Format</label>
+                        <Select
+                          value={formData.timestampFormat}
+                          onValueChange={(value) => handleInputChange("timestampFormat", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="DD.MM.YYYY HH24:MI">DD.MM.YYYY HH24:MI</SelectItem>
+                            <SelectItem value="DD-MM-YYYY HH24:MI">DD-MM-YYYY HH24:MI</SelectItem>
+                            <SelectItem value="YYYY-MM-DD HH24:MI">YYYY-MM-DD HH24:MI</SelectItem>
+                            <SelectItem value="DD.MM.YYYY HH24:MI:SS">DD.MM.YYYY HH24:MI:SS</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Number Formatting */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                    <label className="text-sm font-medium text-gray-700 block">Number Formatting</label>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Thousands Separator</label>
+                        <Select
+                          value={formData.thousandsSeparator}
+                          onValueChange={(value) => handleInputChange("thousandsSeparator", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">None</SelectItem>
+                            <SelectItem value="comma">Comma (,)</SelectItem>
+                            <SelectItem value="space">Space ( )</SelectItem>
+                            <SelectItem value="dot">Dot (.)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Decimal Separator</label>
+                        <Select
+                          value={formData.decimalSeparator}
+                          onValueChange={(value) => handleInputChange("decimalSeparator", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="comma">Comma (,)</SelectItem>
+                            <SelectItem value="dot">Dot (.)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-gray-500 block">Decimal Places</label>
+                        <Select
+                          value={formData.decimalPlaces}
+                          onValueChange={(value) => handleInputChange("decimalPlaces", value)}
+                        >
+                          <SelectTrigger className="h-9">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {["0", "1", "2", "3", "4"].map((n) => (
+                              <SelectItem key={n} value={n}>{n}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </AccordionContent>
