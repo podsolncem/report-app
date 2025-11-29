@@ -14,6 +14,7 @@ import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, La
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
+import SortableFilterCard from "@/components/SortableFilterCard";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -344,6 +345,24 @@ export default function CreateNewReportConsultation() {
     handleInputChange("filters", formData.filters.filter((f: any) => f.id !== id));
   };
 
+  const handleFilterDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    
+    if (!over || active.id === over.id) return;
+
+    setFormData(prev => {
+      const oldIndex = prev.filters.findIndex((f: any) => f.id === active.id);
+      const newIndex = prev.filters.findIndex((f: any) => f.id === over.id);
+      
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      
+      return {
+        ...prev,
+        filters: arrayMove(prev.filters, oldIndex, newIndex)
+      };
+    });
+  };
+
   // Column management functions
   const addColumn = () => {
     const newColumn = {
@@ -461,8 +480,8 @@ export default function CreateNewReportConsultation() {
       let finalColumns: any[] = [];
       
       for (let idx = 0; idx < reorderedColumns.length; idx++) {
-        const col = reorderedColumns[idx];
-        const nextColumn = reorderedColumns[idx + 1];
+        const col: any = reorderedColumns[idx];
+        const nextColumn: any = reorderedColumns[idx + 1];
         const isLastColumn = idx === reorderedColumns.length - 1;
         
         if (!col.isMergeColumn) {
@@ -486,7 +505,7 @@ export default function CreateNewReportConsultation() {
           continue;
         }
         
-        const hasValidChild = col.childColumns?.includes(nextColumn.id);
+        const hasValidChild = col.childColumns?.includes(nextColumn?.id);
         if (hasValidChild) {
           finalColumns.push(col);
         } else {
@@ -1179,76 +1198,28 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {formData.filters.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {formData.filters.map((filter: any, index: number) => (
-                        <div key={filter.id} className="p-4 border rounded-xl bg-gradient-to-br from-amber-500/10 to-card dark:from-amber-500/20 shadow-sm space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-amber-500/20 text-amber-500 dark:text-amber-400 text-sm font-bold flex items-center justify-center">
-                                {index + 1}
-                              </span>
-                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
-                                {filter.name || "Untitled"}
-                              </span>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeFilter(filter.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                          
-                          {/* Filter Name */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Filter Name</label>
-                            <Input
-                              placeholder="e.g., Date From, Participant"
-                              value={filter.name}
-                              onChange={(e) => updateFilter(filter.id, "name", e.target.value)}
-                              className="h-9"
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleFilterDragEnd}
+                    >
+                      <SortableContext
+                        items={formData.filters.map((f: any) => f.id)}
+                        strategy={rectSortingStrategy}
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                          {formData.filters.map((filter: any, index: number) => (
+                            <SortableFilterCard
+                              key={filter.id}
+                              filter={filter}
+                              index={index}
+                              onUpdate={updateFilter}
+                              onRemove={removeFilter}
                             />
-                          </div>
-                          
-                          {/* Sample Value */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Sample Value / Format</label>
-                            <Input
-                              placeholder="e.g., 27-07-2017 To 22-04-2020"
-                              value={filter.sample}
-                              onChange={(e) => updateFilter(filter.id, "sample", e.target.value)}
-                              className="h-9"
-                            />
-                          </div>
-                          
-                          {/* Default Value */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Default Value</label>
-                            <Input
-                              placeholder="e.g., Today, All, Empty..."
-                              value={filter.defaultValue || ""}
-                              onChange={(e) => updateFilter(filter.id, "defaultValue", e.target.value)}
-                              className="h-9"
-                            />
-                          </div>
-                          
-                          {/* Required Checkbox */}
-                          <div className="flex items-center space-x-2 pt-1">
-                            <Checkbox
-                              id={`required-${filter.id}`}
-                              checked={filter.required || false}
-                              onCheckedChange={(checked) => updateFilter(filter.id, "required", checked as boolean)}
-                            />
-                            <Label htmlFor={`required-${filter.id}`} className="font-normal cursor-pointer text-sm">
-                              Required
-                            </Label>
-                          </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </SortableContext>
+                    </DndContext>
                   ) : (
                     <div className="p-8 border-2 border-dashed border-amber-500/30 rounded-xl text-center bg-amber-500/10 dark:bg-amber-500/20">
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-500/20 flex items-center justify-center">
