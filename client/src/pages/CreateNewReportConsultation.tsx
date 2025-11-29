@@ -22,9 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const STEPS = [
   { id: 1, label: "Report Configuration", description: "Define report structure and settings" },
-  { id: 2, label: "Additional Details", description: "Placeholder for future content" },
-  { id: 3, label: "Contact Information", description: "Your contact details" },
-  { id: 4, label: "Review & Conclude", description: "Review and finalize your report" }
+  { id: 2, label: "Review & Conclude", description: "Review and finalize your report" }
 ];
 
 export default function CreateNewReportConsultation() {
@@ -337,21 +335,13 @@ export default function CreateNewReportConsultation() {
   const canProceedToStep = (stepIndex: number): boolean => {
     if (stepIndex === 0) return true;
     
-    // Check if previous step is completed
+    // Check if previous step (Report Configuration) is completed
     if (stepIndex === 1) {
       const hasReportName = formData.reportName.trim() !== "";
       const hasOtherLanguage = formData.language === "Other";
       const hasSpecifiedLanguage = hasOtherLanguage ? formData.specifyLanguage.trim() !== "" : true;
       
       return hasReportName && hasSpecifiedLanguage;
-    }
-    
-    if (stepIndex === 2) {
-      return true; // Step 2 is empty placeholder, always can proceed
-    }
-    
-    if (stepIndex === 3) {
-      return formData.contactName.trim() !== "" && formData.contactEmail.trim() !== "";
     }
     
     return false;
@@ -1519,70 +1509,11 @@ export default function CreateNewReportConsultation() {
     </QuestionCard>
   );
 
-  const renderStep2 = () => (
-    <QuestionCard
-      question={STEPS[1].label}
-      description={STEPS[1].description}
-    >
-      <div className="p-12 text-center border-2 border-dashed border-gray-300 rounded-lg">
-        <p className="text-gray-500 text-lg">
-          This step is currently empty - content will be added later
-        </p>
-      </div>
-    </QuestionCard>
-  );
-
-  const renderStep3 = () => (
-    <QuestionCard
-      question={STEPS[2].label}
-      description={STEPS[2].description}
-    >
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <label htmlFor="contactName" className="text-sm font-medium text-gray-700">
-            Your Name <span className="text-red-500">*</span>
-          </label>
-          <Input
-            id="contactName"
-            placeholder="Enter your name"
-            value={formData.contactName}
-            onChange={(e) => handleInputChange("contactName", e.target.value)}
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <label htmlFor="contactEmail" className="text-sm font-medium text-gray-700">
-            Email Address <span className="text-red-500">*</span>
-          </label>
-          <Input
-            id="contactEmail"
-            type="email"
-            placeholder="your.email@company.com"
-            value={formData.contactEmail}
-            onChange={(e) => handleInputChange("contactEmail", e.target.value)}
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <label htmlFor="contactPhone" className="text-sm font-medium text-gray-700">
-            Phone Number
-          </label>
-          <Input
-            id="contactPhone"
-            type="tel"
-            placeholder="+1 (555) 000-0000"
-            value={formData.contactPhone}
-            onChange={(e) => handleInputChange("contactPhone", e.target.value)}
-          />
-        </div>
-      </div>
-    </QuestionCard>
-  );
 
   const renderStep4 = () => (
     <QuestionCard
-      question={STEPS[3].label}
-      description={STEPS[3].description}
+      question={STEPS[1].label}
+      description={STEPS[1].description}
     >
       <div className="space-y-6">
         <div className="p-6 bg-gradient-to-r from-indigo-50 to-emerald-50 rounded-lg border border-indigo-200">
@@ -1629,10 +1560,6 @@ export default function CreateNewReportConsultation() {
       case 0:
         return renderStep1();
       case 1:
-        return renderStep2();
-      case 2:
-        return renderStep3();
-      case 3:
         return renderStep4();
       default:
         return null;
