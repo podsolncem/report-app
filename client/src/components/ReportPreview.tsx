@@ -181,9 +181,9 @@ export default function ReportPreview({
         {/* Signatures Section */}
         {signatures.length > 0 && (
           <div className="mt-6 pt-4 border-t border-gray-200">
-            <div className="flex flex-row-reverse justify-end gap-8">
-              {signatures.map((sig) => (
-                <div key={sig.id} className="text-center min-w-[120px]">
+            <div className="grid grid-cols-4 gap-4">
+              {[...signatures].reverse().map((sig) => (
+                <div key={sig.id} className="text-center">
                   <div className="border-b border-gray-400 mb-1 h-8"></div>
                   <div className="text-xs text-gray-600 font-medium">
                     {sig.label || "Signature"}
