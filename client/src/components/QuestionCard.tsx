@@ -15,7 +15,7 @@ export default function QuestionCard({ question, description, children }: Questi
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
-      className="w-full max-w-3xl mx-auto"
+      className="w-full"
     >
       <Card className="p-8 md:p-12">
         <h2 className="text-2xl md:text-3xl font-heading font-semibold text-foreground mb-3" data-testid="text-question">
