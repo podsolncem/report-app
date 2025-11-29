@@ -245,7 +245,7 @@ export default function ReportPreview({
               )}
               {showTimestamp && (
                 <span className="text-gray-400 italic">
-                  Generated: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  Generated: {new Date().toLocaleDateString('en-GB').split('/').join('-')} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
                 </span>
               )}
             </div>
