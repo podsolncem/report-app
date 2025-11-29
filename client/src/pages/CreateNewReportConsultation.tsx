@@ -386,7 +386,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Right side - Accordion */}
             <div>
-              <Accordion type="multiple" defaultValue={["identity", "columns", "content", "totals", "language"]} className="w-full">
+              <Accordion type="multiple" defaultValue={[]} className="w-full">
             
             {/* Report Definition Section */}
             <AccordionItem value="identity">
@@ -945,7 +945,7 @@ export default function CreateNewReportConsultation() {
         </TabsContent>
 
         <TabsContent value="pageTemplate" className="space-y-6">
-          <Accordion type="multiple" defaultValue={["general", "header-footer", "first-last"]} className="w-full">
+          <Accordion type="multiple" defaultValue={[]} className="w-full">
             
             {/* General Settings */}
             <AccordionItem value="general">
