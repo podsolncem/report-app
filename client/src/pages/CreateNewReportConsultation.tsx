@@ -572,6 +572,9 @@ export default function CreateNewReportConsultation() {
                 marginLeft={formData.marginLeft}
                 marginRight={formData.marginRight}
                 marginBottom={formData.marginBottom}
+                groupings={formData.groupings}
+                groupTotals={formData.groupTotals}
+                sortingRules={formData.sortingRules}
               />
               
               {/* Format, Delivery, Language & Settings Accordion */}

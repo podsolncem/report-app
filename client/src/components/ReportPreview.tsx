@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Calendar, ChevronDown, Filter as FilterIcon, Info } from "lucide-react";
+import { Calendar, ChevronDown, Filter as FilterIcon, Info, Layers, ArrowUpDown } from "lucide-react";
 
 interface Column {
   id: string;
@@ -26,6 +26,24 @@ interface HeaderInfo {
 interface Signature {
   id: string;
   label: string;
+}
+
+interface Grouping {
+  id: string;
+  field: string;
+  showHeader: boolean;
+}
+
+interface GroupTotal {
+  id: string;
+  columnId: string;
+  aggregationType: string;
+}
+
+interface SortingRule {
+  id: string;
+  field: string;
+  direction: string;
 }
 
 interface ReportPreviewProps {
@@ -55,6 +73,9 @@ interface ReportPreviewProps {
   marginLeft?: string;
   marginRight?: string;
   marginBottom?: string;
+  groupings?: Grouping[];
+  groupTotals?: GroupTotal[];
+  sortingRules?: SortingRule[];
 }
 
 export default function ReportPreview({
@@ -86,7 +107,10 @@ export default function ReportPreview({
   marginTop = "10",
   marginLeft = "20",
   marginRight = "10",
-  marginBottom = "10"
+  marginBottom = "10",
+  groupings = [],
+  groupTotals = [],
+  sortingRules = []
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -351,6 +375,30 @@ export default function ReportPreview({
                 <div key={info.id}>{info.label} {info.value}</div>
               ))}
             </div>
+          </div>
+        )}
+        
+        {/* Data Processing Indicators (Grouping & Sorting) */}
+        {(groupings.length > 0 || sortingRules.length > 0) && !isCSVOnly && (
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            {groupings.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded text-xs">
+                <Layers className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                <span className="text-cyan-700 dark:text-cyan-300 font-medium">Grouped by:</span>
+                <span className="text-cyan-600 dark:text-cyan-400">
+                  {groupings.filter(g => g.field).map(g => g.field).join(' → ') || 'not set'}
+                </span>
+              </div>
+            )}
+            {sortingRules.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-violet-500/10 border border-violet-500/30 rounded text-xs">
+                <ArrowUpDown className="w-3 h-3 text-violet-600 dark:text-violet-400" />
+                <span className="text-violet-700 dark:text-violet-300 font-medium">Sorted by:</span>
+                <span className="text-violet-600 dark:text-violet-400">
+                  {sortingRules.filter(s => s.field).map(s => `${s.field} ${s.direction.toUpperCase()}`).join(', ') || 'not set'}
+                </span>
+              </div>
+            )}
           </div>
         )}
         
