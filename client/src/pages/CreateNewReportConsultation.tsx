@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -19,6 +19,7 @@ import FileUpload from "@/components/FileUpload";
 import ReportPreview from "@/components/ReportPreview";
 import { useBundle } from "@/contexts/BundleContext";
 import { useToast } from "@/hooks/use-toast";
+import { generateTechnicalDescriptionHTML, downloadHTML } from "@/lib/generateTechnicalDescription";
 
 const STEPS = [
   { id: 1, label: "Report Configuration", description: "Define report structure and settings" },
@@ -390,6 +391,24 @@ export default function CreateNewReportConsultation() {
     }
   };
 
+  const handleDownloadTechnicalDescription = async () => {
+    try {
+      const html = await generateTechnicalDescriptionHTML(formData, bundle?.bundle_name);
+      const filename = `${formData.reportName || 'Report'}_Technical_Description.html`;
+      downloadHTML(html, filename.replace(/[^a-zA-Z0-9_\-\.]/g, '_'));
+      toast({
+        title: "Downloaded",
+        description: "Technical description has been downloaded successfully.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate technical description.",
+        variant: "destructive"
+      });
+    }
+  };
+
   const renderStep1 = () => (
     <QuestionCard
       question=""
@@ -412,6 +431,16 @@ export default function CreateNewReportConsultation() {
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-base font-semibold text-foreground">Live Preview</h4>
                 <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleDownloadTechnicalDescription}
+                    className="text-xs h-8"
+                  >
+                    <FileDown className="w-3.5 h-3.5 mr-1.5" />
+                    Download Technical Description
+                  </Button>
                   {formData.logoFile ? (
                     <div className="flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs">
                       <span className="truncate max-w-[150px]">{formData.logoFile.name}</span>

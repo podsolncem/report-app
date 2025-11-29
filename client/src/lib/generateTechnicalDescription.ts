@@ -1,0 +1,537 @@
+interface ReportFormData {
+  reportName?: string;
+  reportDescription?: string;
+  language?: string;
+  specifyLanguage?: string;
+  layout?: string;
+  pageFormat?: string;
+  reportFormats?: string[];
+  deliveryChannels?: string[];
+  columns?: Array<{ id: string; header: string; sample: string; alignment: string }>;
+  filters?: Array<{ id: string; name: string; sample: string; required: boolean; defaultValue: string }>;
+  hasTotals?: boolean;
+  headerInfo?: Array<{ id: string; label: string; value: string }>;
+  signatures?: Array<{ id: string; label: string }>;
+  showPageNumber?: boolean;
+  pageNumberFormat?: string;
+  pageNumberAlignment?: string;
+  showTimestamp?: boolean;
+  timestampFormat?: string;
+  csvDelimiter?: string;
+  thousandsSeparator?: string;
+  decimalSeparator?: string;
+  fontFamily?: string;
+  fontSizeTitle?: string;
+  fontSizeColumns?: string;
+  fontSizeDetails?: string;
+  marginTop?: string;
+  marginLeft?: string;
+  marginRight?: string;
+  marginBottom?: string;
+  logoFile?: File | null;
+  supportiveDocuments?: File[];
+  [key: string]: any;
+}
+
+function escapeHtml(text: string | undefined | null): string {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function formatSeparator(value: string | undefined): string {
+  if (!value) return 'Not set';
+  const map: Record<string, string> = {
+    'space': 'Space',
+    'comma': 'Comma (,)',
+    'period': 'Period (.)',
+    'none': 'None',
+    'tab': 'Tab',
+    'semicolon': 'Semicolon (;)'
+  };
+  return map[value] || value;
+}
+
+export async function generateTechnicalDescriptionHTML(
+  formData: ReportFormData,
+  bundleName?: string
+): Promise<string> {
+  const now = new Date();
+  const generatedDate = now.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: '2-digit', 
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  let logoDataUrl = '';
+  if (formData.logoFile) {
+    logoDataUrl = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(formData.logoFile!);
+    });
+  }
+
+  const reportFormats = formData.reportFormats || [];
+  const columns = formData.columns || [];
+  const filters = formData.filters || [];
+  const headerInfo = formData.headerInfo || [];
+  const signatures = formData.signatures || [];
+  const deliveryChannels = formData.deliveryChannels || [];
+  const supportiveDocuments = formData.supportiveDocuments || [];
+  
+  const isCSVOnly = reportFormats.length === 1 && reportFormats[0] === 'CSV';
+  const language = formData.language === 'Other' ? (formData.specifyLanguage || 'Other') : 'English';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Description - ${escapeHtml(formData.reportName || 'New Report')}</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      background: #fff;
+    }
+    h1 {
+      color: #1a1a2e;
+      border-bottom: 3px solid #5CD892;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    h2 {
+      color: #456DFB;
+      margin-top: 32px;
+      margin-bottom: 16px;
+      font-size: 1.3em;
+      border-left: 4px solid #5CD892;
+      padding-left: 12px;
+    }
+    h3 {
+      color: #333;
+      margin-top: 20px;
+      margin-bottom: 12px;
+      font-size: 1.1em;
+    }
+    .meta {
+      color: #666;
+      font-size: 0.9em;
+      margin-bottom: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.95em;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: #f5f7fa;
+      font-weight: 600;
+      color: #333;
+    }
+    tr:nth-child(even) {
+      background: #fafbfc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.85em;
+      font-weight: 500;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+    .badge-primary {
+      background: #e8f4fd;
+      color: #456DFB;
+    }
+    .badge-success {
+      background: #e6f9f0;
+      color: #0d7a4d;
+    }
+    .badge-warning {
+      background: #fff8e6;
+      color: #b86e00;
+    }
+    .preview-box {
+      border: 2px solid #5CD892;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      background: #fafffe;
+    }
+    .preview-header {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .preview-logo {
+      width: 60px;
+      height: 60px;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75em;
+      color: #999;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .preview-logo img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .preview-title {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #333;
+    }
+    .preview-info {
+      font-size: 0.85em;
+      color: #666;
+    }
+    .preview-table {
+      width: 100%;
+      border: 1px solid #ddd;
+      margin-top: 16px;
+    }
+    .preview-table th {
+      background: #f0f0f0;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: #999;
+      font-style: italic;
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+    }
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .info-item {
+      padding: 8px 12px;
+      background: #f9fafb;
+      border-radius: 6px;
+    }
+    .info-label {
+      font-size: 0.85em;
+      color: #666;
+      margin-bottom: 2px;
+    }
+    .info-value {
+      font-weight: 500;
+      color: #333;
+    }
+    .required {
+      color: #dc2626;
+    }
+    .csv-note {
+      background: #fff8e6;
+      border: 1px solid #fbbf24;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 12px 0;
+      color: #92400e;
+    }
+    ul {
+      margin: 8px 0;
+      padding-left: 24px;
+    }
+    li {
+      margin: 4px 0;
+    }
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      font-size: 0.85em;
+      color: #888;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>${escapeHtml(formData.reportName || 'New Report')}</h1>
+  <div class="meta">
+    ${bundleName ? `<strong>Bundle:</strong> ${escapeHtml(bundleName)} | ` : ''}
+    <strong>Generated:</strong> ${generatedDate}
+  </div>
+
+  ${formData.reportDescription ? `
+  <p><strong>Description:</strong> ${escapeHtml(formData.reportDescription)}</p>
+  ` : ''}
+
+  <h2>1. Report Configuration</h2>
+  
+  <div class="section-grid">
+    <div class="info-item">
+      <div class="info-label">Language</div>
+      <div class="info-value">${escapeHtml(language)}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Page Layout</div>
+      <div class="info-value">${escapeHtml(formData.layout)} / ${escapeHtml(formData.pageFormat)}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Output Formats</div>
+      <div class="info-value">
+        ${reportFormats.map(f => `<span class="badge badge-primary">${escapeHtml(f)}</span>`).join(' ') || '<em>None selected</em>'}
+      </div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Font</div>
+      <div class="info-value">${escapeHtml(formData.fontFamily)} (Title: ${formData.fontSizeTitle}pt, Columns: ${formData.fontSizeColumns}pt, Details: ${formData.fontSizeDetails}pt)</div>
+    </div>
+  </div>
+
+  ${isCSVOnly ? `
+  <div class="csv-note">
+    <strong>CSV Mode:</strong> Only columns will be exported. Delimiter: ${formatSeparator(formData.csvDelimiter)}
+  </div>
+  ` : ''}
+
+  <h3>Page Margins</h3>
+  <table>
+    <tr>
+      <th>Top</th><th>Left</th><th>Right</th><th>Bottom</th>
+    </tr>
+    <tr>
+      <td>${formData.marginTop} mm</td>
+      <td>${formData.marginLeft} mm</td>
+      <td>${formData.marginRight} mm</td>
+      <td>${formData.marginBottom} mm</td>
+    </tr>
+  </table>
+
+  <h3>Number Formatting</h3>
+  <table>
+    <tr>
+      <th>Thousands Separator</th>
+      <th>Decimal Separator</th>
+    </tr>
+    <tr>
+      <td>${formatSeparator(formData.thousandsSeparator)}</td>
+      <td>${formatSeparator(formData.decimalSeparator)}</td>
+    </tr>
+  </table>
+
+  <h2>2. Delivery Channels</h2>
+  ${deliveryChannels.length > 0 ? `
+  <div>
+    ${deliveryChannels.map(ch => `<span class="badge badge-success">${escapeHtml(ch)}</span>`).join(' ')}
+  </div>
+  ` : `
+  <p class="empty-state">No delivery channels selected</p>
+  `}
+
+  <h2>3. Report Header</h2>
+  ${headerInfo.length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Label</th>
+      <th>Value</th>
+    </tr>
+    ${headerInfo.map((info, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(info.label || '-')}</td>
+      <td>${escapeHtml(info.value || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No header info lines defined</p>
+  `}
+
+  <h2>4. Report Filters (Parameters)</h2>
+  ${filters.length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Name</th>
+      <th>Sample Value</th>
+      <th>Default Value</th>
+      <th>Required</th>
+    </tr>
+    ${filters.map((filter, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(filter.name || '-')}</td>
+      <td>${escapeHtml(filter.sample || '-')}</td>
+      <td>${escapeHtml(filter.defaultValue || '-')}</td>
+      <td>${filter.required ? '<span class="required">Yes</span>' : 'No'}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No filters defined</p>
+  `}
+
+  <h2>5. Report Columns</h2>
+  ${columns.length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Header</th>
+      <th>Sample Data</th>
+      <th>Alignment</th>
+    </tr>
+    ${columns.map((col, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(col.header || '-')}</td>
+      <td>${escapeHtml(col.sample || '-')}</td>
+      <td>${escapeHtml(col.alignment || 'Left')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No columns defined</p>
+  `}
+
+  <h3>Totals Row</h3>
+  <p><strong>Show totals:</strong> ${formData.hasTotals ? 'Yes' : 'No'}</p>
+
+  <h2>6. Report Signatures</h2>
+  ${signatures.length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Signature Label</th>
+    </tr>
+    ${signatures.map((sig, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(sig.label || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No signatures defined</p>
+  `}
+
+  <h2>7. Report Footer</h2>
+  <div class="section-grid">
+    <div class="info-item">
+      <div class="info-label">Page Number</div>
+      <div class="info-value">${formData.showPageNumber ? `Yes - ${escapeHtml(formData.pageNumberFormat)} (${escapeHtml(formData.pageNumberAlignment)})` : 'No'}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Timestamp</div>
+      <div class="info-value">${formData.showTimestamp ? `Yes - ${escapeHtml(formData.timestampFormat)}` : 'No'}</div>
+    </div>
+  </div>
+
+  <h2>8. Report Preview</h2>
+  <div class="preview-box">
+    ${isCSVOnly ? `
+    <div class="csv-note" style="margin-bottom: 16px;">
+      <strong>CSV Mode</strong> - Only columns will be exported, no visual formatting.
+    </div>
+    ` : `
+    <div class="preview-header">
+      <div class="preview-logo">
+        ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" />` : 'Logo'}
+      </div>
+      <div>
+        <div class="preview-title">${escapeHtml(formData.reportName || 'Report Title')}</div>
+        <div class="preview-info">
+          ${filters.length > 0 
+            ? filters.map(f => `${escapeHtml(f.name)}: ${escapeHtml(f.sample || 'Sample')}`).join('<br />')
+            : '<em>No filters defined</em>'
+          }
+        </div>
+      </div>
+      <div style="margin-left: auto; text-align: right; font-size: 0.85em; color: #666;">
+        ${headerInfo.map(info => `${escapeHtml(info.label)} ${escapeHtml(info.value)}`).join('<br />')}
+      </div>
+    </div>
+    `}
+    
+    ${columns.length > 0 ? `
+    <table class="preview-table">
+      <thead>
+        <tr>
+          ${columns.map(col => `<th style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${escapeHtml(col.header || 'Column')}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          ${columns.map(col => `<td style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${escapeHtml(col.sample || 'Sample')}</td>`).join('')}
+        </tr>
+        ${formData.hasTotals ? `
+        <tr style="font-weight: bold; background: #f5f5f5;">
+          ${columns.map((col, i) => `<td style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${i === 0 ? 'Total:' : (col.sample?.match(/[\d,.]/) ? '123,456.99' : '')}</td>`).join('')}
+        </tr>
+        ` : ''}
+      </tbody>
+    </table>
+    ` : `
+    <div class="empty-state">Add columns to see the table preview</div>
+    `}
+
+    ${signatures.length > 0 && !isCSVOnly ? `
+    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #eee; display: flex; gap: 24px; justify-content: flex-end;">
+      ${signatures.map(sig => `
+      <div style="text-align: center; min-width: 120px;">
+        <div style="border-bottom: 1px solid #333; height: 32px; margin-bottom: 4px;"></div>
+        <div style="font-size: 0.85em; color: #666;">${escapeHtml(sig.label || 'Signature')}</div>
+      </div>
+      `).join('')}
+    </div>
+    ` : ''}
+  </div>
+
+  ${supportiveDocuments.length > 0 ? `
+  <h2>9. Supportive Documentation</h2>
+  <ul>
+    ${supportiveDocuments.map(doc => `
+    <li>${escapeHtml(doc.name)} (${(doc.size / 1024).toFixed(1)} KB)</li>
+    `).join('')}
+  </ul>
+  ` : ''}
+
+  <div class="footer">
+    <p>Technical Description generated by Report Consultation Assistant</p>
+    <p>${generatedDate}</p>
+  </div>
+</body>
+</html>`;
+
+  return html;
+}
+
+export function downloadHTML(html: string, filename: string): void {
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
