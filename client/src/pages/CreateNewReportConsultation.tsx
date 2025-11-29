@@ -55,7 +55,6 @@ export default function CreateNewReportConsultation() {
     
     // Totals & Signatures
     hasTotals: false,
-    totalsDescription: "",
     totalsPlacement: "bottom",
     hasSignatures: false,
     signaturesDescription: "",
@@ -692,15 +691,6 @@ export default function CreateNewReportConsultation() {
                   
                   {formData.hasTotals && (
                     <div className="ml-6 space-y-3 p-3 border rounded-lg bg-gray-50">
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700">Totals Description</label>
-                        <Textarea
-                          placeholder="Describe which columns should have totals and any calculation requirements..."
-                          value={formData.totalsDescription}
-                          onChange={(e) => handleInputChange("totalsDescription", e.target.value)}
-                          rows={2}
-                        />
-                      </div>
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-gray-700">Placement</label>
                         <RadioGroup
