@@ -1245,6 +1245,21 @@ export default function CreateNewReportConsultation() {
                                       : c
                                   );
                                   handleInputChange("columns", updated);
+                                  
+                                  if (isChecked) {
+                                    const existingGrouping = formData.groupings.find((g: any) => g.field === col.header);
+                                    if (!existingGrouping && col.header) {
+                                      const newGrouping = {
+                                        id: `group-auto-${col.id}`,
+                                        field: col.header,
+                                        showHeader: true
+                                      };
+                                      handleInputChange("groupings", [...formData.groupings, newGrouping]);
+                                    }
+                                  } else {
+                                    const updatedGroupings = formData.groupings.filter((g: any) => g.field !== col.header);
+                                    handleInputChange("groupings", updatedGroupings);
+                                  }
                                 }}
                               />
                               <label
