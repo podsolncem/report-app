@@ -83,11 +83,15 @@ export default function CreateNewReportConsultation() {
     layoutDescription: "",
     layoutFile: null,
     
-    // Report Footer Info
-    reportGeneratedLabel: "Report generated:",
-    reportGeneratedFormat: "DD.MM.YYYY",
-    userLabel: "User:",
-    userValue: "UserCode",
+    // Report Header Info (right side)
+    headerInfo: [
+      { id: "1", label: "Report generated:", value: "DD.MM.YYYY" },
+      { id: "2", label: "User:", value: "UserCode" }
+    ] as Array<{
+      id: string;
+      label: string;
+      value: string;
+    }>,
     
     // Delivery channels
     deliveryChannels: [],
@@ -210,6 +214,27 @@ export default function CreateNewReportConsultation() {
     handleInputChange("columns", formData.columns.filter((col: any) => col.id !== id));
   };
 
+  // Header Info management functions
+  const addHeaderInfo = () => {
+    const newInfo = {
+      id: `info-${Date.now()}`,
+      label: "",
+      value: ""
+    };
+    handleInputChange("headerInfo", [...formData.headerInfo, newInfo]);
+  };
+
+  const updateHeaderInfo = (id: string, field: string, value: string) => {
+    const updated = formData.headerInfo.map((info: any) => 
+      info.id === id ? { ...info, [field]: value } : info
+    );
+    handleInputChange("headerInfo", updated);
+  };
+
+  const removeHeaderInfo = (id: string) => {
+    handleInputChange("headerInfo", formData.headerInfo.filter((info: any) => info.id !== id));
+  };
+
   const canProceedToStep = (stepIndex: number): boolean => {
     if (stepIndex === 0) return true;
     
@@ -322,10 +347,7 @@ export default function CreateNewReportConsultation() {
               hasTotals={formData.hasTotals}
               logoFile={formData.logoFile}
               orientation={formData.orientation}
-              reportGeneratedLabel={formData.reportGeneratedLabel}
-              reportGeneratedFormat={formData.reportGeneratedFormat}
-              userLabel={formData.userLabel}
-              userValue={formData.userValue}
+              headerInfo={formData.headerInfo}
             />
           </div>
 
@@ -444,48 +466,90 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            {/* Report Footer Info Section */}
-            <AccordionItem value="footerInfo">
+            {/* Report Header Info Section */}
+            <AccordionItem value="headerInfo">
               <AccordionTrigger className="text-base font-semibold">
-                Report Info (Header Right)
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-emerald-500" />
+                  Report Info (Header Right)
+                </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
-                <p className="text-sm text-gray-500 mb-4">
-                  Configure the information displayed in the top-right corner of the report header.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Generated Label</label>
-                    <Input
-                      placeholder="Report generated:"
-                      value={formData.reportGeneratedLabel}
-                      onChange={(e) => handleInputChange("reportGeneratedLabel", e.target.value)}
-                    />
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold text-gray-700">
+                      Info Lines
+                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.headerInfo.length} items)</span>
+                    </h4>
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={addHeaderInfo}
+                      className="bg-emerald-600 hover:bg-emerald-700"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Add Info
+                    </Button>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Date Format</label>
-                    <Input
-                      placeholder="DD.MM.YYYY"
-                      value={formData.reportGeneratedFormat}
-                      onChange={(e) => handleInputChange("reportGeneratedFormat", e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">User Label</label>
-                    <Input
-                      placeholder="User:"
-                      value={formData.userLabel}
-                      onChange={(e) => handleInputChange("userLabel", e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">User Value</label>
-                    <Input
-                      placeholder="UserCode"
-                      value={formData.userValue}
-                      onChange={(e) => handleInputChange("userValue", e.target.value)}
-                    />
-                  </div>
+                  
+                  {formData.headerInfo.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {formData.headerInfo.map((info: any, index: number) => (
+                        <div key={info.id} className="p-4 border rounded-xl bg-gradient-to-br from-emerald-50 to-white shadow-sm space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 text-sm font-bold flex items-center justify-center">
+                                {index + 1}
+                              </span>
+                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                                {info.label || "Untitled"}
+                              </span>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeHeaderInfo(info.id)}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                          
+                          {/* Label */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Label</label>
+                            <Input
+                              placeholder="e.g., Report generated:"
+                              value={info.label}
+                              onChange={(e) => updateHeaderInfo(info.id, "label", e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                          
+                          {/* Value */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Value</label>
+                            <Input
+                              placeholder="e.g., DD.MM.YYYY"
+                              value={info.value}
+                              onChange={(e) => updateHeaderInfo(info.id, "value", e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-8 border-2 border-dashed border-emerald-200 rounded-xl text-center bg-emerald-50/50">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-emerald-100 flex items-center justify-center">
+                        <Plus className="w-6 h-6 text-emerald-400" />
+                      </div>
+                      <p className="text-sm font-medium text-gray-500">No info lines defined yet</p>
+                      <p className="text-xs text-gray-400 mt-1">Click "Add Info" to add header information</p>
+                    </div>
+                  )}
                 </div>
               </AccordionContent>
             </AccordionItem>

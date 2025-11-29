@@ -14,6 +14,12 @@ interface Filter {
   sample: string;
 }
 
+interface HeaderInfo {
+  id: string;
+  label: string;
+  value: string;
+}
+
 interface ReportPreviewProps {
   reportName: string;
   columns: Column[];
@@ -21,10 +27,7 @@ interface ReportPreviewProps {
   hasTotals: boolean;
   logoFile?: File | null;
   orientation?: string;
-  reportGeneratedLabel?: string;
-  reportGeneratedFormat?: string;
-  userLabel?: string;
-  userValue?: string;
+  headerInfo?: HeaderInfo[];
 }
 
 export default function ReportPreview({
@@ -34,10 +37,10 @@ export default function ReportPreview({
   hasTotals,
   logoFile,
   orientation = "portrait",
-  reportGeneratedLabel = "Report generated:",
-  reportGeneratedFormat = "DD.MM.YYYY",
-  userLabel = "User:",
-  userValue = "UserCode"
+  headerInfo = [
+    { id: "1", label: "Report generated:", value: "DD.MM.YYYY" },
+    { id: "2", label: "User:", value: "UserCode" }
+  ]
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -99,8 +102,9 @@ export default function ReportPreview({
           
           {/* Right side info */}
           <div className="text-right text-sm text-gray-500 flex-shrink-0">
-            <div>{reportGeneratedLabel} {reportGeneratedFormat}</div>
-            <div>{userLabel} {userValue}</div>
+            {headerInfo.map((info) => (
+              <div key={info.id}>{info.label} {info.value}</div>
+            ))}
           </div>
         </div>
         
