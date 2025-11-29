@@ -759,18 +759,6 @@ export async function generateTechnicalDescriptionHTML(
       </div>
       `}
       
-      ${headerInfo.length > 0 ? `
-      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee;">
-        <div style="font-size: 0.8em; color: #888; margin-bottom: 8px;">Report Information:</div>
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
-          ${headerInfo.map(info => `
-          <div style="font-size: 0.85em; color: #666;">
-            <span style="color: #888;">${escapeHtml(info.label)}</span> ${escapeHtml(info.value)}
-          </div>
-          `).join('')}
-        </div>
-      </div>
-      ` : ''}
     </div>
     
     <!-- Form Footer -->
