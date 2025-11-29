@@ -63,6 +63,7 @@ export default function CreateNewReportConsultation() {
       id: string;
       label: string;
     }>,
+    signaturesOnEachPage: false,
     
     // Page Template specifics for first/last pages
     firstPageNotes: "",
@@ -785,6 +786,17 @@ export default function CreateNewReportConsultation() {
               </AccordionTrigger>
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
+                  <div className="flex items-center space-x-2 p-3 bg-purple-50 rounded-lg border border-purple-100">
+                    <Checkbox
+                      id="signaturesOnEachPage"
+                      checked={formData.signaturesOnEachPage}
+                      onCheckedChange={(checked) => handleInputChange("signaturesOnEachPage", checked)}
+                    />
+                    <Label htmlFor="signaturesOnEachPage" className="font-normal cursor-pointer text-sm">
+                      Place on each page
+                    </Label>
+                  </div>
+                  
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-semibold text-gray-700">
                       Signature Blocks
