@@ -264,7 +264,7 @@ export default function CreateNewReportConsultation() {
     >
       <Tabs defaultValue="name" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-6">
-          <TabsTrigger value="name">Name and Appearance</TabsTrigger>
+          <TabsTrigger value="name">Builder</TabsTrigger>
           <TabsTrigger value="pageTemplate">Page Template</TabsTrigger>
           <TabsTrigger value="layout">Layout</TabsTrigger>
           <TabsTrigger value="delivery">Delivery Channels</TabsTrigger>
