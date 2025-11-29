@@ -471,13 +471,7 @@ export default function CreateNewReportConsultation() {
       marginLeft: "20",
       marginRight: "15",
       marginBottom: "15",
-      deliveryChannels: workplaceOptions.slice(0, 2),
-      contactName: "John Doe",
-      contactEmail: "john.doe@company.com",
-      contactPhone: "+1 234 567 8900",
-      firstPageNotes: "This report contains confidential employee information.",
-      lastPageNotes: "End of report. For questions contact HR department.",
-      layoutDescription: "Standard employee listing with summary totals at the bottom of each page."
+      deliveryChannels: workplaceOptions.slice(0, 2)
     }));
 
     toast({
