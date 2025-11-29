@@ -378,7 +378,7 @@ export default function CreateNewReportConsultation() {
     const parentIndex = formData.columns.findIndex((col: any) => col.id === parentId);
     if (parentIndex === -1) return [];
     const nextCol = formData.columns[parentIndex + 1];
-    if (!nextCol || nextCol.isMergeColumn) return [];
+    if (!nextCol) return [];
     return [nextCol];
   };
 
