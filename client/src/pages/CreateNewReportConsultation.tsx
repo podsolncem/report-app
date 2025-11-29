@@ -69,6 +69,10 @@ export default function CreateNewReportConsultation() {
     firstPageNotes: "",
     lastPageNotes: "",
     
+    // Report Format
+    reportFormats: ["PDF"] as string[],
+    csvDelimiter: "comma" as string,
+    
     // Report Language
     language: "English",
     specifyLanguage: "",
@@ -166,6 +170,17 @@ export default function CreateNewReportConsultation() {
     
     handleInputChange("deliveryChannels", updated);
   };
+
+  const handleFormatToggle = (format: string) => {
+    const current = formData.reportFormats || [];
+    const updated = current.includes(format)
+      ? current.filter((f: string) => f !== format)
+      : [...current, format];
+    
+    handleInputChange("reportFormats", updated);
+  };
+
+  const isCSVOnly = formData.reportFormats.length === 1 && formData.reportFormats.includes("CSV");
 
   const handleLanguageChange = (language: string) => {
     handleInputChange("language", language);
@@ -381,10 +396,72 @@ export default function CreateNewReportConsultation() {
                 orientation={formData.orientation}
                 headerInfo={formData.headerInfo}
                 signatures={formData.signatures}
+                isCSVOnly={isCSVOnly}
               />
               
-              {/* Delivery, Language & Settings Accordion */}
+              {/* Format, Delivery, Language & Settings Accordion */}
               <Accordion type="multiple" defaultValue={[]} className="w-full mt-4">
+                {/* Report Format */}
+                <AccordionItem value="previewFormat" className="border rounded-lg bg-gradient-to-br from-violet-50 to-white mb-2">
+                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-violet-500" />
+                      Report Format
+                      <span className="text-xs font-normal text-gray-400 ml-2">
+                        ({formData.reportFormats.join(", ") || "None"})
+                      </span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-3 pb-3">
+                    <div className="flex gap-2 mb-3">
+                      {["PDF", "Excel", "CSV"].map((format) => (
+                        <ChoiceButton
+                          key={format}
+                          label={format}
+                          selected={formData.reportFormats.includes(format)}
+                          onClick={() => handleFormatToggle(format)}
+                        />
+                      ))}
+                    </div>
+                    {formData.reportFormats.includes("CSV") && (
+                      <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                        <label className="text-xs font-medium text-gray-600 block mb-2">
+                          CSV Delimiter
+                        </label>
+                        <RadioGroup
+                          value={formData.csvDelimiter}
+                          onValueChange={(value) => handleInputChange("csvDelimiter", value)}
+                          className="flex gap-4"
+                        >
+                          <div className="flex items-center space-x-1.5">
+                            <RadioGroupItem value="comma" id="delimiterComma" className="w-3.5 h-3.5" />
+                            <Label htmlFor="delimiterComma" className="font-normal cursor-pointer text-xs">
+                              Comma (,)
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-1.5">
+                            <RadioGroupItem value="tab" id="delimiterTab" className="w-3.5 h-3.5" />
+                            <Label htmlFor="delimiterTab" className="font-normal cursor-pointer text-xs">
+                              Tab
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-1.5">
+                            <RadioGroupItem value="semicolon" id="delimiterSemicolon" className="w-3.5 h-3.5" />
+                            <Label htmlFor="delimiterSemicolon" className="font-normal cursor-pointer text-xs">
+                              Semicolon (;)
+                            </Label>
+                          </div>
+                        </RadioGroup>
+                        {isCSVOnly && (
+                          <p className="text-xs text-amber-700 mt-2 italic">
+                            CSV-only mode: Preview shows columns only
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </AccordionContent>
+                </AccordionItem>
+
                 {/* Delivery Channels */}
                 <AccordionItem value="previewDelivery" className="border rounded-lg bg-gradient-to-br from-green-50 to-white mb-2">
                   <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">

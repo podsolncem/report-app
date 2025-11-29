@@ -34,6 +34,7 @@ interface ReportPreviewProps {
   orientation?: string;
   headerInfo?: HeaderInfo[];
   signatures?: Signature[];
+  isCSVOnly?: boolean;
 }
 
 export default function ReportPreview({
@@ -47,7 +48,8 @@ export default function ReportPreview({
     { id: "1", label: "Report generated:", value: "DD.MM.YYYY" },
     { id: "2", label: "User:", value: "UserCode" }
   ],
-  signatures = []
+  signatures = [],
+  isCSVOnly = false
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -76,8 +78,17 @@ export default function ReportPreview({
   return (
     <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden">
       <div className="p-4 md:p-6">
+        {/* CSV Only Mode Banner */}
+        {isCSVOnly && (
+          <div className="mb-4 p-2 bg-amber-100 border border-amber-300 rounded-lg text-center">
+            <span className="text-xs font-medium text-amber-800">
+              CSV Mode - Only columns are exported
+            </span>
+          </div>
+        )}
+        
         {/* Header Section */}
-        <div className="flex items-start gap-4 mb-4 pb-3 border-b border-gray-200">
+        <div className={`flex items-start gap-4 mb-4 pb-3 border-b border-gray-200 ${isCSVOnly ? 'opacity-30 pointer-events-none' : ''}`}>
           {/* Logo Placeholder */}
           <div className="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center flex-shrink-0 bg-gray-50">
             {logoUrl ? (
@@ -151,7 +162,7 @@ export default function ReportPreview({
                 
                 {/* Totals Row (if enabled) */}
                 {hasTotals && (
-                  <tr className="bg-gray-50 font-semibold">
+                  <tr className={`bg-gray-50 font-semibold ${isCSVOnly ? 'opacity-30' : ''}`}>
                     {columns.map((col, index) => {
                       const sampleLower = (col.sample || "").toLowerCase();
                       const isNumeric = /[\d,.]/.test(col.sample) || 
@@ -180,7 +191,7 @@ export default function ReportPreview({
         
         {/* Signatures Section */}
         {signatures.length > 0 && (
-          <div className="mt-6 pt-4 border-t border-gray-200">
+          <div className={`mt-6 pt-4 border-t border-gray-200 ${isCSVOnly ? 'opacity-30 pointer-events-none' : ''}`}>
             <div className="grid grid-cols-4 gap-4">
               {[...signatures].reverse().map((sig) => (
                 <div key={sig.id} className="text-center">
