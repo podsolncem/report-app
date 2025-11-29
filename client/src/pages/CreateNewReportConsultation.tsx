@@ -173,14 +173,25 @@ export default function CreateNewReportConsultation() {
 
   const handleFormatToggle = (format: string) => {
     const current = formData.reportFormats || [];
-    const updated = current.includes(format)
-      ? current.filter((f: string) => f !== format)
-      : [...current, format];
     
-    handleInputChange("reportFormats", updated);
+    if (format === "CSV") {
+      if (current.includes("CSV")) {
+        handleInputChange("reportFormats", []);
+      } else {
+        handleInputChange("reportFormats", ["CSV"]);
+      }
+    } else {
+      if (current.includes("CSV")) {
+        return;
+      }
+      const updated = current.includes(format)
+        ? current.filter((f: string) => f !== format)
+        : [...current, format];
+      handleInputChange("reportFormats", updated);
+    }
   };
 
-  const isCSVOnly = formData.reportFormats.length === 1 && formData.reportFormats.includes("CSV");
+  const isCSVOnly = formData.reportFormats.includes("CSV");
 
   const handleLanguageChange = (language: string) => {
     handleInputChange("language", language);
@@ -414,14 +425,18 @@ export default function CreateNewReportConsultation() {
                   </AccordionTrigger>
                   <AccordionContent className="px-3 pb-3">
                     <div className="flex gap-2 mb-3">
-                      {["PDF", "Excel", "CSV"].map((format) => (
-                        <ChoiceButton
-                          key={format}
-                          label={format}
-                          selected={formData.reportFormats.includes(format)}
-                          onClick={() => handleFormatToggle(format)}
-                        />
-                      ))}
+                      {["PDF", "Excel", "CSV"].map((format) => {
+                        const isDisabled = isCSVOnly && format !== "CSV";
+                        return (
+                          <div key={format} className={isDisabled ? "opacity-40 cursor-not-allowed" : ""}>
+                            <ChoiceButton
+                              label={format}
+                              selected={formData.reportFormats.includes(format)}
+                              onClick={() => !isDisabled && handleFormatToggle(format)}
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
                     {formData.reportFormats.includes("CSV") && (
                       <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
