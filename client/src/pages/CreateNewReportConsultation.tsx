@@ -1244,7 +1244,7 @@ export default function CreateNewReportConsultation() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-emerald-50 pb-24">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <div className="mx-auto px-4 py-8 w-[80%]">
         {/* Header */}
         <div className="mb-8">
           <Button
