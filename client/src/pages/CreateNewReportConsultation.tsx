@@ -74,7 +74,7 @@ export default function CreateNewReportConsultation() {
     specifyLanguage: "",
     
     // Report Settings
-    layout: "Portrait",
+    layout: "Landscape",
     pageFormat: "A4",
     
     // Page Template fields
