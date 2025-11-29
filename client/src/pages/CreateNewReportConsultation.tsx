@@ -325,10 +325,9 @@ export default function CreateNewReportConsultation() {
       description={STEPS[0].description}
     >
       <Tabs defaultValue="name" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-6">
+        <TabsList className="grid w-full grid-cols-2 mb-6">
           <TabsTrigger value="name">Builder</TabsTrigger>
           <TabsTrigger value="layout">Layout</TabsTrigger>
-          <TabsTrigger value="delivery">Delivery Channels</TabsTrigger>
         </TabsList>
 
         <TabsContent value="name" className="space-y-4">
@@ -384,8 +383,38 @@ export default function CreateNewReportConsultation() {
                 signatures={formData.signatures}
               />
               
-              {/* Report Language & Settings Accordion */}
+              {/* Delivery, Language & Settings Accordion */}
               <Accordion type="multiple" defaultValue={[]} className="w-full mt-4">
+                {/* Delivery Channels */}
+                <AccordionItem value="previewDelivery" className="border rounded-lg bg-gradient-to-br from-green-50 to-white mb-2">
+                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
+                    <div className="flex items-center gap-1.5">
+                      <Eye className="w-3.5 h-3.5 text-green-500" />
+                      Delivery Channels
+                      <span className="text-xs font-normal text-gray-400 ml-2">
+                        ({formData.deliveryChannels.length} selected)
+                      </span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-3 pb-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      {workplaceOptions.map((channel) => (
+                        <ChoiceButton
+                          key={channel}
+                          label={channel}
+                          selected={formData.deliveryChannels.includes(channel)}
+                          onClick={() => handleDeliveryChannelToggle(channel)}
+                        />
+                      ))}
+                    </div>
+                    {workplaceOptions.length === 0 && (
+                      <p className="text-xs text-amber-600 italic">
+                        No workplaces defined in bundle
+                      </p>
+                    )}
+                  </AccordionContent>
+                </AccordionItem>
+
                 {/* Report Language */}
                 <AccordionItem value="previewLanguage" className="border rounded-lg bg-gradient-to-br from-sky-50 to-white mb-2">
                   <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
@@ -993,32 +1022,6 @@ export default function CreateNewReportConsultation() {
                 value={formData.layoutFile}
               />
             </div>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="delivery" className="space-y-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">
-              Delivery Channels
-            </label>
-            <p className="text-sm text-gray-500 mb-4">
-              Select where this report should be delivered (from bundle workplaces)
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {workplaceOptions.map((channel) => (
-                <ChoiceButton
-                  key={channel}
-                  label={channel}
-                  selected={formData.deliveryChannels.includes(channel)}
-                  onClick={() => handleDeliveryChannelToggle(channel)}
-                />
-              ))}
-            </div>
-            {workplaceOptions.length === 0 && (
-              <p className="text-sm text-amber-600 italic">
-                No workplaces defined in bundle
-              </p>
-            )}
           </div>
         </TabsContent>
       </Tabs>
