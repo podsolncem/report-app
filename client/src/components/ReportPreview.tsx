@@ -42,6 +42,7 @@ interface ReportPreviewProps {
   csvDelimiter?: string;
   thousandsSeparator?: string;
   decimalSeparator?: string;
+  timestampFormat?: string;
 }
 
 export default function ReportPreview({
@@ -63,7 +64,8 @@ export default function ReportPreview({
   showTimestamp = false,
   csvDelimiter = "comma",
   thousandsSeparator = "none",
-  decimalSeparator = "comma"
+  decimalSeparator = "comma",
+  timestampFormat = "DD.MM.YYYY HH24:MI"
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -88,6 +90,30 @@ export default function ReportPreview({
   };
 
   const isLandscape = orientation?.toLowerCase() === "landscape";
+
+  // Format timestamp based on selected format
+  const formatTimestamp = (date: Date, format: string) => {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const day = pad(date.getDate());
+    const month = pad(date.getMonth() + 1);
+    const year = date.getFullYear();
+    const hours = pad(date.getHours());
+    const minutes = pad(date.getMinutes());
+    const seconds = pad(date.getSeconds());
+
+    switch (format) {
+      case "DD.MM.YYYY HH24:MI":
+        return `${day}.${month}.${year} ${hours}:${minutes}`;
+      case "DD-MM-YYYY HH24:MI":
+        return `${day}-${month}-${year} ${hours}:${minutes}`;
+      case "YYYY-MM-DD HH24:MI":
+        return `${year}-${month}-${day} ${hours}:${minutes}`;
+      case "DD.MM.YYYY HH24:MI:SS":
+        return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
+      default:
+        return `${day}.${month}.${year} ${hours}:${minutes}`;
+    }
+  };
 
   // Check for CSV delimiter conflicts
   const getDelimiterChar = (delimiter: string) => {
@@ -302,7 +328,7 @@ export default function ReportPreview({
               )}
               {showTimestamp && (
                 <span className="text-gray-400 italic">
-                  Generated: {new Date().toLocaleDateString('en-GB').split('/').join('-')} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
+                  Generated: {formatTimestamp(new Date(), timestampFormat)}
                 </span>
               )}
             </div>

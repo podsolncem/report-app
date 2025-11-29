@@ -452,6 +452,7 @@ export default function CreateNewReportConsultation() {
                 csvDelimiter={formData.csvDelimiter}
                 thousandsSeparator={formData.thousandsSeparator}
                 decimalSeparator={formData.decimalSeparator}
+                timestampFormat={formData.timestampFormat}
               />
               
               {/* Format, Delivery, Language & Settings Accordion */}
