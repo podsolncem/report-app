@@ -104,6 +104,12 @@ export default function CreateNewReportConsultation() {
     decimalSeparator: "comma",
     decimalPlaces: "2",
     
+    // Page Margins (in mm)
+    marginTop: "10",
+    marginLeft: "20",
+    marginRight: "10",
+    marginBottom: "10",
+    
     // Layout fields
     layoutDescription: "",
     layoutFile: null,
@@ -1470,6 +1476,69 @@ export default function CreateNewReportConsultation() {
                             ))}
                           </SelectContent>
                         </Select>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Page Margins */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                    <label className="text-sm font-medium text-gray-700 block">Page Margins (mm)</label>
+                    <div className="grid grid-cols-4 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-xs text-gray-500">Top</label>
+                        <div className="relative">
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={formData.marginTop}
+                            onChange={(e) => handleInputChange("marginTop", e.target.value)}
+                            className="h-9 pr-8"
+                          />
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs text-gray-500">Left</label>
+                        <div className="relative">
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={formData.marginLeft}
+                            onChange={(e) => handleInputChange("marginLeft", e.target.value)}
+                            className="h-9 pr-8"
+                          />
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs text-gray-500">Right</label>
+                        <div className="relative">
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={formData.marginRight}
+                            onChange={(e) => handleInputChange("marginRight", e.target.value)}
+                            className="h-9 pr-8"
+                          />
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs text-gray-500">Bottom</label>
+                        <div className="relative">
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={formData.marginBottom}
+                            onChange={(e) => handleInputChange("marginBottom", e.target.value)}
+                            className="h-9 pr-8"
+                          />
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                        </div>
                       </div>
                     </div>
                   </div>
