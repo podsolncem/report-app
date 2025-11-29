@@ -78,53 +78,55 @@ export default function ReportPreview({
   return (
     <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden">
       <div className="p-4 md:p-6">
-        {/* CSV Only Mode Banner */}
-        {isCSVOnly && (
-          <div className="mb-4 p-2 bg-amber-100 border border-amber-300 rounded-lg text-center">
-            <span className="text-xs font-medium text-amber-800">
+        {/* Header Section - replaced with CSV banner when CSV only */}
+        {isCSVOnly ? (
+          <div className="mb-4 p-4 bg-amber-100 border border-amber-300 rounded-lg text-center">
+            <span className="text-sm font-medium text-amber-800">
               CSV Mode - Only columns are exported
             </span>
+            <p className="text-xs text-amber-600 mt-1">
+              No header, logo, filters, or formatting will be included
+            </p>
           </div>
-        )}
-        
-        {/* Header Section */}
-        <div className={`flex items-start gap-4 mb-4 pb-3 border-b border-gray-200 ${isCSVOnly ? 'opacity-30 pointer-events-none' : ''}`}>
-          {/* Logo Placeholder */}
-          <div className="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center flex-shrink-0 bg-gray-50">
-            {logoUrl ? (
-              <img src={logoUrl} alt="Logo" className="w-full h-full object-contain rounded-lg" />
-            ) : (
-              <span className="text-xs text-gray-400 font-medium">Logo</span>
-            )}
-          </div>
-          
-          {/* Title and Info */}
-          <div className="flex-1 min-w-0">
-            <h3 className="text-lg font-bold text-indigo-700 truncate">
-              {reportName || "Report Title"}
-            </h3>
-            <div className="text-sm text-gray-500 mt-1 space-y-0.5">
-              {filters.length > 0 ? (
-                filters.map((filter) => (
-                  <div key={filter.id}>
-                    {filter.name ? `${filter.name}: ` : ""}{filter.sample || "Sample value"}
-                  </div>
-                ))
+        ) : (
+          <div className="flex items-start gap-4 mb-4 pb-3 border-b border-gray-200">
+            {/* Logo Placeholder */}
+            <div className="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center flex-shrink-0 bg-gray-50">
+              {logoUrl ? (
+                <img src={logoUrl} alt="Logo" className="w-full h-full object-contain rounded-lg" />
               ) : (
-                <>
-                  <div className="text-gray-400 italic">No filters defined</div>
-                </>
+                <span className="text-xs text-gray-400 font-medium">Logo</span>
               )}
             </div>
+            
+            {/* Title and Info */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg font-bold text-indigo-700 truncate">
+                {reportName || "Report Title"}
+              </h3>
+              <div className="text-sm text-gray-500 mt-1 space-y-0.5">
+                {filters.length > 0 ? (
+                  filters.map((filter) => (
+                    <div key={filter.id}>
+                      {filter.name ? `${filter.name}: ` : ""}{filter.sample || "Sample value"}
+                    </div>
+                  ))
+                ) : (
+                  <>
+                    <div className="text-gray-400 italic">No filters defined</div>
+                  </>
+                )}
+              </div>
+            </div>
+            
+            {/* Right side info */}
+            <div className="text-right text-sm text-gray-500 flex-shrink-0">
+              {headerInfo.map((info) => (
+                <div key={info.id}>{info.label} {info.value}</div>
+              ))}
+            </div>
           </div>
-          
-          {/* Right side info */}
-          <div className="text-right text-sm text-gray-500 flex-shrink-0">
-            {headerInfo.map((info) => (
-              <div key={info.id}>{info.label} {info.value}</div>
-            ))}
-          </div>
-        </div>
+        )}
         
         {/* Table Preview */}
         <div className="overflow-x-auto">
