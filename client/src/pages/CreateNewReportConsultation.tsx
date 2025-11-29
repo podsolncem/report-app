@@ -53,12 +53,15 @@ export default function CreateNewReportConsultation() {
       alignment: string;
     }>,
     
-    // Totals & Signatures
+    // Totals
     hasTotals: false,
     totalsPlacement: "bottom",
-    hasSignatures: false,
-    signaturesDescription: "",
-    signaturesPlacement: "bottom",
+    
+    // Signatures
+    signatures: [] as Array<{
+      id: string;
+      label: string;
+    }>,
     
     // Page Template specifics for first/last pages
     firstPageNotes: "",
@@ -234,6 +237,26 @@ export default function CreateNewReportConsultation() {
     handleInputChange("headerInfo", formData.headerInfo.filter((info: any) => info.id !== id));
   };
 
+  // Signature management functions
+  const addSignature = () => {
+    const newSignature = {
+      id: `sig-${Date.now()}`,
+      label: ""
+    };
+    handleInputChange("signatures", [...formData.signatures, newSignature]);
+  };
+
+  const updateSignature = (id: string, value: string) => {
+    const updated = formData.signatures.map((sig: any) => 
+      sig.id === id ? { ...sig, label: value } : sig
+    );
+    handleInputChange("signatures", updated);
+  };
+
+  const removeSignature = (id: string) => {
+    handleInputChange("signatures", formData.signatures.filter((sig: any) => sig.id !== id));
+  };
+
   const canProceedToStep = (stepIndex: number): boolean => {
     if (stepIndex === 0) return true;
     
@@ -347,6 +370,7 @@ export default function CreateNewReportConsultation() {
               logoFile={formData.logoFile}
               orientation={formData.orientation}
               headerInfo={formData.headerInfo}
+              signatures={formData.signatures}
             />
           </div>
 
@@ -677,12 +701,15 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            {/* Totals & Signatures Section */}
+            {/* Totals Section */}
             <AccordionItem value="totals">
               <AccordionTrigger className="text-base font-semibold">
-                Totals & Signatures
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-orange-500" />
+                  Report Totals
+                </div>
               </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
+              <AccordionContent className="pt-4">
                 <div className="space-y-4">
                   <div className="flex items-center space-x-2">
                     <Checkbox
@@ -696,9 +723,9 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {formData.hasTotals && (
-                    <div className="ml-6 space-y-3 p-3 border rounded-lg bg-gray-50">
+                    <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-50 to-white shadow-sm">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700">Placement</label>
+                        <label className="text-xs font-medium text-gray-500 mb-1.5 block">Placement</label>
                         <RadioGroup
                           value={formData.totalsPlacement}
                           onValueChange={(value) => handleInputChange("totalsPlacement", value)}
@@ -722,52 +749,80 @@ export default function CreateNewReportConsultation() {
                     </div>
                   )}
                 </div>
+              </AccordionContent>
+            </AccordionItem>
 
+            {/* Signatures Section */}
+            <AccordionItem value="signatures">
+              <AccordionTrigger className="text-base font-semibold">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-purple-500" />
+                  Report Signatures
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
                 <div className="space-y-4">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="hasSignatures"
-                      checked={formData.hasSignatures}
-                      onCheckedChange={(checked) => handleInputChange("hasSignatures", checked)}
-                    />
-                    <Label htmlFor="hasSignatures" className="font-normal cursor-pointer">
-                      Include signature area(s)
-                    </Label>
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold text-gray-700">
+                      Signature Blocks
+                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.signatures.length} signatures)</span>
+                    </h4>
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={addSignature}
+                      className="bg-purple-600 hover:bg-purple-700"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Add Signature
+                    </Button>
                   </div>
                   
-                  {formData.hasSignatures && (
-                    <div className="ml-6 space-y-3 p-3 border rounded-lg bg-gray-50">
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700">Signatures Description</label>
-                        <Textarea
-                          placeholder="Describe signature blocks needed (e.g., Prepared by, Approved by, Date fields)..."
-                          value={formData.signaturesDescription}
-                          onChange={(e) => handleInputChange("signaturesDescription", e.target.value)}
-                          rows={2}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700">Placement</label>
-                        <RadioGroup
-                          value={formData.signaturesPlacement}
-                          onValueChange={(value) => handleInputChange("signaturesPlacement", value)}
-                        >
-                          <div className="flex items-center space-x-4">
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="bottom" id="sigBottom" />
-                              <Label htmlFor="sigBottom" className="font-normal">End of report</Label>
+                  {formData.signatures.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {formData.signatures.map((sig: any, index: number) => (
+                        <div key={sig.id} className="p-4 border rounded-xl bg-gradient-to-br from-purple-50 to-white shadow-sm space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-600 text-sm font-bold flex items-center justify-center">
+                                {index + 1}
+                              </span>
+                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                                {sig.label || "Untitled"}
+                              </span>
                             </div>
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="last-page" id="sigLastPage" />
-                              <Label htmlFor="sigLastPage" className="font-normal">Last page only</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="every-page" id="sigEveryPage" />
-                              <Label htmlFor="sigEveryPage" className="font-normal">Every page</Label>
-                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeSignature(sig.id)}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
-                        </RadioGroup>
+                          
+                          {/* Label */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Signature Label</label>
+                            <Input
+                              placeholder="e.g., Prepared by, Approved by"
+                              value={sig.label}
+                              onChange={(e) => updateSignature(sig.id, e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-8 border-2 border-dashed border-purple-200 rounded-xl text-center bg-purple-50/50">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-100 flex items-center justify-center">
+                        <Plus className="w-6 h-6 text-purple-400" />
                       </div>
+                      <p className="text-sm font-medium text-gray-500">No signatures defined yet</p>
+                      <p className="text-xs text-gray-400 mt-1">Click "Add Signature" to add signature blocks</p>
                     </div>
                   )}
                 </div>

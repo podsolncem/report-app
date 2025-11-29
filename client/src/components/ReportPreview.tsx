@@ -20,6 +20,11 @@ interface HeaderInfo {
   value: string;
 }
 
+interface Signature {
+  id: string;
+  label: string;
+}
+
 interface ReportPreviewProps {
   reportName: string;
   columns: Column[];
@@ -28,6 +33,7 @@ interface ReportPreviewProps {
   logoFile?: File | null;
   orientation?: string;
   headerInfo?: HeaderInfo[];
+  signatures?: Signature[];
 }
 
 export default function ReportPreview({
@@ -40,7 +46,8 @@ export default function ReportPreview({
   headerInfo = [
     { id: "1", label: "Report generated:", value: "DD.MM.YYYY" },
     { id: "2", label: "User:", value: "UserCode" }
-  ]
+  ],
+  signatures = []
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -170,6 +177,22 @@ export default function ReportPreview({
             </table>
           )}
         </div>
+        
+        {/* Signatures Section */}
+        {signatures.length > 0 && (
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <div className="flex flex-row-reverse justify-end gap-8">
+              {signatures.map((sig) => (
+                <div key={sig.id} className="text-center min-w-[120px]">
+                  <div className="border-b border-gray-400 mb-1 h-8"></div>
+                  <div className="text-xs text-gray-600 font-medium">
+                    {sig.label || "Signature"}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         
         {/* Preview Label */}
         <div className="text-center mt-4">
