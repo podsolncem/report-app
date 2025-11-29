@@ -20,7 +20,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center py-12 pb-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div className="mx-auto px-4 w-[90%] max-w-5xl">
         <JsonUploadZone onValidBundle={handleValidBundle} onReset={handleResetBundle} />
 
         <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
