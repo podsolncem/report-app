@@ -178,7 +178,7 @@ export default function ReportPreview({
             </div>
           </div>
         ) : (
-          <div className="border rounded-lg bg-white shadow-sm overflow-hidden">
+          <div className="border-2 border-blue-200 rounded-lg bg-white shadow-lg overflow-hidden">
           {/* Form Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b">
             <span className="text-sm font-medium text-gray-700">Query central report</span>
