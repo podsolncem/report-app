@@ -43,6 +43,7 @@ export default function CreateNewReportConsultation() {
       id: string;
       name: string;
       sample: string;
+      required: boolean;
     }>,
     
     // Column Structure
@@ -244,12 +245,13 @@ export default function CreateNewReportConsultation() {
     const newFilter = {
       id: `filter-${Date.now()}`,
       name: "",
-      sample: ""
+      sample: "",
+      required: false
     };
     handleInputChange("filters", [...formData.filters, newFilter]);
   };
 
-  const updateFilter = (id: string, field: string, value: string) => {
+  const updateFilter = (id: string, field: string, value: string | boolean) => {
     const updated = formData.filters.map((f: any) => 
       f.id === id ? { ...f, [field]: value } : f
     );
@@ -864,6 +866,18 @@ export default function CreateNewReportConsultation() {
                               onChange={(e) => updateFilter(filter.id, "sample", e.target.value)}
                               className="h-9"
                             />
+                          </div>
+                          
+                          {/* Required Checkbox */}
+                          <div className="flex items-center space-x-2 pt-1">
+                            <Checkbox
+                              id={`required-${filter.id}`}
+                              checked={filter.required || false}
+                              onCheckedChange={(checked) => updateFilter(filter.id, "required", checked as boolean)}
+                            />
+                            <Label htmlFor={`required-${filter.id}`} className="font-normal cursor-pointer text-sm">
+                              Required
+                            </Label>
                           </div>
                         </div>
                       ))}
