@@ -459,6 +459,21 @@ export default function CreateNewReportConsultation() {
       { id: "sig-2", label: "Approved by" }
     ];
 
+    const sampleGroupings = [
+      { id: "grp-1", field: "Department", showHeader: true },
+      { id: "grp-2", field: "Status", showHeader: true }
+    ];
+
+    const sampleGroupTotals = [
+      { id: "gtotal-1", columnId: "col-5", aggregationType: "sum" },
+      { id: "gtotal-2", columnId: "col-1", aggregationType: "count" }
+    ];
+
+    const sampleSortingRules = [
+      { id: "sort-1", field: "Department", direction: "asc" },
+      { id: "sort-2", field: "Full Name", direction: "asc" }
+    ];
+
     setFormData(prev => ({
       ...prev,
       reportName: "Monthly Employee Report",
@@ -471,6 +486,9 @@ export default function CreateNewReportConsultation() {
       filters: sampleFilters,
       headerInfo: sampleHeaderInfo,
       signatures: sampleSignatures,
+      groupings: sampleGroupings,
+      groupTotals: sampleGroupTotals,
+      sortingRules: sampleSortingRules,
       hasTotals: true,
       totalsPlacement: "bottom",
       showPageNumber: true,
