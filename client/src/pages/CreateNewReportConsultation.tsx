@@ -430,41 +430,16 @@ export default function CreateNewReportConsultation() {
             <div className="lg:sticky lg:top-4 lg:self-start">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-base font-semibold text-foreground">Live Preview</h4>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleDownloadTechnicalDescription}
-                    className="text-xs h-8"
-                  >
-                    <FileDown className="w-3.5 h-3.5 mr-1.5" />
-                    Download Technical Description
-                  </Button>
-                  {formData.logoFile ? (
-                    <div className="flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs">
-                      <span className="truncate max-w-[150px]">{formData.logoFile.name}</span>
-                      <button
-                        type="button"
-                        onClick={removeLogo}
-                        className="hover:text-red-600 transition-colors"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => logoInputRef.current?.click()}
-                      className="text-xs h-8"
-                    >
-                      <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
-                      Add Logo
-                    </Button>
-                  )}
-                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleDownloadTechnicalDescription}
+                  className="text-xs h-8"
+                >
+                  <FileDown className="w-3.5 h-3.5 mr-1.5" />
+                  Download Technical Description
+                </Button>
               </div>
               <ReportPreview
                 reportName={formData.reportName}
@@ -743,6 +718,40 @@ export default function CreateNewReportConsultation() {
               </AccordionTrigger>
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
+                  {/* Logo Upload Section */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-emerald-500/10 to-card dark:from-emerald-500/20 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-semibold text-foreground">Report Logo</h4>
+                        <p className="text-xs text-muted-foreground mt-0.5">Optional logo for the report header</p>
+                      </div>
+                      {formData.logoFile ? (
+                        <div className="flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs">
+                          <span className="truncate max-w-[150px]">{formData.logoFile.name}</span>
+                          <button
+                            type="button"
+                            onClick={removeLogo}
+                            className="hover:text-red-600 transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => logoInputRef.current?.click()}
+                          className="text-xs h-8"
+                        >
+                          <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
+                          Add Logo
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  
+                  {/* Info Lines Section */}
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-semibold text-foreground">
                       Info Lines
