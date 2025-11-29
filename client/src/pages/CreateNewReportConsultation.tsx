@@ -1228,23 +1228,23 @@ export default function CreateNewReportConsultation() {
                 <div className="space-y-4">
                   {/* Font Family */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Font Family</label>
+                    <label className="text-base font-semibold text-gray-700 block">Font Family</label>
                     <RadioGroup
                       value={formData.fontFamily}
                       onValueChange={(value) => handleInputChange("fontFamily", value)}
                     >
-                      <div className="flex items-center space-x-4">
+                      <div className="flex items-center space-x-6">
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="Arial" id="fontArial" />
-                          <Label htmlFor="fontArial" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Arial' }}>Arial</Label>
+                          <Label htmlFor="fontArial" className="font-normal text-base cursor-pointer" style={{ fontFamily: 'Arial' }}>Arial</Label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="Times New Roman" id="fontTimes" />
-                          <Label htmlFor="fontTimes" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Times New Roman' }}>Times New Roman</Label>
+                          <Label htmlFor="fontTimes" className="font-normal text-base cursor-pointer" style={{ fontFamily: 'Times New Roman' }}>Times New Roman</Label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="Courier New" id="fontCourier" />
-                          <Label htmlFor="fontCourier" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Courier New' }}>Courier New</Label>
+                          <Label htmlFor="fontCourier" className="font-normal text-base cursor-pointer" style={{ fontFamily: 'Courier New' }}>Courier New</Label>
                         </div>
                       </div>
                     </RadioGroup>
@@ -1252,15 +1252,15 @@ export default function CreateNewReportConsultation() {
 
                   {/* Font Sizes */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Font Sizes</label>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Report Title</label>
+                    <label className="text-base font-semibold text-gray-700 block">Font Sizes</label>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Report Title</label>
                         <Select
                           value={formData.fontSizeTitle}
                           onValueChange={(value) => handleInputChange("fontSizeTitle", value)}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1270,13 +1270,13 @@ export default function CreateNewReportConsultation() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Column Headers</label>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Column Headers</label>
                         <Select
                           value={formData.fontSizeColumns}
                           onValueChange={(value) => handleInputChange("fontSizeColumns", value)}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1286,13 +1286,13 @@ export default function CreateNewReportConsultation() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Report Details</label>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Report Details</label>
                         <Select
                           value={formData.fontSizeDetails}
                           onValueChange={(value) => handleInputChange("fontSizeDetails", value)}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1307,15 +1307,15 @@ export default function CreateNewReportConsultation() {
 
                   {/* Date/Time Formats */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Date & Time Formats</label>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Date Format</label>
+                    <label className="text-base font-semibold text-gray-700 block">Date & Time Formats</label>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Date Format</label>
                         <Select
                           value={formData.dateFormat}
                           onValueChange={(value) => handleInputChange("dateFormat", value)}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1327,13 +1327,13 @@ export default function CreateNewReportConsultation() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Time Format</label>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Time Format</label>
                         <Select
                           value={formData.timeFormat}
                           onValueChange={(value) => handleInputChange("timeFormat", value)}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1344,13 +1344,13 @@ export default function CreateNewReportConsultation() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Timestamp Format</label>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Timestamp Format</label>
                         <Select
                           value={formData.timestampFormat}
                           onValueChange={(value) => handleInputChange("timestampFormat", value)}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1366,15 +1366,15 @@ export default function CreateNewReportConsultation() {
 
                   {/* Number Formatting */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Number Formatting</label>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Thousands Separator</label>
+                    <label className="text-base font-semibold text-gray-700 block">Number Formatting</label>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Thousands Separator</label>
                         <Select
                           value={formData.thousandsSeparator}
                           onValueChange={handleThousandsSeparatorChange}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1385,13 +1385,13 @@ export default function CreateNewReportConsultation() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Decimal Separator</label>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Decimal Separator</label>
                         <Select
                           value={formData.decimalSeparator}
                           onValueChange={handleDecimalSeparatorChange}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1400,13 +1400,13 @@ export default function CreateNewReportConsultation() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs text-gray-500 block">Decimal Places</label>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600 block">Decimal Places</label>
                         <Select
                           value={formData.decimalPlaces}
                           onValueChange={(value) => handleInputChange("decimalPlaces", value)}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
