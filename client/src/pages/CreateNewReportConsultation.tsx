@@ -8,7 +8,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2 } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -31,23 +33,63 @@ export default function CreateNewReportConsultation() {
   const [currentStep, setCurrentStep] = useState(0);
   const [highestCompletedStep, setHighestCompletedStep] = useState(-1);
   const [formData, setFormData] = useState<Record<string, any>>({
+    // Report Identity
     reportName: "",
     reportDescription: "",
+    
+    // Column Structure
+    columns: [] as Array<{
+      id: string;
+      name: string;
+      placement: string;
+      alignment: string;
+      width: string;
+    }>,
+    
+    // Column Content
+    columnContents: [] as Array<{
+      columnId: string;
+      dataSource: string;
+      format: string;
+      notes: string;
+    }>,
+    
+    // Totals & Signatures
+    hasTotals: false,
+    totalsDescription: "",
+    totalsPlacement: "bottom",
+    hasSignatures: false,
+    signaturesDescription: "",
+    signaturesPlacement: "bottom",
+    
+    // General appearance notes
+    basicAppearanceNotes: "",
+    
+    // Page Template specifics for first/last pages
+    firstPageNotes: "",
+    lastPageNotes: "",
+    
+    // Language Settings
     language: "English",
     specifyLanguage: "",
-    logoFile: null,
-    basicAppearanceNotes: "",
+    enableDualLanguage: false,
+    secondaryLanguage: "",
+    
     // Page Template fields
     orientation: "Portrait",
     repeatHeaderRow: false,
     showPageNumber: false,
     footerText: "",
     showTimestamp: false,
+    logoFile: null,
+    
     // Layout fields
     layoutDescription: "",
     layoutFile: null,
+    
     // Delivery channels
     deliveryChannels: [],
+    
     // Contact info
     contactName: "",
     contactEmail: "",
@@ -85,6 +127,72 @@ export default function CreateNewReportConsultation() {
     if (language !== "Other") {
       handleInputChange("specifyLanguage", "");
     }
+  };
+
+  // Column management functions
+  const addColumn = () => {
+    const newColumn = {
+      id: `col-${Date.now()}`,
+      name: "",
+      placement: "left",
+      alignment: "left",
+      width: "auto"
+    };
+    handleInputChange("columns", [...formData.columns, newColumn]);
+    
+    // Also add corresponding column content entry
+    const newColumnContent = {
+      columnId: newColumn.id,
+      dataSource: "",
+      format: "",
+      notes: ""
+    };
+    handleInputChange("columnContents", [...formData.columnContents, newColumnContent]);
+  };
+
+  const updateColumn = (id: string, field: string, value: string) => {
+    const updated = formData.columns.map((col: any) => 
+      col.id === id ? { ...col, [field]: value } : col
+    );
+    handleInputChange("columns", updated);
+  };
+
+  const removeColumn = (id: string) => {
+    handleInputChange("columns", formData.columns.filter((col: any) => col.id !== id));
+    handleInputChange("columnContents", formData.columnContents.filter((cc: any) => cc.columnId !== id));
+  };
+
+  const updateColumnContent = (columnId: string, field: string, value: string) => {
+    // Check if content entry exists for this column
+    const existingIndex = formData.columnContents.findIndex((cc: any) => cc.columnId === columnId);
+    
+    if (existingIndex >= 0) {
+      // Update existing entry
+      const updated = formData.columnContents.map((cc: any) => 
+        cc.columnId === columnId ? { ...cc, [field]: value } : cc
+      );
+      handleInputChange("columnContents", updated);
+    } else {
+      // Create new entry if it doesn't exist
+      const newEntry = {
+        columnId,
+        dataSource: "",
+        format: "",
+        notes: "",
+        [field]: value
+      };
+      handleInputChange("columnContents", [...formData.columnContents, newEntry]);
+    }
+  };
+  
+  // Helper to get column content, ensuring it exists
+  const getColumnContent = (columnId: string) => {
+    return formData.columnContents.find((cc: any) => cc.columnId === columnId) || {
+      columnId,
+      dataSource: "",
+      format: "",
+      notes: ""
+    };
   };
 
   const canProceedToStep = (stepIndex: number): boolean => {
@@ -153,159 +261,515 @@ export default function CreateNewReportConsultation() {
         </TabsList>
 
         <TabsContent value="name" className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="reportName" className="text-sm font-medium text-gray-700">
-              Report Name <span className="text-red-500">*</span>
-            </label>
-            <Input
-              id="reportName"
-              placeholder="Enter report name"
-              value={formData.reportName}
-              onChange={(e) => handleInputChange("reportName", e.target.value)}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label htmlFor="reportDescription" className="text-sm font-medium text-gray-700">
-              Report Description
-            </label>
-            <Textarea
-              id="reportDescription"
-              placeholder="Describe the purpose of this report"
-              value={formData.reportDescription}
-              onChange={(e) => handleInputChange("reportDescription", e.target.value)}
-              rows={4}
-            />
-          </div>
+          <Accordion type="multiple" defaultValue={["identity", "columns", "content", "totals", "language"]} className="w-full">
+            
+            {/* Report Identity Section */}
+            <AccordionItem value="identity">
+              <AccordionTrigger className="text-base font-semibold">
+                Report Identity
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <div className="space-y-2">
+                  <label htmlFor="reportName" className="text-sm font-medium text-gray-700">
+                    Report Title <span className="text-red-500">*</span>
+                  </label>
+                  <Input
+                    id="reportName"
+                    placeholder="Enter the report title"
+                    value={formData.reportName}
+                    onChange={(e) => handleInputChange("reportName", e.target.value)}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <label htmlFor="reportDescription" className="text-sm font-medium text-gray-700">
+                    Report Description
+                  </label>
+                  <Textarea
+                    id="reportDescription"
+                    placeholder="Describe the purpose and scope of this report"
+                    value={formData.reportDescription}
+                    onChange={(e) => handleInputChange("reportDescription", e.target.value)}
+                    rows={3}
+                  />
+                </div>
 
-          <div className="space-y-3">
-            <label className="text-sm font-medium text-gray-700">
-              Language
-            </label>
-            <RadioGroup
-              value={formData.language}
-              onValueChange={handleLanguageChange}
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="English" id="languageEnglish" />
-                <Label htmlFor="languageEnglish" className="font-normal cursor-pointer">
-                  English
-                </Label>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Other" id="languageOther" />
-                <Label htmlFor="languageOther" className="font-normal cursor-pointer">
-                  Other
-                </Label>
-              </div>
-            </RadioGroup>
+                <div className="space-y-2">
+                  <label htmlFor="basicAppearanceNotes" className="text-sm font-medium text-gray-700">
+                    General Appearance Notes
+                  </label>
+                  <Textarea
+                    id="basicAppearanceNotes"
+                    placeholder="Add any general notes about the report's appearance, styling preferences, color schemes, fonts, or visual requirements"
+                    value={formData.basicAppearanceNotes}
+                    onChange={(e) => handleInputChange("basicAppearanceNotes", e.target.value)}
+                    rows={3}
+                  />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
 
-            {formData.language === "Other" && (
-              <div className="ml-6 space-y-2 mt-3">
-                <label htmlFor="specifyLanguage" className="text-sm font-medium text-gray-700">
-                  Specify language <span className="text-red-500">*</span>
-                </label>
-                <Input
-                  id="specifyLanguage"
-                  placeholder="Enter language name"
-                  value={formData.specifyLanguage}
-                  onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
-                />
-              </div>
-            )}
-          </div>
+            {/* Column Structure Section */}
+            <AccordionItem value="columns">
+              <AccordionTrigger className="text-base font-semibold">
+                Column Structure & Placement
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <p className="text-sm text-gray-500">
+                  Define the columns that will appear in your report, their order, and alignment.
+                </p>
+                
+                {formData.columns.length > 0 && (
+                  <div className="space-y-3">
+                    {formData.columns.map((col: any, index: number) => (
+                      <div key={col.id} className="flex items-start gap-2 p-3 border rounded-lg bg-gray-50">
+                        <span className="text-sm font-medium text-gray-500 pt-2 w-6">{index + 1}.</span>
+                        <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-2">
+                          <Input
+                            placeholder="Column name"
+                            value={col.name}
+                            onChange={(e) => updateColumn(col.id, "name", e.target.value)}
+                          />
+                          <Select
+                            value={col.placement}
+                            onValueChange={(value) => updateColumn(col.id, "placement", value)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Placement" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="left">Left</SelectItem>
+                              <SelectItem value="center">Center</SelectItem>
+                              <SelectItem value="right">Right</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Select
+                            value={col.alignment}
+                            onValueChange={(value) => updateColumn(col.id, "alignment", value)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Alignment" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="left">Left-aligned</SelectItem>
+                              <SelectItem value="center">Centered</SelectItem>
+                              <SelectItem value="right">Right-aligned</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Select
+                            value={col.width}
+                            onValueChange={(value) => updateColumn(col.id, "width", value)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Width" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="auto">Auto</SelectItem>
+                              <SelectItem value="narrow">Narrow</SelectItem>
+                              <SelectItem value="medium">Medium</SelectItem>
+                              <SelectItem value="wide">Wide</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeColumn(col.id)}
+                          className="text-red-500 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addColumn}
+                  className="w-full"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Column
+                </Button>
+              </AccordionContent>
+            </AccordionItem>
 
-          <FileUpload
-            label="Logo (Optional)"
-            description="Upload a logo image to be used in the report header"
-            accept={[".png", ".jpg", ".jpeg", ".svg"]}
-            maxSize={10485760}
-            onFileSelect={(file, fileInfo) => handleInputChange("logoFile", fileInfo)}
-            value={formData.logoFile}
-          />
+            {/* Column Content Section */}
+            <AccordionItem value="content">
+              <AccordionTrigger className="text-base font-semibold">
+                Column Content & Format
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <p className="text-sm text-gray-500">
+                  Specify what data should be shown in each column and its format.
+                </p>
+                
+                {formData.columns.length === 0 ? (
+                  <p className="text-sm text-amber-600 italic p-4 bg-amber-50 rounded-lg">
+                    Add columns in the "Column Structure" section above to define their content.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {formData.columns.map((col: any, index: number) => {
+                      const content = getColumnContent(col.id);
+                      return (
+                        <div key={col.id} className="p-3 border rounded-lg space-y-3">
+                          <h4 className="font-medium text-gray-700">
+                            {col.name || `Column ${index + 1}`}
+                          </h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <label className="text-xs font-medium text-gray-500">Data Source / Field</label>
+                              <Input
+                                placeholder="e.g., Employee Name, Transaction Date"
+                                value={content.dataSource || ""}
+                                onChange={(e) => updateColumnContent(col.id, "dataSource", e.target.value)}
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-xs font-medium text-gray-500">Format</label>
+                              <Input
+                                placeholder="e.g., Text, Currency, Date (MM/DD/YYYY)"
+                                value={content.format || ""}
+                                onChange={(e) => updateColumnContent(col.id, "format", e.target.value)}
+                              />
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-xs font-medium text-gray-500">Additional Notes</label>
+                            <Textarea
+                              placeholder="Any specific requirements for this column..."
+                              value={content.notes || ""}
+                              onChange={(e) => updateColumnContent(col.id, "notes", e.target.value)}
+                              rows={2}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </AccordionContent>
+            </AccordionItem>
 
-          <div className="space-y-2">
-            <label htmlFor="basicAppearanceNotes" className="text-sm font-medium text-gray-700">
-              Basic Appearance Notes
-            </label>
-            <Textarea
-              id="basicAppearanceNotes"
-              placeholder="Add any notes about the report's appearance, styling preferences, color schemes, fonts, or visual requirements"
-              value={formData.basicAppearanceNotes}
-              onChange={(e) => handleInputChange("basicAppearanceNotes", e.target.value)}
-              rows={4}
-            />
-          </div>
+            {/* Totals & Signatures Section */}
+            <AccordionItem value="totals">
+              <AccordionTrigger className="text-base font-semibold">
+                Totals & Signatures
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="hasTotals"
+                      checked={formData.hasTotals}
+                      onCheckedChange={(checked) => handleInputChange("hasTotals", checked)}
+                    />
+                    <Label htmlFor="hasTotals" className="font-normal cursor-pointer">
+                      Include totals row(s)
+                    </Label>
+                  </div>
+                  
+                  {formData.hasTotals && (
+                    <div className="ml-6 space-y-3 p-3 border rounded-lg bg-gray-50">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Totals Description</label>
+                        <Textarea
+                          placeholder="Describe which columns should have totals and any calculation requirements..."
+                          value={formData.totalsDescription}
+                          onChange={(e) => handleInputChange("totalsDescription", e.target.value)}
+                          rows={2}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Placement</label>
+                        <RadioGroup
+                          value={formData.totalsPlacement}
+                          onValueChange={(value) => handleInputChange("totalsPlacement", value)}
+                        >
+                          <div className="flex items-center space-x-4">
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="bottom" id="totalsBottom" />
+                              <Label htmlFor="totalsBottom" className="font-normal">Bottom of report</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="per-page" id="totalsPerPage" />
+                              <Label htmlFor="totalsPerPage" className="font-normal">Per page</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="both" id="totalsBoth" />
+                              <Label htmlFor="totalsBoth" className="font-normal">Both</Label>
+                            </div>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="hasSignatures"
+                      checked={formData.hasSignatures}
+                      onCheckedChange={(checked) => handleInputChange("hasSignatures", checked)}
+                    />
+                    <Label htmlFor="hasSignatures" className="font-normal cursor-pointer">
+                      Include signature area(s)
+                    </Label>
+                  </div>
+                  
+                  {formData.hasSignatures && (
+                    <div className="ml-6 space-y-3 p-3 border rounded-lg bg-gray-50">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Signatures Description</label>
+                        <Textarea
+                          placeholder="Describe signature blocks needed (e.g., Prepared by, Approved by, Date fields)..."
+                          value={formData.signaturesDescription}
+                          onChange={(e) => handleInputChange("signaturesDescription", e.target.value)}
+                          rows={2}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">Placement</label>
+                        <RadioGroup
+                          value={formData.signaturesPlacement}
+                          onValueChange={(value) => handleInputChange("signaturesPlacement", value)}
+                        >
+                          <div className="flex items-center space-x-4">
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="bottom" id="sigBottom" />
+                              <Label htmlFor="sigBottom" className="font-normal">End of report</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="last-page" id="sigLastPage" />
+                              <Label htmlFor="sigLastPage" className="font-normal">Last page only</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="every-page" id="sigEveryPage" />
+                              <Label htmlFor="sigEveryPage" className="font-normal">Every page</Label>
+                            </div>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Language Settings Section */}
+            <AccordionItem value="language">
+              <AccordionTrigger className="text-base font-semibold">
+                Language Settings
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <div className="space-y-3">
+                  <label className="text-sm font-medium text-gray-700">
+                    Primary Language
+                  </label>
+                  <RadioGroup
+                    value={formData.language}
+                    onValueChange={handleLanguageChange}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="English" id="languageEnglish" />
+                      <Label htmlFor="languageEnglish" className="font-normal cursor-pointer">
+                        English
+                      </Label>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Other" id="languageOther" />
+                      <Label htmlFor="languageOther" className="font-normal cursor-pointer">
+                        Other
+                      </Label>
+                    </div>
+                  </RadioGroup>
+
+                  {formData.language === "Other" && (
+                    <div className="ml-6 space-y-2">
+                      <label htmlFor="specifyLanguage" className="text-sm font-medium text-gray-700">
+                        Specify language <span className="text-red-500">*</span>
+                      </label>
+                      <Input
+                        id="specifyLanguage"
+                        placeholder="Enter language name"
+                        value={formData.specifyLanguage}
+                        onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3 pt-2">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="enableDualLanguage"
+                      checked={formData.enableDualLanguage}
+                      onCheckedChange={(checked) => handleInputChange("enableDualLanguage", checked)}
+                    />
+                    <Label htmlFor="enableDualLanguage" className="font-normal cursor-pointer">
+                      Enable dual-language support
+                    </Label>
+                  </div>
+                  
+                  {formData.enableDualLanguage && (
+                    <div className="ml-6 space-y-2">
+                      <label htmlFor="secondaryLanguage" className="text-sm font-medium text-gray-700">
+                        Secondary Language
+                      </label>
+                      <Input
+                        id="secondaryLanguage"
+                        placeholder="Enter secondary language name"
+                        value={formData.secondaryLanguage}
+                        onChange={(e) => handleInputChange("secondaryLanguage", e.target.value)}
+                      />
+                      <p className="text-xs text-gray-500">
+                        Headers and labels will be displayed in both languages
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </TabsContent>
 
         <TabsContent value="pageTemplate" className="space-y-6">
-          <div className="space-y-4">
-            <div className="space-y-3">
-              <label className="text-sm font-medium text-gray-700">
-                Orientation
-              </label>
-              <RadioGroup
-                value={formData.orientation}
-                onValueChange={(value) => handleInputChange("orientation", value)}
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Portrait" id="portrait" />
-                  <Label htmlFor="portrait" className="font-normal cursor-pointer">Portrait</Label>
+          <Accordion type="multiple" defaultValue={["general", "header-footer", "first-last"]} className="w-full">
+            
+            {/* General Settings */}
+            <AccordionItem value="general">
+              <AccordionTrigger className="text-base font-semibold">
+                General Page Settings
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <div className="space-y-3">
+                  <label className="text-sm font-medium text-gray-700">
+                    Orientation
+                  </label>
+                  <RadioGroup
+                    value={formData.orientation}
+                    onValueChange={(value) => handleInputChange("orientation", value)}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Portrait" id="portrait" />
+                      <Label htmlFor="portrait" className="font-normal cursor-pointer">Portrait</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Landscape" id="landscape" />
+                      <Label htmlFor="landscape" className="font-normal cursor-pointer">Landscape</Label>
+                    </div>
+                  </RadioGroup>
                 </div>
+
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Landscape" id="landscape" />
-                  <Label htmlFor="landscape" className="font-normal cursor-pointer">Landscape</Label>
+                  <Checkbox
+                    id="repeatHeaderRow"
+                    checked={formData.repeatHeaderRow}
+                    onCheckedChange={(checked) => handleInputChange("repeatHeaderRow", checked)}
+                  />
+                  <Label htmlFor="repeatHeaderRow" className="font-normal cursor-pointer">
+                    Repeat header row on each page
+                  </Label>
                 </div>
-              </RadioGroup>
-            </div>
 
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="repeatHeaderRow"
-                checked={formData.repeatHeaderRow}
-                onCheckedChange={(checked) => handleInputChange("repeatHeaderRow", checked)}
-              />
-              <Label htmlFor="repeatHeaderRow" className="font-normal cursor-pointer">
-                Repeat header row on each page
-              </Label>
-            </div>
+                <FileUpload
+                  label="Logo (Optional)"
+                  description="Upload a logo image to be displayed in the report header"
+                  accept={[".png", ".jpg", ".jpeg", ".svg"]}
+                  maxSize={10485760}
+                  onFileSelect={(file, fileInfo) => handleInputChange("logoFile", fileInfo)}
+                  value={formData.logoFile}
+                />
+              </AccordionContent>
+            </AccordionItem>
 
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="showPageNumber"
-                checked={formData.showPageNumber}
-                onCheckedChange={(checked) => handleInputChange("showPageNumber", checked)}
-              />
-              <Label htmlFor="showPageNumber" className="font-normal cursor-pointer">
-                Show page number
-              </Label>
-            </div>
+            {/* Header & Footer */}
+            <AccordionItem value="header-footer">
+              <AccordionTrigger className="text-base font-semibold">
+                Header & Footer
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="showPageNumber"
+                    checked={formData.showPageNumber}
+                    onCheckedChange={(checked) => handleInputChange("showPageNumber", checked)}
+                  />
+                  <Label htmlFor="showPageNumber" className="font-normal cursor-pointer">
+                    Show page number
+                  </Label>
+                </div>
 
-            <div className="space-y-2">
-              <label htmlFor="footerText" className="text-sm font-medium text-gray-700">
-                Footer text
-              </label>
-              <Textarea
-                id="footerText"
-                placeholder="Enter footer text (optional)"
-                value={formData.footerText}
-                onChange={(e) => handleInputChange("footerText", e.target.value)}
-                rows={3}
-              />
-            </div>
+                <div className="space-y-2">
+                  <label htmlFor="footerText" className="text-sm font-medium text-gray-700">
+                    Footer text
+                  </label>
+                  <Textarea
+                    id="footerText"
+                    placeholder="Enter footer text (optional)"
+                    value={formData.footerText}
+                    onChange={(e) => handleInputChange("footerText", e.target.value)}
+                    rows={3}
+                  />
+                </div>
 
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="showTimestamp"
-                checked={formData.showTimestamp}
-                onCheckedChange={(checked) => handleInputChange("showTimestamp", checked)}
-              />
-              <Label htmlFor="showTimestamp" className="font-normal cursor-pointer">
-                Show generated timestamp in footer
-              </Label>
-            </div>
-          </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="showTimestamp"
+                    checked={formData.showTimestamp}
+                    onCheckedChange={(checked) => handleInputChange("showTimestamp", checked)}
+                  />
+                  <Label htmlFor="showTimestamp" className="font-normal cursor-pointer">
+                    Show generated timestamp in footer
+                  </Label>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* First & Last Page Specifics */}
+            <AccordionItem value="first-last">
+              <AccordionTrigger className="text-base font-semibold">
+                First & Last Page Specifics
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <p className="text-sm text-gray-500">
+                  Specify any special requirements for the first and last pages of the report.
+                </p>
+                
+                <div className="space-y-2">
+                  <label htmlFor="firstPageNotes" className="text-sm font-medium text-gray-700">
+                    First Page Requirements
+                  </label>
+                  <Textarea
+                    id="firstPageNotes"
+                    placeholder="e.g., Cover page layout, title placement, company logo position, report date..."
+                    value={formData.firstPageNotes}
+                    onChange={(e) => handleInputChange("firstPageNotes", e.target.value)}
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="lastPageNotes" className="text-sm font-medium text-gray-700">
+                    Last Page Requirements
+                  </label>
+                  <Textarea
+                    id="lastPageNotes"
+                    placeholder="e.g., Summary section, signature blocks, disclaimer text, appendices..."
+                    value={formData.lastPageNotes}
+                    onChange={(e) => handleInputChange("lastPageNotes", e.target.value)}
+                    rows={3}
+                  />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </TabsContent>
 
         <TabsContent value="layout" className="space-y-6">
