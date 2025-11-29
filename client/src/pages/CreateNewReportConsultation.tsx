@@ -1232,80 +1232,114 @@ export default function CreateNewReportConsultation() {
                           </div>
                           
                           {/* Merge Column */}
-                          <div className="pt-2 border-t border-border/50">
-                            <div className="flex items-center space-x-2 mb-2">
-                              <Checkbox
-                                id={`merge-${col.id}`}
-                                checked={col.isMergeColumn === true}
-                                onCheckedChange={(checked) => {
-                                  const isChecked = checked === true;
-                                  
-                                  setFormData(prev => {
-                                    const updatedColumns = prev.columns.map((c: any) => 
-                                      c.id === col.id 
-                                        ? { ...c, isMergeColumn: isChecked, childColumns: isChecked ? c.childColumns : [] } 
-                                        : c
-                                    );
-                                    
-                                    let updatedGroupings = [...prev.groupings];
-                                    if (isChecked) {
-                                      const existingGrouping = prev.groupings.find((g: any) => g.field === col.header);
-                                      if (!existingGrouping && col.header) {
-                                        updatedGroupings = [...prev.groupings, {
-                                          id: `group-auto-${col.id}`,
-                                          field: col.header,
-                                          showHeader: true
-                                        }];
-                                      }
-                                    } else {
-                                      updatedGroupings = prev.groupings.filter((g: any) => g.field !== col.header);
-                                    }
-                                    
-                                    return {
-                                      ...prev,
-                                      columns: updatedColumns,
-                                      groupings: updatedGroupings
-                                    };
-                                  });
-                                }}
-                              />
-                              <label
-                                htmlFor={`merge-${col.id}`}
-                                className="text-sm font-medium text-muted-foreground cursor-pointer"
-                              >
-                                Groups child columns
-                              </label>
-                            </div>
+                          {(() => {
+                            const colIndex = formData.columns.findIndex((c: any) => c.id === col.id);
+                            const isFirstColumn = colIndex === 0;
+                            const prevColumn = colIndex > 0 ? formData.columns[colIndex - 1] : null;
+                            const isPrevMergeColumn = prevColumn?.isMergeColumn && prevColumn?.childColumns?.includes(col.id);
+                            const canBeMergeColumn = isFirstColumn || isPrevMergeColumn;
+                            const isLastColumn = colIndex === formData.columns.length - 1;
                             
-                            {col.isMergeColumn && getAvailableChildColumns(col.id).length > 0 && (
-                              <div className="ml-6 space-y-1.5 p-2 bg-indigo-500/5 rounded-lg">
-                                <p className="text-xs text-muted-foreground mb-2">
-                                  Select columns that belong to this group:
-                                </p>
-                                {getAvailableChildColumns(col.id).map((childCol: any) => (
-                                  <div key={childCol.id} className="flex items-center space-x-2">
-                                    <Checkbox
-                                      id={`child-${col.id}-${childCol.id}`}
-                                      checked={(col.childColumns || []).includes(childCol.id)}
-                                      onCheckedChange={() => toggleChildColumn(col.id, childCol.id)}
-                                    />
-                                    <label
-                                      htmlFor={`child-${col.id}-${childCol.id}`}
-                                      className="text-xs cursor-pointer"
-                                    >
-                                      {childCol.header || "Untitled"}
-                                    </label>
+                            if (isLastColumn) return null;
+                            
+                            return (
+                              <div className="pt-2 border-t border-border/50">
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <Checkbox
+                                    id={`merge-${col.id}`}
+                                    checked={col.isMergeColumn === true}
+                                    disabled={!canBeMergeColumn && !col.isMergeColumn}
+                                    onCheckedChange={(checked) => {
+                                      const isChecked = checked === true;
+                                      
+                                      setFormData(prev => {
+                                        let updatedColumns = prev.columns.map((c: any) => 
+                                          c.id === col.id 
+                                            ? { ...c, isMergeColumn: isChecked, childColumns: isChecked ? c.childColumns : [] } 
+                                            : c
+                                        );
+                                        
+                                        if (!isChecked) {
+                                          const thisColIndex = prev.columns.findIndex((c: any) => c.id === col.id);
+                                          updatedColumns = updatedColumns.map((c: any, idx: number) => {
+                                            if (idx > thisColIndex && c.isMergeColumn) {
+                                              return { ...c, isMergeColumn: false, childColumns: [] };
+                                            }
+                                            return c;
+                                          });
+                                        }
+                                        
+                                        const mergeColumnHeaders = updatedColumns
+                                          .filter((c: any) => c.isMergeColumn)
+                                          .map((c: any) => c.header);
+                                        
+                                        let updatedGroupings = prev.groupings.filter((g: any) => 
+                                          !g.id.startsWith('group-auto-') || mergeColumnHeaders.includes(g.field)
+                                        );
+                                        
+                                        if (isChecked && col.header) {
+                                          const existingGrouping = updatedGroupings.find((g: any) => g.field === col.header);
+                                          if (!existingGrouping) {
+                                            updatedGroupings = [...updatedGroupings, {
+                                              id: `group-auto-${col.id}`,
+                                              field: col.header,
+                                              showHeader: true
+                                            }];
+                                          }
+                                        }
+                                        
+                                        return {
+                                          ...prev,
+                                          columns: updatedColumns,
+                                          groupings: updatedGroupings
+                                        };
+                                      });
+                                    }}
+                                  />
+                                  <label
+                                    htmlFor={`merge-${col.id}`}
+                                    className={`text-sm font-medium cursor-pointer ${!canBeMergeColumn && !col.isMergeColumn ? 'text-muted-foreground/40' : 'text-muted-foreground'}`}
+                                  >
+                                    Groups child columns
+                                  </label>
+                                  {!canBeMergeColumn && !col.isMergeColumn && (
+                                    <span className="text-xs text-muted-foreground/50 italic">
+                                      (previous column must group this one first)
+                                    </span>
+                                  )}
+                                </div>
+                                
+                                {col.isMergeColumn && getAvailableChildColumns(col.id).length > 0 && (
+                                  <div className="ml-6 space-y-1.5 p-2 bg-indigo-500/5 rounded-lg">
+                                    <p className="text-xs text-muted-foreground mb-2">
+                                      Select columns that belong to this group:
+                                    </p>
+                                    {getAvailableChildColumns(col.id).map((childCol: any) => (
+                                      <div key={childCol.id} className="flex items-center space-x-2">
+                                        <Checkbox
+                                          id={`child-${col.id}-${childCol.id}`}
+                                          checked={(col.childColumns || []).includes(childCol.id)}
+                                          onCheckedChange={() => toggleChildColumn(col.id, childCol.id)}
+                                        />
+                                        <label
+                                          htmlFor={`child-${col.id}-${childCol.id}`}
+                                          className="text-xs cursor-pointer"
+                                        >
+                                          {childCol.header || "Untitled"}
+                                        </label>
+                                      </div>
+                                    ))}
                                   </div>
-                                ))}
+                                )}
+                                
+                                {col.isMergeColumn && getAvailableChildColumns(col.id).length === 0 && (
+                                  <p className="text-xs text-muted-foreground/70 ml-6 italic">
+                                    Add more columns after this one to group them
+                                  </p>
+                                )}
                               </div>
-                            )}
-                            
-                            {col.isMergeColumn && getAvailableChildColumns(col.id).length === 0 && (
-                              <p className="text-xs text-muted-foreground/70 ml-6 italic">
-                                Add more columns after this one to group them
-                              </p>
-                            )}
-                          </div>
+                            );
+                          })()}
                         </div>
                       ))}
                     </div>
