@@ -212,6 +212,50 @@ export default function CreateNewReportConsultation() {
 
   const workplaceOptions = bundle.workplaces?.options || [];
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const jsonImportRef = useRef<HTMLInputElement>(null);
+
+  const handleJsonImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const jsonText = e.target?.result as string;
+        const parsedData = JSON.parse(jsonText);
+        
+        // Remove metadata fields that can't be restored
+        delete parsedData._exportMetadata;
+        delete parsedData.logoFileMetadata;
+        delete parsedData.layoutFileMetadata;
+        delete parsedData.supportiveDocumentsMetadata;
+        
+        // Merge with existing formData
+        setFormData(prev => ({
+          ...prev,
+          ...parsedData
+        }));
+        
+        toast({
+          title: "JSON Imported Successfully",
+          description: "Form data has been loaded. Note: Uploaded files need to be re-added.",
+        });
+      } catch (err) {
+        console.error('Failed to parse JSON:', err);
+        toast({
+          title: "Import Failed",
+          description: "Invalid JSON file format. Please check the file and try again.",
+          variant: "destructive"
+        });
+      }
+    };
+    reader.readAsText(file);
+    
+    // Reset file input
+    if (jsonImportRef.current) {
+      jsonImportRef.current.value = '';
+    }
+  };
 
   const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -2266,14 +2310,35 @@ export default function CreateNewReportConsultation() {
       <div className="mx-auto px-4 py-8 w-[90%]">
         {/* Header */}
         <div className="mb-8">
-          <Button
-            variant="ghost"
-            onClick={() => navigate("/")}
-            className="mb-4 gap-2"
-          >
-            <HomeIcon className="w-4 h-4" />
-            Home
-          </Button>
+          <div className="flex items-center gap-2 mb-4">
+            <Button
+              variant="ghost"
+              onClick={() => navigate("/")}
+              className="gap-2"
+            >
+              <HomeIcon className="w-4 h-4" />
+              Home
+            </Button>
+            
+            <div className="h-4 w-px bg-border" />
+            
+            <input
+              type="file"
+              ref={jsonImportRef}
+              onChange={handleJsonImport}
+              accept=".json"
+              className="hidden"
+            />
+            <Button
+              variant="outline"
+              onClick={() => jsonImportRef.current?.click()}
+              className="gap-2"
+              size="sm"
+            >
+              <Upload className="w-4 h-4" />
+              Import JSON
+            </Button>
+          </div>
           
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Create New Report
