@@ -1234,12 +1234,15 @@ export default function CreateNewReportConsultation() {
                             <div className="flex items-center space-x-2 mb-2">
                               <Checkbox
                                 id={`merge-${col.id}`}
-                                checked={col.isMergeColumn || false}
+                                checked={col.isMergeColumn === true}
                                 onCheckedChange={(checked) => {
-                                  updateColumn(col.id, "isMergeColumn", checked as boolean);
-                                  if (!checked) {
-                                    updateColumn(col.id, "childColumns", []);
-                                  }
+                                  const isChecked = checked === true;
+                                  const updated = formData.columns.map((c: any) => 
+                                    c.id === col.id 
+                                      ? { ...c, isMergeColumn: isChecked, childColumns: isChecked ? c.childColumns : [] } 
+                                      : c
+                                  );
+                                  handleInputChange("columns", updated);
                                 }}
                               />
                               <label
