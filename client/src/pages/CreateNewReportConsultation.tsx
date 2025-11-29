@@ -325,9 +325,8 @@ export default function CreateNewReportConsultation() {
       description={STEPS[0].description}
     >
       <Tabs defaultValue="name" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-6">
+        <TabsList className="grid w-full grid-cols-3 mb-6">
           <TabsTrigger value="name">Builder</TabsTrigger>
-          <TabsTrigger value="pageTemplate">Page Template</TabsTrigger>
           <TabsTrigger value="layout">Layout</TabsTrigger>
           <TabsTrigger value="delivery">Delivery Channels</TabsTrigger>
         </TabsList>
@@ -952,139 +951,6 @@ export default function CreateNewReportConsultation() {
               </Accordion>
             </div>
           </div>
-        </TabsContent>
-
-        <TabsContent value="pageTemplate" className="space-y-6">
-          <Accordion type="multiple" defaultValue={[]} className="w-full">
-            
-            {/* General Settings */}
-            <AccordionItem value="general">
-              <AccordionTrigger className="text-base font-semibold">
-                General Page Settings
-              </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-gray-700">
-                    Orientation
-                  </label>
-                  <RadioGroup
-                    value={formData.orientation}
-                    onValueChange={(value) => handleInputChange("orientation", value)}
-                  >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="Portrait" id="portrait" />
-                      <Label htmlFor="portrait" className="font-normal cursor-pointer">Portrait</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="Landscape" id="landscape" />
-                      <Label htmlFor="landscape" className="font-normal cursor-pointer">Landscape</Label>
-                    </div>
-                  </RadioGroup>
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="repeatHeaderRow"
-                    checked={formData.repeatHeaderRow}
-                    onCheckedChange={(checked) => handleInputChange("repeatHeaderRow", checked)}
-                  />
-                  <Label htmlFor="repeatHeaderRow" className="font-normal cursor-pointer">
-                    Repeat header row on each page
-                  </Label>
-                </div>
-
-                <FileUpload
-                  label="Logo (Optional)"
-                  description="Upload a logo image to be displayed in the report header"
-                  accept={[".png", ".jpg", ".jpeg", ".svg"]}
-                  maxSize={10485760}
-                  onFileSelect={(file, fileInfo) => handleInputChange("logoFile", fileInfo)}
-                  value={formData.logoFile}
-                />
-              </AccordionContent>
-            </AccordionItem>
-
-            {/* Header & Footer */}
-            <AccordionItem value="header-footer">
-              <AccordionTrigger className="text-base font-semibold">
-                Header & Footer
-              </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="showPageNumber"
-                    checked={formData.showPageNumber}
-                    onCheckedChange={(checked) => handleInputChange("showPageNumber", checked)}
-                  />
-                  <Label htmlFor="showPageNumber" className="font-normal cursor-pointer">
-                    Show page number
-                  </Label>
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="footerText" className="text-sm font-medium text-gray-700">
-                    Footer text
-                  </label>
-                  <Textarea
-                    id="footerText"
-                    placeholder="Enter footer text (optional)"
-                    value={formData.footerText}
-                    onChange={(e) => handleInputChange("footerText", e.target.value)}
-                    rows={3}
-                  />
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="showTimestamp"
-                    checked={formData.showTimestamp}
-                    onCheckedChange={(checked) => handleInputChange("showTimestamp", checked)}
-                  />
-                  <Label htmlFor="showTimestamp" className="font-normal cursor-pointer">
-                    Show generated timestamp in footer
-                  </Label>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-
-            {/* First & Last Page Specifics */}
-            <AccordionItem value="first-last">
-              <AccordionTrigger className="text-base font-semibold">
-                First & Last Page Specifics
-              </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
-                <p className="text-sm text-gray-500">
-                  Specify any special requirements for the first and last pages of the report.
-                </p>
-                
-                <div className="space-y-2">
-                  <label htmlFor="firstPageNotes" className="text-sm font-medium text-gray-700">
-                    First Page Requirements
-                  </label>
-                  <Textarea
-                    id="firstPageNotes"
-                    placeholder="e.g., Cover page layout, title placement, company logo position, report date..."
-                    value={formData.firstPageNotes}
-                    onChange={(e) => handleInputChange("firstPageNotes", e.target.value)}
-                    rows={3}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="lastPageNotes" className="text-sm font-medium text-gray-700">
-                    Last Page Requirements
-                  </label>
-                  <Textarea
-                    id="lastPageNotes"
-                    placeholder="e.g., Summary section, signature blocks, disclaimer text, appendices..."
-                    value={formData.lastPageNotes}
-                    onChange={(e) => handleInputChange("lastPageNotes", e.target.value)}
-                    rows={3}
-                  />
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
         </TabsContent>
 
         <TabsContent value="layout" className="space-y-6">
