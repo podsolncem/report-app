@@ -2262,16 +2262,19 @@ export default function CreateNewReportConsultation() {
               Define your new report specifications through this guided process
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleDownloadTechnicalDescription}
-            className="gap-2"
-          >
-            <FileDown className="w-4 h-4" />
-            Download Technical Description
-          </Button>
+          <div className="flex flex-col items-end gap-1">
+            <Button
+              type="button"
+              onClick={handleDownloadTechnicalDescription}
+              className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md"
+            >
+              <FileDown className="w-4 h-4" />
+              Download Technical Description
+            </Button>
+            <p className="text-xs text-muted-foreground max-w-[280px] text-right">
+              Export complete report specification as HTML document with all settings and data
+            </p>
+          </div>
         </div>
 
         {/* Main Content */}
