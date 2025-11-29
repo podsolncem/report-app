@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 
 interface Column {
   id: string;
@@ -32,11 +32,18 @@ export default function ReportPreview({
   logoFile,
   orientation = "portrait"
 }: ReportPreviewProps) {
-  const logoUrl = useMemo(() => {
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
     if (logoFile) {
-      return URL.createObjectURL(logoFile);
+      const url = URL.createObjectURL(logoFile);
+      setLogoUrl(url);
+      return () => {
+        URL.revokeObjectURL(url);
+      };
+    } else {
+      setLogoUrl(null);
     }
-    return null;
   }, [logoFile]);
 
   const getColumnContent = (columnId: string) => {
@@ -92,7 +99,7 @@ export default function ReportPreview({
     return dataSource || "Sample";
   };
 
-  const isLandscape = orientation === "landscape";
+  const isLandscape = orientation?.toLowerCase() === "landscape";
 
   return (
     <div className={`bg-white border-2 border-blue-200 rounded-lg shadow-sm overflow-hidden ${isLandscape ? "aspect-[1.414/1]" : "aspect-[1/1.2]"}`}>
