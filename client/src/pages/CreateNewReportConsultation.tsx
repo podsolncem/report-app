@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -163,6 +163,46 @@ export default function CreateNewReportConsultation() {
       type: string;
     }>
   });
+
+  // Check for import parameter and load data from localStorage
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('import') === 'true') {
+      try {
+        const importData = localStorage.getItem('importFormData');
+        if (importData) {
+          const parsedData = JSON.parse(importData);
+          // Remove metadata fields that can't be restored
+          delete parsedData._exportMetadata;
+          delete parsedData.logoFileMetadata;
+          delete parsedData.layoutFileMetadata;
+          delete parsedData.supportiveDocumentsMetadata;
+          
+          // Merge with existing formData (preserving array structures)
+          setFormData(prev => ({
+            ...prev,
+            ...parsedData
+          }));
+          
+          // Clear the import data and URL param
+          localStorage.removeItem('importFormData');
+          window.history.replaceState({}, '', '/consultation/create');
+          
+          toast({
+            title: "Form Data Imported",
+            description: "Previous form data has been loaded successfully. Note: Uploaded files need to be re-added.",
+          });
+        }
+      } catch (e) {
+        console.error('Failed to import form data:', e);
+        toast({
+          title: "Import Failed",
+          description: "Could not import form data. Please try again.",
+          variant: "destructive"
+        });
+      }
+    }
+  }, [toast]);
 
   // Redirect if no bundle
   if (!bundle) {

@@ -70,6 +70,52 @@ function formatSeparator(value: string | undefined): string {
   return map[value] || value;
 }
 
+function serializeFormData(formData: ReportFormData): Record<string, any> {
+  const serialized: Record<string, any> = {};
+  
+  for (const [key, value] of Object.entries(formData)) {
+    // Skip File objects - they can't be serialized to JSON
+    if (value instanceof File || value instanceof Blob) {
+      // Store file metadata instead
+      serialized[`${key}Metadata`] = {
+        name: (value as File).name,
+        size: value.size,
+        type: value.type
+      };
+      continue;
+    }
+    
+    // Handle arrays that might contain Files
+    if (Array.isArray(value)) {
+      const hasFiles = value.some(item => item instanceof File || item instanceof Blob);
+      if (hasFiles) {
+        serialized[`${key}Metadata`] = value.map(item => {
+          if (item instanceof File || item instanceof Blob) {
+            return {
+              name: (item as File).name,
+              size: item.size,
+              type: item.type
+            };
+          }
+          return item;
+        });
+        continue;
+      }
+    }
+    
+    // Copy regular values
+    serialized[key] = value;
+  }
+  
+  // Add export metadata
+  serialized._exportMetadata = {
+    exportedAt: new Date().toISOString(),
+    version: '1.0'
+  };
+  
+  return serialized;
+}
+
 export async function generateTechnicalDescriptionHTML(
   formData: ReportFormData,
   bundleName?: string
@@ -839,6 +885,82 @@ export async function generateTechnicalDescriptionHTML(
     ` : ''}
   </div>
   ` : ''}
+
+  <h2>15. Form Data Export (JSON)</h2>
+  <p style="font-size: 0.9em; color: #666; margin-bottom: 16px;">
+    This JSON contains all form data and can be imported back into the Report Consultation tool to continue editing.
+  </p>
+  <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+    <button onclick="copyFormData()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: #5CD892; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 14px; transition: background 0.2s;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+      </svg>
+      Copy JSON
+    </button>
+    <button onclick="downloadFormData()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: #456DFB; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 14px; transition: background 0.2s;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Download JSON
+    </button>
+    <button onclick="openInApp()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: white; color: #333; border: 2px solid #e5e7eb; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 14px; transition: all 0.2s;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
+        <polyline points="15 3 21 3 21 9"/>
+        <line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Open in App
+    </button>
+  </div>
+  <div id="copyNotification" style="display: none; padding: 12px 16px; background: #d1fae5; border: 1px solid #6ee7b7; border-radius: 8px; color: #065f46; margin-bottom: 16px; font-size: 14px;">
+    JSON copied to clipboard!
+  </div>
+  <details style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+    <summary style="padding: 12px 16px; cursor: pointer; font-weight: 500; color: #333; background: #f3f4f6;">View JSON Data</summary>
+    <pre id="formDataJson" style="margin: 0; padding: 16px; overflow-x: auto; font-size: 12px; line-height: 1.5; background: #1f2937; color: #e5e7eb; max-height: 400px; overflow-y: auto;">${escapeHtml(JSON.stringify(serializeFormData(formData), null, 2))}</pre>
+  </details>
+  
+  <script>
+    const formDataJson = ${JSON.stringify(JSON.stringify(serializeFormData(formData)))};
+    
+    function copyFormData() {
+      navigator.clipboard.writeText(formDataJson).then(() => {
+        const notification = document.getElementById('copyNotification');
+        notification.style.display = 'block';
+        setTimeout(() => {
+          notification.style.display = 'none';
+        }, 3000);
+      }).catch(err => {
+        alert('Failed to copy: ' + err);
+      });
+    }
+    
+    function downloadFormData() {
+      const blob = new Blob([formDataJson], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '${escapeHtml(formData.reportName || 'report')}_form_data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    
+    function openInApp() {
+      // Store form data in localStorage for the app to pick up
+      try {
+        localStorage.setItem('importFormData', formDataJson);
+        // Open the app - adjust URL as needed
+        window.open('/consultation/create?import=true', '_blank');
+      } catch (e) {
+        alert('Could not open app. Please copy the JSON and import manually.');
+      }
+    }
+  </script>
 
   <div class="footer">
     <p>Technical Description generated by Report Consultation Assistant</p>
