@@ -449,6 +449,9 @@ export default function CreateNewReportConsultation() {
                 pageNumberFormat={formData.pageNumberFormat}
                 pageNumberAlignment={formData.pageNumberAlignment}
                 showTimestamp={formData.showTimestamp}
+                csvDelimiter={formData.csvDelimiter}
+                thousandsSeparator={formData.thousandsSeparator}
+                decimalSeparator={formData.decimalSeparator}
               />
               
               {/* Format, Delivery, Language & Settings Accordion */}

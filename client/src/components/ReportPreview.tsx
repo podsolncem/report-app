@@ -39,6 +39,9 @@ interface ReportPreviewProps {
   pageNumberFormat?: string;
   pageNumberAlignment?: string;
   showTimestamp?: boolean;
+  csvDelimiter?: string;
+  thousandsSeparator?: string;
+  decimalSeparator?: string;
 }
 
 export default function ReportPreview({
@@ -57,7 +60,10 @@ export default function ReportPreview({
   showPageNumber = false,
   pageNumberFormat = "Page N of M",
   pageNumberAlignment = "center",
-  showTimestamp = false
+  showTimestamp = false,
+  csvDelimiter = "comma",
+  thousandsSeparator = "none",
+  decimalSeparator = "comma"
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -83,18 +89,69 @@ export default function ReportPreview({
 
   const isLandscape = orientation?.toLowerCase() === "landscape";
 
+  // Check for CSV delimiter conflicts
+  const getDelimiterChar = (delimiter: string) => {
+    switch (delimiter) {
+      case "comma": return ",";
+      case "semicolon": return ";";
+      case "tab": return "Tab";
+      default: return delimiter;
+    }
+  };
+
+  const getSeparatorChar = (separator: string) => {
+    switch (separator) {
+      case "comma": return ",";
+      case "dot": return ".";
+      case "space": return " ";
+      case "none": return null;
+      default: return separator;
+    }
+  };
+
+  const csvDelimiterChar = getDelimiterChar(csvDelimiter);
+  const thousandsChar = getSeparatorChar(thousandsSeparator);
+  const decimalChar = getSeparatorChar(decimalSeparator);
+
+  const hasThousandsConflict = isCSVOnly && thousandsChar && csvDelimiterChar === thousandsChar;
+  const hasDecimalConflict = isCSVOnly && decimalChar && csvDelimiterChar === decimalChar;
+  const hasConflict = hasThousandsConflict || hasDecimalConflict;
+
   return (
     <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden">
       <div className="p-4 md:p-6">
         {/* Header Section - replaced with CSV banner when CSV only */}
         {isCSVOnly ? (
-          <div className="mb-4 p-4 bg-amber-100 border border-amber-300 rounded-lg text-center">
-            <span className="text-sm font-medium text-amber-800">
-              CSV Mode - Only columns are exported
-            </span>
-            <p className="text-xs text-amber-600 mt-1">
-              No header, logo, filters, or formatting will be included
-            </p>
+          <div className="mb-4 space-y-2">
+            <div className="p-4 bg-amber-100 border border-amber-300 rounded-lg text-center">
+              <span className="text-sm font-medium text-amber-800">
+                CSV Mode - Only columns are exported
+              </span>
+              <p className="text-xs text-amber-600 mt-1">
+                No header, logo, filters, or formatting will be included
+              </p>
+            </div>
+            
+            {/* Conflict Warning */}
+            {hasConflict && (
+              <div className="p-3 bg-red-100 border border-red-300 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <span className="text-sm font-medium text-red-800">Delimiter Conflict!</span>
+                </div>
+                <p className="text-xs text-red-700 mt-1 ml-6">
+                  {hasThousandsConflict && hasDecimalConflict ? (
+                    <>CSV delimiter ({csvDelimiterChar}) conflicts with thousands separator and decimal separator</>
+                  ) : hasThousandsConflict ? (
+                    <>CSV delimiter ({csvDelimiterChar}) conflicts with thousands separator ({thousandsChar})</>
+                  ) : (
+                    <>CSV delimiter ({csvDelimiterChar}) conflicts with decimal separator ({decimalChar})</>
+                  )}
+                </p>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex items-start gap-4 mb-4 pb-3 border-b border-gray-200">
