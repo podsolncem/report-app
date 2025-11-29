@@ -255,7 +255,8 @@ export default function ReportPreview({
                   {columns.map((col) => (
                     <td 
                       key={col.id} 
-                      className={`px-3 py-2 text-sm text-gray-600 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                      className={`px-3 py-2 text-gray-600 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                      style={{ fontSize: `${fontSizeDetails}pt` }}
                     >
                       {col.sample || "Sample"}
                     </td>
@@ -274,7 +275,8 @@ export default function ReportPreview({
                       return (
                         <td 
                           key={col.id} 
-                          className={`px-3 py-2 text-sm border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                          className={`px-3 py-2 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                          style={{ fontSize: `${fontSizeColumns}pt` }}
                         >
                           {index === 0 ? (
                             <span className="text-gray-700">Total:</span>
