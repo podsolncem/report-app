@@ -15,6 +15,9 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
 import SortableFilterCard from "@/components/SortableFilterCard";
+import SortableInfoLineCard from "@/components/SortableInfoLineCard";
+import SortableSignatureCard from "@/components/SortableSignatureCard";
+import SortableSortingRuleCard from "@/components/SortableSortingRuleCard";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -589,6 +592,53 @@ export default function CreateNewReportConsultation() {
     handleInputChange("signatures", formData.signatures.filter((sig: any) => sig.id !== id));
   };
 
+  const handleInfoLineDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setFormData(prev => {
+      const oldIndex = prev.headerInfo.findIndex((info: any) => info.id === active.id);
+      const newIndex = prev.headerInfo.findIndex((info: any) => info.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, headerInfo: arrayMove(prev.headerInfo, oldIndex, newIndex) };
+    });
+  };
+
+  const handleSignatureDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setFormData(prev => {
+      const oldIndex = prev.signatures.findIndex((sig: any) => sig.id === active.id);
+      const newIndex = prev.signatures.findIndex((sig: any) => sig.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, signatures: arrayMove(prev.signatures, oldIndex, newIndex) };
+    });
+  };
+
+  const handleSortingRuleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setFormData(prev => {
+      const oldIndex = prev.sortingRules.findIndex((r: any) => r.id === active.id);
+      const newIndex = prev.sortingRules.findIndex((r: any) => r.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, sortingRules: arrayMove(prev.sortingRules, oldIndex, newIndex) };
+    });
+  };
+
+  const updateSortingRule = (id: string, field: string, value: string) => {
+    const updated = formData.sortingRules.map((r: any) =>
+      r.id === id ? { ...r, [field]: value } : r
+    );
+    handleInputChange("sortingRules", updated);
+  };
+
+  const removeSortingRule = (id: string) => {
+    handleInputChange("sortingRules", formData.sortingRules.filter((r: any) => r.id !== id));
+  };
+
   const canProceedToStep = (stepIndex: number): boolean => {
     if (stepIndex === 0) return true;
     
@@ -1103,53 +1153,28 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {formData.headerInfo.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {formData.headerInfo.map((info: any, index: number) => (
-                        <div key={info.id} className="p-4 border rounded-xl bg-gradient-to-br from-primary/10 to-card shadow-sm space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-primary/20 text-primary text-sm font-bold flex items-center justify-center">
-                                {index + 1}
-                              </span>
-                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
-                                {info.label || "Untitled"}
-                              </span>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeHeaderInfo(info.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                          
-                          {/* Label */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Label</label>
-                            <Input
-                              placeholder="e.g., Report generated:"
-                              value={info.label}
-                              onChange={(e) => updateHeaderInfo(info.id, "label", e.target.value)}
-                              className="h-9"
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleInfoLineDragEnd}
+                    >
+                      <SortableContext
+                        items={formData.headerInfo.map((info: any) => info.id)}
+                        strategy={rectSortingStrategy}
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                          {formData.headerInfo.map((info: any, index: number) => (
+                            <SortableInfoLineCard
+                              key={info.id}
+                              info={info}
+                              index={index}
+                              onUpdate={updateHeaderInfo}
+                              onRemove={removeHeaderInfo}
                             />
-                          </div>
-                          
-                          {/* Value */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Value</label>
-                            <Input
-                              placeholder="e.g., DD.MM.YYYY"
-                              value={info.value}
-                              onChange={(e) => updateHeaderInfo(info.id, "value", e.target.value)}
-                              className="h-9"
-                            />
-                          </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </SortableContext>
+                    </DndContext>
                   ) : (
                     <div className="p-8 border-2 border-dashed border-primary/30 rounded-xl text-center bg-primary/10">
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-primary/20 flex items-center justify-center">
@@ -1602,80 +1627,29 @@ export default function CreateNewReportConsultation() {
                     </div>
                     
                     {formData.sortingRules.length > 0 ? (
-                      <div className="space-y-2">
-                        {formData.sortingRules.map((sort: any, index: number) => (
-                          <div key={sort.id} className="flex items-center gap-3 p-3 border rounded-lg bg-gradient-to-br from-violet-500/10 to-card dark:from-violet-500/20">
-                            <span className="w-6 h-6 rounded-full bg-violet-500/20 text-violet-600 dark:text-violet-400 text-xs font-bold flex items-center justify-center flex-shrink-0">
-                              {index + 1}
-                            </span>
-                            <Select
-                              value={sort.field}
-                              onValueChange={(value) => {
-                                const updated = formData.sortingRules.map((s: any) =>
-                                  s.id === sort.id ? { ...s, field: value } : s
-                                );
-                                handleInputChange("sortingRules", updated);
-                              }}
-                            >
-                              <SelectTrigger className="flex-1 h-9">
-                                <SelectValue placeholder="Select column" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {formData.columns.map((col: any) => (
-                                  <SelectItem key={col.id} value={col.header || col.id}>{col.header || "Untitled"}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <div className="flex items-center border rounded-lg overflow-hidden">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const updated = formData.sortingRules.map((s: any) =>
-                                    s.id === sort.id ? { ...s, direction: "asc" } : s
-                                  );
-                                  handleInputChange("sortingRules", updated);
-                                }}
-                                className={`px-3 py-1.5 text-xs font-medium flex items-center gap-1 transition-colors ${
-                                  sort.direction === "asc" 
-                                    ? "bg-violet-500 text-white" 
-                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                                }`}
-                              >
-                                <ChevronUp className="w-3 h-3" />
-                                ASC
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const updated = formData.sortingRules.map((s: any) =>
-                                    s.id === sort.id ? { ...s, direction: "desc" } : s
-                                  );
-                                  handleInputChange("sortingRules", updated);
-                                }}
-                                className={`px-3 py-1.5 text-xs font-medium flex items-center gap-1 transition-colors ${
-                                  sort.direction === "desc" 
-                                    ? "bg-violet-500 text-white" 
-                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                                }`}
-                              >
-                                <ChevronDown className="w-3 h-3" />
-                                DESC
-                              </button>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                handleInputChange("sortingRules", formData.sortingRules.filter((s: any) => s.id !== sort.id));
-                              }}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-8 w-8 p-0"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleSortingRuleDragEnd}
+                      >
+                        <SortableContext
+                          items={formData.sortingRules.map((r: any) => r.id)}
+                          strategy={rectSortingStrategy}
+                        >
+                          <div className="space-y-2">
+                            {formData.sortingRules.map((sort: any, index: number) => (
+                              <SortableSortingRuleCard
+                                key={sort.id}
+                                rule={sort}
+                                index={index}
+                                columns={formData.columns}
+                                onUpdate={updateSortingRule}
+                                onRemove={removeSortingRule}
+                              />
+                            ))}
                           </div>
-                        ))}
-                      </div>
+                        </SortableContext>
+                      </DndContext>
                     ) : (
                       <div className="text-center py-4 text-muted-foreground text-xs border border-dashed rounded-lg">
                         {formData.columns.length === 0 
@@ -1731,42 +1705,28 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {formData.signatures.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {formData.signatures.map((sig: any, index: number) => (
-                        <div key={sig.id} className="p-4 border rounded-xl bg-gradient-to-br from-purple-500/10 to-card dark:from-purple-500/20 shadow-sm space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-purple-500/20 text-purple-500 dark:text-purple-400 text-sm font-bold flex items-center justify-center">
-                                {index + 1}
-                              </span>
-                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
-                                {sig.label || "Untitled"}
-                              </span>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeSignature(sig.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                          
-                          {/* Label */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Signature Label</label>
-                            <Input
-                              placeholder="e.g., Prepared by, Approved by"
-                              value={sig.label}
-                              onChange={(e) => updateSignature(sig.id, e.target.value)}
-                              className="h-9"
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleSignatureDragEnd}
+                    >
+                      <SortableContext
+                        items={formData.signatures.map((sig: any) => sig.id)}
+                        strategy={rectSortingStrategy}
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                          {formData.signatures.map((sig: any, index: number) => (
+                            <SortableSignatureCard
+                              key={sig.id}
+                              signature={sig}
+                              index={index}
+                              onUpdate={updateSignature}
+                              onRemove={removeSignature}
                             />
-                          </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </SortableContext>
+                    </DndContext>
                   ) : (
                     <div className="p-8 border-2 border-dashed border-purple-500/30 rounded-xl text-center bg-purple-500/10 dark:bg-purple-500/20">
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-500/20 flex items-center justify-center">
