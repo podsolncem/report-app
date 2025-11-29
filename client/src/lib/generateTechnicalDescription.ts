@@ -21,6 +21,9 @@ interface ReportFormData {
   pageNumberAlignment?: string;
   showTimestamp?: boolean;
   timestampFormat?: string;
+  groupings?: Array<{ id: string; field: string; showHeader: boolean }>;
+  groupTotals?: Array<{ id: string; columnId: string; aggregationType: string }>;
+  sortingRules?: Array<{ id: string; field: string; direction: string }>;
   csvDelimiter?: string;
   thousandsSeparator?: string;
   decimalSeparator?: string;
@@ -525,7 +528,72 @@ export async function generateTechnicalDescriptionHTML(
     ` : ''}
   </div>
 
-  <h2>6. Report Signatures</h2>
+  <h2>6. Data Processing</h2>
+  
+  <h3>Groupings</h3>
+  ${(formData.groupings || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>Order</th>
+      <th>Field / Formula</th>
+      <th>Show Header</th>
+    </tr>
+    ${(formData.groupings || []).map((grp, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(grp.field || '-')}</td>
+      <td>${grp.showHeader ? 'Yes' : 'No'}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No groupings defined - data will be displayed as a flat list</p>
+  `}
+  
+  <h3>Group Totals</h3>
+  ${(formData.groupTotals || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Column</th>
+      <th>Aggregation</th>
+    </tr>
+    ${(formData.groupTotals || []).map((gt, i) => {
+      const column = columns.find(c => c.id === gt.columnId);
+      return `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(column?.header || gt.columnId || '-')}</td>
+      <td><span class="badge badge-primary">${escapeHtml((gt.aggregationType || 'sum').toUpperCase())}</span></td>
+    </tr>
+    `;
+    }).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No group totals defined</p>
+  `}
+  
+  <h3>Sorting Rules</h3>
+  ${(formData.sortingRules || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>Order</th>
+      <th>Field</th>
+      <th>Direction</th>
+    </tr>
+    ${(formData.sortingRules || []).map((sort, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(sort.field || '-')}</td>
+      <td><span class="badge ${sort.direction === 'asc' ? 'badge-success' : 'badge-primary'}">${escapeHtml((sort.direction || 'asc').toUpperCase())}</span></td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No sorting rules defined - default database order will be used</p>
+  `}
+
+  <h2>7. Report Signatures</h2>
   ${signatures.length > 0 ? `
   <table>
     <tr>
@@ -543,7 +611,7 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No signatures defined</p>
   `}
 
-  <h2>7. Report Footer</h2>
+  <h2>8. Report Footer</h2>
   <div class="section-grid">
     <div class="info-item">
       <div class="info-label">Page Number</div>
@@ -555,7 +623,7 @@ export async function generateTechnicalDescriptionHTML(
     </div>
   </div>
 
-  <h2>8. Report Request Form (Mockup)</h2>
+  <h2>9. Report Request Form (Mockup)</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">This is how the report request form will appear to end users:</p>
   
   ${deliveryChannels.includes('API') ? `
@@ -647,7 +715,7 @@ export async function generateTechnicalDescriptionHTML(
   </div>
   `}
 
-  <h2>9. Report Template Preview</h2>
+  <h2>10. Report Template Preview</h2>
   <div class="preview-box">
     ${isCSVOnly ? `
     <div class="csv-note" style="margin-bottom: 16px;">
@@ -708,7 +776,7 @@ export async function generateTechnicalDescriptionHTML(
   </div>
 
   ${formData.firstPageNotes || formData.lastPageNotes ? `
-  <h2>10. Page Notes</h2>
+  <h2>11. Page Notes</h2>
   ${formData.firstPageNotes ? `
   <h3>First Page Notes</h3>
   <p>${escapeHtml(formData.firstPageNotes)}</p>
@@ -720,12 +788,12 @@ export async function generateTechnicalDescriptionHTML(
   ` : ''}
 
   ${formData.layoutDescription ? `
-  <h2>11. Layout Description</h2>
+  <h2>12. Layout Description</h2>
   <p>${escapeHtml(formData.layoutDescription)}</p>
   ` : ''}
 
   ${embeddedDocuments.length > 0 ? `
-  <h2>12. Supportive Documentation</h2>
+  <h2>13. Supportive Documentation</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">Click on a file to download it:</p>
   <div style="display: grid; gap: 8px;">
     ${embeddedDocuments.map(doc => `
@@ -749,7 +817,7 @@ export async function generateTechnicalDescriptionHTML(
   ` : ''}
 
   ${formData.contactName || formData.contactEmail || formData.contactPhone ? `
-  <h2>13. Contact Information</h2>
+  <h2>14. Contact Information</h2>
   <div class="section-grid">
     ${formData.contactName ? `
     <div class="info-item">
