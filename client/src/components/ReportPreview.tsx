@@ -194,7 +194,7 @@ export default function ReportPreview({
           </div>
           
           {/* Form Body */}
-          <div className="p-4 space-y-3">
+          <div className="p-4 space-y-3 bg-card">
             {/* Report Name Row */}
             <div className="grid grid-cols-[120px_1fr] gap-3 items-center">
               <label className="text-xs text-muted-foreground text-right">Report name</label>

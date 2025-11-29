@@ -21,10 +21,10 @@ export default function StatusFooter() {
   return (
     <>
       <div className="h-10" />
-      <footer className="border-t border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20 fixed bottom-0 left-0 right-0 z-40">
+      <footer className="border-t border-primary/30 bg-primary/10 dark:bg-primary/20 fixed bottom-0 left-0 right-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-green-700 dark:text-green-400 font-medium">
+            <span className="text-sm text-primary dark:text-primary font-medium">
               {selectedReport ? (
                 <>✓ {selectedReport.report_name}</>
               ) : (
