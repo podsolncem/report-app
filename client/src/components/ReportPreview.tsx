@@ -171,14 +171,14 @@ export default function ReportPreview({
     <div className="space-y-4">
       {/* Report Request Form Mockup */}
       <div className="space-y-2">
-        <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide">Report request form (mockup)</h4>
+        <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Report request form (mockup)</h4>
         {isAPIOnly ? (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-secondary/20 border border-secondary/40 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+              <Info className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-blue-800">API Delivery Selected</p>
-                <p className="text-xs text-blue-600 mt-1">
+                <p className="text-sm font-medium text-foreground">API Delivery Selected</p>
+                <p className="text-xs text-muted-foreground mt-1">
                   When using API delivery, the report invocation form is not generated. 
                   Reports will be requested programmatically via API calls.
                 </p>
@@ -186,21 +186,21 @@ export default function ReportPreview({
             </div>
           </div>
         ) : (
-          <div className="border-2 border-blue-200 rounded-lg bg-white shadow-lg overflow-hidden">
+          <div className="border-2 border-primary/30 rounded-lg bg-card shadow-lg overflow-hidden">
           {/* Form Header */}
-          <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b">
-            <span className="text-sm font-medium text-gray-700">Query central report</span>
-            <button className="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
+          <div className="flex items-center justify-between px-4 py-3 bg-muted border-b border-border">
+            <span className="text-sm font-medium text-foreground">Query central report</span>
+            <button className="text-muted-foreground hover:text-foreground text-lg leading-none">&times;</button>
           </div>
           
           {/* Form Body */}
           <div className="p-4 space-y-3">
             {/* Report Name Row */}
             <div className="grid grid-cols-[120px_1fr] gap-3 items-center">
-              <label className="text-xs text-gray-600 text-right">Report name</label>
-              <div className="h-8 px-3 py-1.5 border rounded bg-gray-50 text-xs text-gray-700 flex items-center justify-between">
+              <label className="text-xs text-muted-foreground text-right">Report name</label>
+              <div className="h-8 px-3 py-1.5 border border-border rounded bg-muted text-xs text-foreground flex items-center justify-between">
                 <span className="truncate">{reportName || "Report Name"}</span>
-                <ChevronDown className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                <ChevronDown className="w-3 h-3 text-muted-foreground flex-shrink-0" />
               </div>
             </div>
             
@@ -208,7 +208,7 @@ export default function ReportPreview({
             {filters.length > 0 ? (
               filters.map((filter) => (
                 <div key={filter.id} className="grid grid-cols-[120px_1fr] gap-3 items-center">
-                  <label className="text-xs text-gray-600 text-right truncate">
+                  <label className="text-xs text-muted-foreground text-right truncate">
                     {filter.name || "Parameter"}
                     {filter.required && <span className="text-red-500 ml-0.5">*</span>}
                   </label>
@@ -216,28 +216,28 @@ export default function ReportPreview({
                     {/* Determine input type based on sample value */}
                     {filter.sample?.toLowerCase().includes("date") || 
                      filter.sample?.match(/\d{2}[.\-\/]\d{2}[.\-\/]\d{4}/) ? (
-                      <div className="h-8 px-3 py-1.5 border rounded bg-white text-xs text-gray-500 flex items-center justify-between">
+                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-card text-xs text-muted-foreground flex items-center justify-between">
                         <span>{filter.defaultValue || filter.sample || "DD.MM.YYYY"}</span>
-                        <Calendar className="w-3 h-3 text-gray-400" />
+                        <Calendar className="w-3 h-3 text-muted-foreground" />
                       </div>
                     ) : filter.sample?.toLowerCase().includes("select") ||
                        filter.sample?.toLowerCase().includes("all") ||
                        filter.sample?.toLowerCase().includes("dropdown") ? (
-                      <div className="h-8 px-3 py-1.5 border rounded bg-white text-xs text-gray-500 flex items-center justify-between">
+                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-card text-xs text-muted-foreground flex items-center justify-between">
                         <span>{filter.defaultValue || filter.sample || "Select..."}</span>
-                        <ChevronDown className="w-3 h-3 text-gray-400" />
+                        <ChevronDown className="w-3 h-3 text-muted-foreground" />
                       </div>
                     ) : (
-                      <div className="h-8 px-3 py-1.5 border rounded bg-white text-xs text-gray-500 flex items-center justify-between">
+                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-card text-xs text-muted-foreground flex items-center justify-between">
                         <span>{filter.defaultValue || filter.sample || "Enter value..."}</span>
-                        {!filter.sample && <ChevronDown className="w-3 h-3 text-gray-400" />}
+                        {!filter.sample && <ChevronDown className="w-3 h-3 text-muted-foreground" />}
                       </div>
                     )}
                   </div>
                 </div>
               ))
             ) : (
-              <div className="py-4 text-center text-gray-400 text-xs border border-dashed rounded">
+              <div className="py-4 text-center text-muted-foreground text-xs border border-dashed border-border rounded">
                 <FilterIcon className="w-4 h-4 mx-auto mb-1 opacity-50" />
                 Add filters in "Report Filters" section
               </div>
@@ -245,10 +245,10 @@ export default function ReportPreview({
           </div>
           
           {/* Form Footer */}
-          <div className="flex items-center justify-end px-4 py-2.5 bg-gray-50 border-t">
+          <div className="flex items-center justify-end px-4 py-2.5 bg-muted border-t border-border">
             <button 
               disabled
-              className="px-3 py-1.5 bg-blue-400 text-white text-xs font-medium rounded cursor-not-allowed opacity-60"
+              className="px-3 py-1.5 bg-primary/60 text-primary-foreground text-xs font-medium rounded cursor-not-allowed opacity-60"
             >
               Send report request
             </button>
@@ -259,8 +259,8 @@ export default function ReportPreview({
 
       {/* Report Template Form Mockup */}
       <div className="space-y-2">
-        <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide">Report template form (mockup)</h4>
-        <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
+        <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Report template form (mockup)</h4>
+        <div className="bg-card border-2 border-primary/30 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
       <div style={{ 
         paddingTop: `${parseInt(marginTop) * 1.5}px`,
         paddingLeft: `${parseInt(marginLeft) * 1.5}px`,
@@ -270,25 +270,25 @@ export default function ReportPreview({
         {/* Header Section - replaced with CSV banner when CSV only */}
         {isCSVOnly ? (
           <div className="mb-4 space-y-2">
-            <div className="p-4 bg-amber-100 border border-amber-300 rounded-lg text-center">
-              <span className="text-sm font-medium text-amber-800">
+            <div className="p-4 bg-amber-500/20 border border-amber-500/40 rounded-lg text-center">
+              <span className="text-sm font-medium text-amber-600 dark:text-amber-400">
                 CSV Mode - Only columns are exported
               </span>
-              <p className="text-xs text-amber-600 mt-1">
+              <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-1">
                 No header, logo, filters, or formatting will be included
               </p>
             </div>
             
             {/* Conflict Warning */}
             {hasConflict && (
-              <div className="p-3 bg-red-100 border border-red-300 rounded-lg">
+              <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
-                  <span className="text-sm font-medium text-red-800">Delimiter Conflict!</span>
+                  <span className="text-sm font-medium text-red-600 dark:text-red-400">Delimiter Conflict!</span>
                 </div>
-                <p className="text-xs text-red-700 mt-1 ml-6">
+                <p className="text-xs text-red-600/80 dark:text-red-400/80 mt-1 ml-6">
                   {hasThousandsConflict && hasDecimalConflict ? (
                     <>CSV delimiter ({csvDelimiterChar}) conflicts with thousands separator and decimal separator</>
                   ) : hasThousandsConflict ? (
@@ -301,22 +301,22 @@ export default function ReportPreview({
             )}
           </div>
         ) : (
-          <div className="flex items-start gap-4 mb-4 pb-3 border-b border-gray-200">
+          <div className="flex items-start gap-4 mb-4 pb-3 border-b border-border">
             {/* Logo Placeholder */}
-            <div className="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center flex-shrink-0 bg-gray-50">
+            <div className="w-16 h-16 border-2 border-dashed border-border rounded-lg flex items-center justify-center flex-shrink-0 bg-muted">
               {logoUrl ? (
                 <img src={logoUrl} alt="Logo" className="w-full h-full object-contain rounded-lg" />
               ) : (
-                <span className="text-xs text-gray-400 font-medium">Logo</span>
+                <span className="text-xs text-muted-foreground font-medium">Logo</span>
               )}
             </div>
             
             {/* Title and Info */}
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-indigo-700 truncate" style={{ fontSize: `${fontSizeTitle}pt` }}>
+              <h3 className="font-bold text-primary truncate" style={{ fontSize: `${fontSizeTitle}pt` }}>
                 {reportName || "Report Title"}
               </h3>
-              <div className="text-gray-500 mt-1 space-y-0.5" style={{ fontSize: `${fontSizeDetails}pt` }}>
+              <div className="text-muted-foreground mt-1 space-y-0.5" style={{ fontSize: `${fontSizeDetails}pt` }}>
                 {filters.length > 0 ? (
                   filters.map((filter) => (
                     <div key={filter.id}>
@@ -325,14 +325,14 @@ export default function ReportPreview({
                   ))
                 ) : (
                   <>
-                    <div className="text-gray-400 italic">No filters defined</div>
+                    <div className="text-muted-foreground/70 italic">No filters defined</div>
                   </>
                 )}
               </div>
             </div>
             
             {/* Right side info */}
-            <div className="text-right text-gray-500 flex-shrink-0" style={{ fontSize: `${fontSizeDetails}pt` }}>
+            <div className="text-right text-muted-foreground flex-shrink-0" style={{ fontSize: `${fontSizeDetails}pt` }}>
               {headerInfo.map((info) => (
                 <div key={info.id}>{info.label} {info.value}</div>
               ))}
@@ -343,18 +343,18 @@ export default function ReportPreview({
         {/* Table Preview */}
         <div className="overflow-x-auto">
           {columns.length === 0 ? (
-            <div className="py-12 flex items-center justify-center text-gray-400 text-sm italic border-2 border-dashed border-gray-200 rounded-lg">
+            <div className="py-12 flex items-center justify-center text-muted-foreground text-sm italic border-2 border-dashed border-border rounded-lg">
               Add columns to see the table preview
             </div>
           ) : (
-            <table className="w-full border-collapse border border-gray-300">
+            <table className="w-full border-collapse border border-border">
               {/* Header Row */}
               <thead>
-                <tr className="bg-gray-100">
+                <tr className="bg-muted">
                   {columns.map((col) => (
                     <th 
                       key={col.id} 
-                      className={`px-3 py-2 font-semibold text-gray-700 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                      className={`px-3 py-2 font-semibold text-foreground border border-border ${getAlignmentClass(col.alignment)}`}
                       style={{ fontSize: `${fontSizeColumns}pt` }}
                     >
                       {col.header || "Column"}
@@ -364,11 +364,11 @@ export default function ReportPreview({
               </thead>
               <tbody>
                 {/* Sample Data Row */}
-                <tr className="bg-white">
+                <tr className="bg-card">
                   {columns.map((col) => (
                     <td 
                       key={col.id} 
-                      className={`px-3 py-2 text-gray-600 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                      className={`px-3 py-2 text-muted-foreground border border-border ${getAlignmentClass(col.alignment)}`}
                       style={{ fontSize: `${fontSizeDetails}pt` }}
                     >
                       {col.sample || "Sample"}
@@ -378,7 +378,7 @@ export default function ReportPreview({
                 
                 {/* Totals Row (if enabled) */}
                 {hasTotals && (
-                  <tr className={`bg-gray-50 font-semibold ${isCSVOnly ? 'opacity-30' : ''}`}>
+                  <tr className={`bg-muted font-semibold ${isCSVOnly ? 'opacity-30' : ''}`}>
                     {columns.map((col, index) => {
                       const sampleLower = (col.sample || "").toLowerCase();
                       const isNumeric = /[\d,.]/.test(col.sample) || 
@@ -388,13 +388,13 @@ export default function ReportPreview({
                       return (
                         <td 
                           key={col.id} 
-                          className={`px-3 py-2 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                          className={`px-3 py-2 border border-border ${getAlignmentClass(col.alignment)}`}
                           style={{ fontSize: `${fontSizeColumns}pt` }}
                         >
                           {index === 0 ? (
-                            <span className="text-gray-700">Total:</span>
+                            <span className="text-foreground">Total:</span>
                           ) : isNumeric ? (
-                            <span className="text-gray-700">123,456.99</span>
+                            <span className="text-foreground">123,456.99</span>
                           ) : null}
                         </td>
                       );
@@ -408,12 +408,12 @@ export default function ReportPreview({
         
         {/* Signatures Section */}
         {signatures.length > 0 && (
-          <div className={`mt-6 pt-4 border-t border-gray-200 ${isCSVOnly ? 'opacity-30 pointer-events-none' : ''}`}>
+          <div className={`mt-6 pt-4 border-t border-border ${isCSVOnly ? 'opacity-30 pointer-events-none' : ''}`}>
             <div className="grid grid-cols-4 gap-4">
               {[...signatures].reverse().map((sig) => (
                 <div key={sig.id} className="text-center">
-                  <div className="border-b border-gray-400 mb-1 h-8"></div>
-                  <div className="text-xs text-gray-600 font-medium">
+                  <div className="border-b border-muted-foreground mb-1 h-8"></div>
+                  <div className="text-xs text-muted-foreground font-medium">
                     {sig.label || "Signature"}
                   </div>
                 </div>
@@ -424,7 +424,7 @@ export default function ReportPreview({
         
         {/* Footer Section */}
         {(showPageNumber || showTimestamp) && !isCSVOnly && (
-          <div className="mt-6 pt-3 border-t border-gray-300 flex items-center justify-between text-xs text-gray-500">
+          <div className="mt-6 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
             {/* Left side - timestamp if left aligned or page number left */}
             <div className={pageNumberAlignment === "left" && showPageNumber ? "" : "flex-1"}>
               {showPageNumber && pageNumberAlignment === "left" && (
@@ -451,7 +451,7 @@ export default function ReportPreview({
                 </span>
               )}
               {showTimestamp && (
-                <span className="text-gray-400 italic">
+                <span className="text-muted-foreground/70 italic">
                   Generated: {formatTimestamp(new Date(), timestampFormat)}
                 </span>
               )}
@@ -461,7 +461,7 @@ export default function ReportPreview({
         
         {/* Preview Label */}
         <div className="text-center mt-4">
-          <span className="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">
+          <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
             Live Preview
           </span>
         </div>

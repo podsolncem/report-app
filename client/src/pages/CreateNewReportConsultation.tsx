@@ -410,10 +410,10 @@ export default function CreateNewReportConsultation() {
             {/* Left side - Live Preview */}
             <div className="lg:sticky lg:top-4 lg:self-start">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-base font-semibold text-gray-700">Live Preview</h4>
+                <h4 className="text-base font-semibold text-foreground">Live Preview</h4>
                 <div className="flex items-center gap-2">
                   {formData.logoFile ? (
-                    <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs">
+                    <div className="flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs">
                       <span className="truncate max-w-[150px]">{formData.logoFile.name}</span>
                       <button
                         type="button"
@@ -474,7 +474,7 @@ export default function CreateNewReportConsultation() {
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-violet-500" />
                       Report Format
-                      <span className="text-xs font-normal text-gray-400 ml-2">
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                         ({formData.reportFormats.join(", ") || "None"})
                       </span>
                     </div>
@@ -495,8 +495,8 @@ export default function CreateNewReportConsultation() {
                       })}
                     </div>
                     {formData.reportFormats.includes("CSV") && (
-                      <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                        <label className="text-sm font-medium text-gray-600 block mb-2">
+                      <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/30 dark:bg-amber-500/20 rounded-lg">
+                        <label className="text-sm font-medium text-muted-foreground block mb-2">
                           CSV Delimiter
                         </label>
                         <RadioGroup
@@ -539,7 +539,7 @@ export default function CreateNewReportConsultation() {
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-green-500" />
                       Delivery Channels
-                      <span className="text-xs font-normal text-gray-400 ml-2">
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                         ({formData.deliveryChannels.length} selected)
                       </span>
                     </div>
@@ -569,7 +569,7 @@ export default function CreateNewReportConsultation() {
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-sky-500" />
                       Report Language
-                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.language === "Other" ? formData.specifyLanguage || "Other" : "English"})</span>
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.language === "Other" ? formData.specifyLanguage || "Other" : "English"})</span>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="px-3 pb-3">
@@ -611,13 +611,13 @@ export default function CreateNewReportConsultation() {
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-slate-500" />
                       Report Settings
-                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.layout}, {formData.pageFormat})</span>
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.layout}, {formData.pageFormat})</span>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="px-3 pb-3">
                     <div className="flex gap-6">
                       <div>
-                        <span className="text-sm font-medium text-gray-600 block mb-1">Layout</span>
+                        <span className="text-sm font-medium text-muted-foreground block mb-1">Layout</span>
                         <RadioGroup
                           value={formData.layout}
                           onValueChange={(value) => handleInputChange("layout", value)}
@@ -634,7 +634,7 @@ export default function CreateNewReportConsultation() {
                         </RadioGroup>
                       </div>
                       <div>
-                        <span className="text-sm font-medium text-gray-600 block mb-1">Format</span>
+                        <span className="text-sm font-medium text-muted-foreground block mb-1">Format</span>
                         <RadioGroup
                           value={formData.pageFormat}
                           onValueChange={(value) => handleInputChange("pageFormat", value)}
@@ -666,7 +666,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-blue-500" />
                   Report Definition
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.reportName || "Untitled"})
                   </span>
                 </div>
@@ -675,7 +675,7 @@ export default function CreateNewReportConsultation() {
                 <div className="space-y-4">
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-50 to-white shadow-sm space-y-3">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-600 mb-1.5 block">
+                      <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
                         Report Title <span className="text-red-500">*</span>
                       </label>
                       <Input
@@ -686,7 +686,7 @@ export default function CreateNewReportConsultation() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-600 mb-1.5 block">
+                      <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
                         Report Description
                       </label>
                       <Textarea
@@ -707,7 +707,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-emerald-500" />
                   Report Header
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.headerInfo.length} info lines)
                   </span>
                 </div>
@@ -715,9 +715,9 @@ export default function CreateNewReportConsultation() {
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-gray-700">
+                    <h4 className="text-sm font-semibold text-foreground">
                       Info Lines
-                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.headerInfo.length} items)</span>
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.headerInfo.length} items)</span>
                     </h4>
                     <Button
                       type="button"
@@ -735,13 +735,13 @@ export default function CreateNewReportConsultation() {
                   {formData.headerInfo.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                       {formData.headerInfo.map((info: any, index: number) => (
-                        <div key={info.id} className="p-4 border rounded-xl bg-gradient-to-br from-emerald-50 to-white shadow-sm space-y-3">
+                        <div key={info.id} className="p-4 border rounded-xl bg-gradient-to-br from-primary/10 to-card shadow-sm space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 text-sm font-bold flex items-center justify-center">
+                              <span className="w-7 h-7 rounded-full bg-primary/20 text-primary text-sm font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
-                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
                                 {info.label || "Untitled"}
                               </span>
                             </div>
@@ -758,7 +758,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Label */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Label</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Label</label>
                             <Input
                               placeholder="e.g., Report generated:"
                               value={info.label}
@@ -769,7 +769,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Value */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Value</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Value</label>
                             <Input
                               placeholder="e.g., DD.MM.YYYY"
                               value={info.value}
@@ -781,12 +781,12 @@ export default function CreateNewReportConsultation() {
                       ))}
                     </div>
                   ) : (
-                    <div className="p-8 border-2 border-dashed border-emerald-200 rounded-xl text-center bg-emerald-50/50">
-                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-emerald-100 flex items-center justify-center">
-                        <Plus className="w-6 h-6 text-emerald-400" />
+                    <div className="p-8 border-2 border-dashed border-primary/30 rounded-xl text-center bg-primary/10">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-primary/20 flex items-center justify-center">
+                        <Plus className="w-6 h-6 text-primary" />
                       </div>
-                      <p className="text-sm font-medium text-gray-500">No info lines defined yet</p>
-                      <p className="text-xs text-gray-400 mt-1">Click "Add Info" to add header information</p>
+                      <p className="text-sm font-medium text-muted-foreground">No info lines defined yet</p>
+                      <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Info" to add header information</p>
                     </div>
                   )}
                 </div>
@@ -799,21 +799,21 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Filter className="w-4 h-4 text-amber-500" />
                   Report Filters
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.filters.length} filters)
                   </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
-                <p className="text-sm text-gray-500 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   Define the filters/parameters that appear in the report header (e.g., Date Range, Participant, Department).
                 </p>
                 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-gray-700">
+                    <h4 className="text-sm font-semibold text-foreground">
                       Filters
-                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.filters.length} filters)</span>
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.filters.length} filters)</span>
                     </h4>
                     <Button
                       type="button"
@@ -836,7 +836,7 @@ export default function CreateNewReportConsultation() {
                               <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 text-sm font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
-                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
                                 {filter.name || "Untitled"}
                               </span>
                             </div>
@@ -853,7 +853,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Filter Name */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Filter Name</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Filter Name</label>
                             <Input
                               placeholder="e.g., Date From, Participant"
                               value={filter.name}
@@ -864,7 +864,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Sample Value */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Sample Value / Format</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Sample Value / Format</label>
                             <Input
                               placeholder="e.g., 27-07-2017 To 22-04-2020"
                               value={filter.sample}
@@ -875,7 +875,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Default Value */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Default Value</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Default Value</label>
                             <Input
                               placeholder="e.g., Today, All, Empty..."
                               value={filter.defaultValue || ""}
@@ -903,8 +903,8 @@ export default function CreateNewReportConsultation() {
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-100 flex items-center justify-center">
                         <Filter className="w-6 h-6 text-amber-400" />
                       </div>
-                      <p className="text-sm font-medium text-gray-500">No filters defined yet</p>
-                      <p className="text-xs text-gray-400 mt-1">Click "Add Filter" to define report parameters</p>
+                      <p className="text-sm font-medium text-muted-foreground">No filters defined yet</p>
+                      <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Filter" to define report parameters</p>
                     </div>
                   )}
                 </div>
@@ -917,7 +917,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-indigo-500" />
                   Report Columns
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.columns.length} columns)
                   </span>
                 </div>
@@ -926,9 +926,9 @@ export default function CreateNewReportConsultation() {
                 {/* Column Editor */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-gray-700">
+                    <h4 className="text-sm font-semibold text-foreground">
                       Column Editor
-                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.columns.length} columns)</span>
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.columns.length} columns)</span>
                     </h4>
                     <Button
                       type="button"
@@ -951,7 +951,7 @@ export default function CreateNewReportConsultation() {
                               <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 text-sm font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
-                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
                                 {col.header || "Untitled"}
                               </span>
                             </div>
@@ -968,7 +968,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Header */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Header</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Header</label>
                             <Input
                               placeholder="e.g., Row Number, Name, Amount"
                               value={col.header}
@@ -979,7 +979,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Sample */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Sample</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Sample</label>
                             <Input
                               placeholder="e.g., 123,456.99 or DD.MM.YYYY"
                               value={col.sample}
@@ -990,7 +990,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Description */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Description</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Description</label>
                             <Input
                               placeholder="What data this column shows"
                               value={col.description}
@@ -1001,7 +1001,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Alignment */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Alignment</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Alignment</label>
                             <Select
                               value={col.alignment}
                               onValueChange={(value) => updateColumn(col.id, "alignment", value)}
@@ -1020,12 +1020,12 @@ export default function CreateNewReportConsultation() {
                       ))}
                     </div>
                   ) : (
-                    <div className="p-8 border-2 border-dashed border-gray-200 rounded-xl text-center bg-gray-50/50">
-                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 flex items-center justify-center">
-                        <Plus className="w-6 h-6 text-gray-400" />
+                    <div className="p-8 border-2 border-dashed border-border rounded-xl text-center bg-muted/50">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-muted flex items-center justify-center">
+                        <Plus className="w-6 h-6 text-muted-foreground/70" />
                       </div>
-                      <p className="text-sm font-medium text-gray-500">No columns defined yet</p>
-                      <p className="text-xs text-gray-400 mt-1">Click "Add Column" above to start building your report table</p>
+                      <p className="text-sm font-medium text-muted-foreground">No columns defined yet</p>
+                      <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Column" above to start building your report table</p>
                     </div>
                   )}
                 </div>
@@ -1038,7 +1038,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-orange-500" />
                   Report Totals
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.hasTotals ? formData.totalsPlacement : "Off"})
                   </span>
                 </div>
@@ -1059,7 +1059,7 @@ export default function CreateNewReportConsultation() {
                   {formData.hasTotals && (
                     <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-50 to-white shadow-sm">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 mb-1.5 block">Placement</label>
+                        <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Placement</label>
                         <RadioGroup
                           value={formData.totalsPlacement}
                           onValueChange={(value) => handleInputChange("totalsPlacement", value)}
@@ -1092,7 +1092,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-purple-500" />
                   Report Signatures
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.signatures.length} signatures)
                   </span>
                 </div>
@@ -1111,9 +1111,9 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-gray-700">
+                    <h4 className="text-sm font-semibold text-foreground">
                       Signature Blocks
-                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.signatures.length} signatures)</span>
+                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.signatures.length} signatures)</span>
                     </h4>
                     <Button
                       type="button"
@@ -1136,7 +1136,7 @@ export default function CreateNewReportConsultation() {
                               <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-600 text-sm font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
-                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
                                 {sig.label || "Untitled"}
                               </span>
                             </div>
@@ -1153,7 +1153,7 @@ export default function CreateNewReportConsultation() {
                           
                           {/* Label */}
                           <div>
-                            <label className="text-sm font-medium text-gray-600 mb-1.5 block">Signature Label</label>
+                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Signature Label</label>
                             <Input
                               placeholder="e.g., Prepared by, Approved by"
                               value={sig.label}
@@ -1169,8 +1169,8 @@ export default function CreateNewReportConsultation() {
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-100 flex items-center justify-center">
                         <Plus className="w-6 h-6 text-purple-400" />
                       </div>
-                      <p className="text-sm font-medium text-gray-500">No signatures defined yet</p>
-                      <p className="text-xs text-gray-400 mt-1">Click "Add Signature" to add signature blocks</p>
+                      <p className="text-sm font-medium text-muted-foreground">No signatures defined yet</p>
+                      <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Signature" to add signature blocks</p>
                     </div>
                   )}
                 </div>
@@ -1183,7 +1183,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-teal-500" />
                   Report Footer
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({[formData.showPageNumber ? "Page#" : "", formData.showTimestamp ? "Timestamp" : ""].filter(Boolean).join(", ") || "None"})
                   </span>
                 </div>
@@ -1206,7 +1206,7 @@ export default function CreateNewReportConsultation() {
                     {formData.showPageNumber && (
                       <div className="space-y-3 pl-6 border-l-2 border-teal-200 ml-2">
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-600 block">Format</label>
+                          <label className="text-sm font-medium text-muted-foreground block">Format</label>
                           <RadioGroup
                             value={formData.pageNumberFormat}
                             onValueChange={(value) => handleInputChange("pageNumberFormat", value)}
@@ -1225,7 +1225,7 @@ export default function CreateNewReportConsultation() {
                         </div>
                         
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-600 block">Alignment</label>
+                          <label className="text-sm font-medium text-muted-foreground block">Alignment</label>
                           <RadioGroup
                             value={formData.pageNumberAlignment}
                             onValueChange={(value) => handleInputChange("pageNumberAlignment", value)}
@@ -1263,7 +1263,7 @@ export default function CreateNewReportConsultation() {
                       </Label>
                     </div>
                     {formData.showTimestamp && (
-                      <p className="text-xs text-gray-500 mt-2 pl-6">
+                      <p className="text-xs text-muted-foreground mt-2 pl-6">
                         Generated timestamp will appear in the footer
                       </p>
                     )}
@@ -1278,7 +1278,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-rose-500" />
                   Report Misc
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.fontFamily}, {formData.dateFormat})
                   </span>
                 </div>
@@ -1287,7 +1287,7 @@ export default function CreateNewReportConsultation() {
                 <div className="space-y-4">
                   {/* Font Family */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Font Family</label>
+                    <label className="text-sm font-medium text-foreground block">Font Family</label>
                     <RadioGroup
                       value={formData.fontFamily}
                       onValueChange={(value) => handleInputChange("fontFamily", value)}
@@ -1311,10 +1311,10 @@ export default function CreateNewReportConsultation() {
 
                   {/* Font Sizes */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Font Sizes</label>
+                    <label className="text-sm font-medium text-foreground block">Font Sizes</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Report Title</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Report Title</label>
                         <Select
                           value={formData.fontSizeTitle}
                           onValueChange={(value) => handleInputChange("fontSizeTitle", value)}
@@ -1330,7 +1330,7 @@ export default function CreateNewReportConsultation() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Column Headers</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Column Headers</label>
                         <Select
                           value={formData.fontSizeColumns}
                           onValueChange={(value) => handleInputChange("fontSizeColumns", value)}
@@ -1346,7 +1346,7 @@ export default function CreateNewReportConsultation() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Report Details</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Report Details</label>
                         <Select
                           value={formData.fontSizeDetails}
                           onValueChange={(value) => handleInputChange("fontSizeDetails", value)}
@@ -1366,10 +1366,10 @@ export default function CreateNewReportConsultation() {
 
                   {/* Date/Time Formats */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Date & Time Formats</label>
+                    <label className="text-sm font-medium text-foreground block">Date & Time Formats</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Date Format</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Date Format</label>
                         <Select
                           value={formData.dateFormat}
                           onValueChange={(value) => handleInputChange("dateFormat", value)}
@@ -1387,7 +1387,7 @@ export default function CreateNewReportConsultation() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Time Format</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Time Format</label>
                         <Select
                           value={formData.timeFormat}
                           onValueChange={(value) => handleInputChange("timeFormat", value)}
@@ -1404,7 +1404,7 @@ export default function CreateNewReportConsultation() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Timestamp Format</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Timestamp Format</label>
                         <Select
                           value={formData.timestampFormat}
                           onValueChange={(value) => handleInputChange("timestampFormat", value)}
@@ -1425,10 +1425,10 @@ export default function CreateNewReportConsultation() {
 
                   {/* Number Formatting */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Number Formatting</label>
+                    <label className="text-sm font-medium text-foreground block">Number Formatting</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Thousands Separator</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Thousands Separator</label>
                         <Select
                           value={formData.thousandsSeparator}
                           onValueChange={handleThousandsSeparatorChange}
@@ -1445,7 +1445,7 @@ export default function CreateNewReportConsultation() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Decimal Separator</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Decimal Separator</label>
                         <Select
                           value={formData.decimalSeparator}
                           onValueChange={handleDecimalSeparatorChange}
@@ -1460,7 +1460,7 @@ export default function CreateNewReportConsultation() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-600 block">Decimal Places</label>
+                        <label className="text-sm font-medium text-muted-foreground block">Decimal Places</label>
                         <Select
                           value={formData.decimalPlaces}
                           onValueChange={(value) => handleInputChange("decimalPlaces", value)}
@@ -1480,10 +1480,10 @@ export default function CreateNewReportConsultation() {
                   
                   {/* Page Margins */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-gray-700 block">Page Margins (mm)</label>
+                    <label className="text-sm font-medium text-foreground block">Page Margins (mm)</label>
                     <div className="grid grid-cols-4 gap-3">
                       <div className="space-y-1">
-                        <label className="text-xs text-gray-500">Top</label>
+                        <label className="text-xs text-muted-foreground">Top</label>
                         <div className="relative">
                           <Input
                             type="number"
@@ -1493,11 +1493,11 @@ export default function CreateNewReportConsultation() {
                             onChange={(e) => handleInputChange("marginTop", e.target.value)}
                             className="h-9 pr-8"
                           />
-                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/70">mm</span>
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs text-gray-500">Left</label>
+                        <label className="text-xs text-muted-foreground">Left</label>
                         <div className="relative">
                           <Input
                             type="number"
@@ -1507,11 +1507,11 @@ export default function CreateNewReportConsultation() {
                             onChange={(e) => handleInputChange("marginLeft", e.target.value)}
                             className="h-9 pr-8"
                           />
-                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/70">mm</span>
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs text-gray-500">Right</label>
+                        <label className="text-xs text-muted-foreground">Right</label>
                         <div className="relative">
                           <Input
                             type="number"
@@ -1521,11 +1521,11 @@ export default function CreateNewReportConsultation() {
                             onChange={(e) => handleInputChange("marginRight", e.target.value)}
                             className="h-9 pr-8"
                           />
-                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/70">mm</span>
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs text-gray-500">Bottom</label>
+                        <label className="text-xs text-muted-foreground">Bottom</label>
                         <div className="relative">
                           <Input
                             type="number"
@@ -1535,7 +1535,7 @@ export default function CreateNewReportConsultation() {
                             onChange={(e) => handleInputChange("marginBottom", e.target.value)}
                             className="h-9 pr-8"
                           />
-                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/70">mm</span>
                         </div>
                       </div>
                     </div>
@@ -1549,7 +1549,7 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Upload className="w-4 h-4 text-rose-500" />
                   Supportive Documentation
-                  <span className="text-xs font-normal text-gray-400 ml-2">
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     {formData.supportiveDocuments.length > 0 
                       ? `${formData.supportiveDocuments.length} file(s) uploaded`
                       : "No files uploaded"}
@@ -1558,11 +1558,11 @@ export default function CreateNewReportConsultation() {
               </AccordionTrigger>
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     Upload any supporting documents such as Excel templates, Word documents, XML files, PDFs, or text files.
                   </p>
                   
-                  <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 hover:border-rose-300 transition-colors">
+                  <div className="border-2 border-dashed border-border rounded-lg p-4 hover:border-rose-300 transition-colors">
                     <input
                       type="file"
                       id="supportiveDocsUpload"
@@ -1588,9 +1588,9 @@ export default function CreateNewReportConsultation() {
                       htmlFor="supportiveDocsUpload"
                       className="flex flex-col items-center justify-center cursor-pointer py-4"
                     >
-                      <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                      <span className="text-sm font-medium text-gray-600">Click to upload files</span>
-                      <span className="text-xs text-gray-400 mt-1">
+                      <Upload className="w-8 h-8 text-muted-foreground/70 mb-2" />
+                      <span className="text-sm font-medium text-muted-foreground">Click to upload files</span>
+                      <span className="text-xs text-muted-foreground/70 mt-1">
                         Excel, Word, XML, PDF, TXT, CSV (max 10MB each)
                       </span>
                     </label>
@@ -1598,17 +1598,17 @@ export default function CreateNewReportConsultation() {
                   
                   {formData.supportiveDocuments.length > 0 && (
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-600">Uploaded Files</label>
+                      <label className="text-sm font-medium text-muted-foreground">Uploaded Files</label>
                       <div className="space-y-2">
                         {formData.supportiveDocuments.map((doc: any) => (
-                          <div key={doc.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                          <div key={doc.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 bg-rose-100 rounded flex items-center justify-center">
+                              <div className="w-8 h-8 bg-destructive/10 rounded flex items-center justify-center">
                                 <Upload className="w-4 h-4 text-rose-500" />
                               </div>
                               <div>
-                                <p className="text-sm font-medium text-gray-700 truncate max-w-[200px]">{doc.name}</p>
-                                <p className="text-xs text-gray-400">
+                                <p className="text-sm font-medium text-foreground truncate max-w-[200px]">{doc.name}</p>
+                                <p className="text-xs text-muted-foreground/70">
                                   {(doc.size / 1024).toFixed(1)} KB
                                 </p>
                               </div>
@@ -1622,7 +1622,7 @@ export default function CreateNewReportConsultation() {
                                   formData.supportiveDocuments.filter((d: any) => d.id !== doc.id)
                                 );
                               }}
-                              className="text-gray-400 hover:text-red-500"
+                              className="text-muted-foreground/70 hover:text-red-500"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -1642,7 +1642,7 @@ export default function CreateNewReportConsultation() {
         <TabsContent value="layout" className="space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <label htmlFor="layoutDescription" className="text-sm font-medium text-gray-700">
+              <label htmlFor="layoutDescription" className="text-sm font-medium text-foreground">
                 Layout description
               </label>
               <Textarea
@@ -1655,10 +1655,10 @@ export default function CreateNewReportConsultation() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-foreground">
                 Layout file (Excel template)
               </label>
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-muted-foreground mb-2">
                 Upload a ready Excel template containing column widths, fonts, borders, placeholder headers, and signature blocks
               </p>
               <FileUpload
@@ -1687,12 +1687,12 @@ export default function CreateNewReportConsultation() {
           
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="font-medium text-gray-700">Report Name:</span>
+              <span className="font-medium text-foreground">Report Name:</span>
               <span className="text-gray-900">{formData.reportName || "Not specified"}</span>
             </div>
             
             <div className="flex justify-between">
-              <span className="font-medium text-gray-700">Delivery Channels:</span>
+              <span className="font-medium text-foreground">Delivery Channels:</span>
               <span className="text-gray-900">
                 {formData.deliveryChannels.length > 0 
                   ? formData.deliveryChannels.join(", ") 
@@ -1701,7 +1701,7 @@ export default function CreateNewReportConsultation() {
             </div>
             
             <div className="flex justify-between">
-              <span className="font-medium text-gray-700">Contact:</span>
+              <span className="font-medium text-foreground">Contact:</span>
               <span className="text-gray-900">
                 {formData.contactName || "Not provided"} ({formData.contactEmail || "No email"})
               </span>
@@ -1713,7 +1713,7 @@ export default function CreateNewReportConsultation() {
           <Button size="lg" className="gap-2">
             Complete & Download Specification
           </Button>
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="text-sm text-muted-foreground mt-2">
             (Download functionality will be implemented later)
           </p>
         </div>
@@ -1751,7 +1751,7 @@ export default function CreateNewReportConsultation() {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Create New Report
           </h1>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             Define your new report specifications through this guided process
           </p>
         </div>
