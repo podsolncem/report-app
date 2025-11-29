@@ -124,7 +124,15 @@ export default function CreateNewReportConsultation() {
     // Contact info
     contactName: "",
     contactEmail: "",
-    contactPhone: ""
+    contactPhone: "",
+    
+    // Supportive Documentation
+    supportiveDocuments: [] as Array<{
+      id: string;
+      name: string;
+      size: number;
+      type: string;
+    }>
   });
 
   // Redirect if no bundle
@@ -1465,6 +1473,99 @@ export default function CreateNewReportConsultation() {
                       </div>
                     </div>
                   </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="supportiveDocs" className="border-l-4 border-l-rose-400 rounded-lg bg-white shadow-sm">
+              <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                <div className="flex items-center gap-3">
+                  <Upload className="w-4 h-4 text-rose-500" />
+                  <div className="text-left">
+                    <span className="text-sm font-semibold">Supportive Documentation</span>
+                    <span className="text-xs font-normal text-gray-400 ml-2">
+                      {formData.supportiveDocuments.length > 0 
+                        ? `${formData.supportiveDocuments.length} file(s) uploaded`
+                        : "No files uploaded"}
+                    </span>
+                  </div>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4">
+                <div className="space-y-4">
+                  <p className="text-xs text-gray-500">
+                    Upload any supporting documents such as Excel templates, Word documents, XML files, PDFs, or text files.
+                  </p>
+                  
+                  <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 hover:border-rose-300 transition-colors">
+                    <input
+                      type="file"
+                      id="supportiveDocsUpload"
+                      className="hidden"
+                      multiple
+                      accept=".xlsx,.xls,.doc,.docx,.xml,.pdf,.txt,.csv"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        const newDocs = files.map(file => ({
+                          id: `doc-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+                          name: file.name,
+                          size: file.size,
+                          type: file.type || file.name.split('.').pop() || 'unknown'
+                        }));
+                        handleInputChange("supportiveDocuments", [
+                          ...formData.supportiveDocuments,
+                          ...newDocs
+                        ]);
+                        e.target.value = '';
+                      }}
+                    />
+                    <label 
+                      htmlFor="supportiveDocsUpload"
+                      className="flex flex-col items-center justify-center cursor-pointer py-4"
+                    >
+                      <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                      <span className="text-sm font-medium text-gray-600">Click to upload files</span>
+                      <span className="text-xs text-gray-400 mt-1">
+                        Excel, Word, XML, PDF, TXT, CSV (max 10MB each)
+                      </span>
+                    </label>
+                  </div>
+                  
+                  {formData.supportiveDocuments.length > 0 && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-600">Uploaded Files</label>
+                      <div className="space-y-2">
+                        {formData.supportiveDocuments.map((doc: any) => (
+                          <div key={doc.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 bg-rose-100 rounded flex items-center justify-center">
+                                <Upload className="w-4 h-4 text-rose-500" />
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium text-gray-700 truncate max-w-[200px]">{doc.name}</p>
+                                <p className="text-xs text-gray-400">
+                                  {(doc.size / 1024).toFixed(1)} KB
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                handleInputChange(
+                                  "supportiveDocuments",
+                                  formData.supportiveDocuments.filter((d: any) => d.id !== doc.id)
+                                );
+                              }}
+                              className="text-gray-400 hover:text-red-500"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </AccordionContent>
             </AccordionItem>
