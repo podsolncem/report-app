@@ -36,6 +36,7 @@ export default function CreateNewReportConsultation() {
   const [formData, setFormData] = useState<Record<string, any>>({
     // Report Identity
     reportName: "",
+    reportDescription: "",
     
     // Filters
     filters: [] as Array<{
@@ -396,6 +397,17 @@ export default function CreateNewReportConsultation() {
                         value={formData.reportName}
                         onChange={(e) => handleInputChange("reportName", e.target.value)}
                         className="h-9"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                        Report Description
+                      </label>
+                      <Textarea
+                        placeholder="Describe the purpose and content of this report..."
+                        value={formData.reportDescription || ""}
+                        onChange={(e) => handleInputChange("reportDescription", e.target.value)}
+                        className="min-h-[80px] resize-none"
                       />
                     </div>
                   </div>
