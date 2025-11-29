@@ -392,15 +392,9 @@ export default function CreateNewReportConsultation() {
 
   const renderStep1 = () => (
     <QuestionCard
-      question={STEPS[0].label}
-      description={STEPS[0].description}
+      question=""
     >
       <Tabs defaultValue="name" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-6">
-          <TabsTrigger value="name">Builder</TabsTrigger>
-          <TabsTrigger value="layout">Layout</TabsTrigger>
-        </TabsList>
-
         <TabsContent value="name" className="space-y-4">
           {/* Hidden file input for logo */}
           <input
