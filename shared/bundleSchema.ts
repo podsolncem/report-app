@@ -5,7 +5,7 @@ const fieldSchema = z.object({
   order: z.number(),
   id: z.string(),
   label: z.string(),
-  type: z.enum(["string", "number", "date", "datetime"]),
+  type: z.enum(["string", "number", "date", "datetime", "enum", "boolean"]),
   format: z.string().optional(),
   nullable: z.boolean().optional(),
   options: z.array(z.string()).optional(),
@@ -15,7 +15,7 @@ const fieldSchema = z.object({
 const inputSchema = z.object({
   param: z.string(),
   label: z.string(),
-  type: z.enum(["string", "number", "date"]),
+  type: z.enum(["string", "number", "date", "datetime", "enum", "boolean"]),
   required: z.boolean(),
   options: z.array(z.string()).optional(),
 });
@@ -133,9 +133,14 @@ export const reportBundleSchema = z.object({
   version: z.string(),
   created_by: z.string(),
   created_date: z.string(),
-  workplaces: workplacesSchema,
+  workplaces: workplacesSchema.optional(),
   reports: z.array(reportSchema),
 }).refine((data) => {
+  // Skip validation if workplaces is not defined
+  if (!data.workplaces) {
+    return true;
+  }
+  
   // Validate that each report's delivery_channel values AND options are in workplaces.options
   const workplaceOptions = data.workplaces.options.map(opt => opt.toUpperCase());
   
