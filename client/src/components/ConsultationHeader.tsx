@@ -1,9 +1,76 @@
+import { useRef } from "react";
+import { useLocation } from "wouter";
 import ThemeToggle from "./ThemeToggle";
-import { FileText, Home } from "lucide-react";
+import { FileText, Home, Upload } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useBundle } from "@/contexts/BundleContext";
 
 export default function ConsultationHeader() {
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const { bundle } = useBundle();
+  const jsonImportRef = useRef<HTMLInputElement>(null);
+
+  const handleJsonImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const jsonText = e.target?.result as string;
+        const parsedData = JSON.parse(jsonText);
+        
+        // Validate it looks like form data
+        if (!parsedData.reportName && !parsedData.columns && !parsedData.filters) {
+          throw new Error('Invalid form data structure');
+        }
+        
+        // Remove metadata fields that can't be restored
+        delete parsedData._exportMetadata;
+        delete parsedData.logoFileMetadata;
+        delete parsedData.layoutFileMetadata;
+        delete parsedData.supportiveDocumentsMetadata;
+        
+        // Store in localStorage for the form to pick up
+        localStorage.setItem('importFormData', JSON.stringify(parsedData));
+        
+        // Check if bundle is loaded, if not show message
+        if (!bundle) {
+          toast({
+            title: "Bundle Required",
+            description: "Please upload a Customer Report Bundle first, then import the JSON again.",
+            variant: "destructive"
+          });
+          return;
+        }
+        
+        // Navigate to create form with import flag
+        navigate('/consultation/create?import=true');
+        
+        toast({
+          title: "JSON Ready",
+          description: "Opening form with imported data...",
+        });
+      } catch (err) {
+        console.error('Failed to parse JSON:', err);
+        toast({
+          title: "Import Failed",
+          description: "Invalid JSON file format. Please use a file exported from Technical Description.",
+          variant: "destructive"
+        });
+      }
+    };
+    reader.readAsText(file);
+    
+    // Reset file input
+    if (jsonImportRef.current) {
+      jsonImportRef.current.value = '';
+    }
+  };
+
   return (
     <header className="border-b border-border bg-background sticky top-0 z-40">
         <div className="w-[90%] mx-auto px-4 py-4">
@@ -22,6 +89,22 @@ export default function ConsultationHeader() {
               </div>
             </div>
             <div className="flex items-center gap-3">
+              <input
+                type="file"
+                ref={jsonImportRef}
+                onChange={handleJsonImport}
+                accept=".json"
+                className="hidden"
+              />
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="gap-2"
+                onClick={() => jsonImportRef.current?.click()}
+              >
+                <Upload className="w-4 h-4" />
+                Import JSON
+              </Button>
               <Link href="/">
                 <Button variant="outline" size="sm" className="gap-2">
                   <Home className="w-4 h-4" />
