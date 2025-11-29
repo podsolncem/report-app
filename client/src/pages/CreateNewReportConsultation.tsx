@@ -1477,21 +1477,19 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="supportiveDocs" className="border-l-4 border-l-rose-400 rounded-lg bg-white shadow-sm">
-              <AccordionTrigger className="px-4 py-3 hover:no-underline">
-                <div className="flex items-center gap-3">
+            <AccordionItem value="supportiveDocs">
+              <AccordionTrigger className="text-sm font-semibold">
+                <div className="flex items-center gap-2">
                   <Upload className="w-4 h-4 text-rose-500" />
-                  <div className="text-left">
-                    <span className="text-sm font-semibold">Supportive Documentation</span>
-                    <span className="text-xs font-normal text-gray-400 ml-2">
-                      {formData.supportiveDocuments.length > 0 
-                        ? `${formData.supportiveDocuments.length} file(s) uploaded`
-                        : "No files uploaded"}
-                    </span>
-                  </div>
+                  Supportive Documentation
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    {formData.supportiveDocuments.length > 0 
+                      ? `${formData.supportiveDocuments.length} file(s) uploaded`
+                      : "No files uploaded"}
+                  </span>
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4">
+              <AccordionContent className="pt-4">
                 <div className="space-y-4">
                   <p className="text-xs text-gray-500">
                     Upload any supporting documents such as Excel templates, Word documents, XML files, PDFs, or text files.
