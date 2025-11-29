@@ -545,17 +545,38 @@ export async function generateTechnicalDescriptionHTML(
       <th>Sample Data</th>
       <th>Description</th>
       <th>Alignment</th>
+      <th>Grouping</th>
     </tr>
-    ${columns.map((col, i) => `
+    ${columns.map((col, i) => {
+      const colAny = col as any;
+      const isMerge = colAny.isMergeColumn && colAny.childColumns?.length > 0;
+      const childNames = isMerge 
+        ? colAny.childColumns.map((childId: string) => {
+            const child = columns.find(c => c.id === childId);
+            return child?.header || childId;
+          }).join(', ')
+        : '';
+      return `
     <tr>
       <td>${i + 1}</td>
-      <td>${escapeHtml(col.header || '-')}</td>
+      <td>${escapeHtml(col.header || '-')}${isMerge ? ' <span style="color: #6366f1; font-size: 0.9em;">⊕</span>' : ''}</td>
       <td>${escapeHtml(col.sample || '-')}</td>
-      <td>${escapeHtml((col as any).description || '-')}</td>
+      <td>${escapeHtml(colAny.description || '-')}</td>
       <td>${escapeHtml(col.alignment || 'Left')}</td>
+      <td>${isMerge ? `<span style="color: #6366f1;">Groups: ${escapeHtml(childNames)}</span>` : '-'}</td>
     </tr>
-    `).join('')}
+    `;
+    }).join('')}
   </table>
+  ${columns.some((col: any) => col.isMergeColumn && col.childColumns?.length > 0) ? `
+  <div style="margin-top: 12px; padding: 12px; background: #f0f0ff; border-radius: 8px; border: 1px solid #c7d2fe;">
+    <strong style="color: #4f46e5;">⊕ Merged Columns Note:</strong>
+    <p style="margin: 8px 0 0 0; color: #666; font-size: 0.9em;">
+      Columns marked with ⊕ group multiple child columns. When the parent column value repeats, 
+      cells will be merged vertically (rowspan) to show the grouped relationship visually.
+    </p>
+  </div>
+  ` : ''}
   ` : `
   <p class="empty-state">No columns defined</p>
   `}

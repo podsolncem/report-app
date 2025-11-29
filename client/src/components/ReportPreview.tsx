@@ -7,6 +7,8 @@ interface Column {
   sample: string;
   description: string;
   alignment: string;
+  isMergeColumn?: boolean;
+  childColumns?: string[];
 }
 
 interface Filter {
@@ -426,6 +428,9 @@ export default function ReportPreview({
                       style={{ fontSize: `${fontSizeColumns}pt` }}
                     >
                       {col.header || "Column"}
+                      {col.isMergeColumn && col.childColumns && col.childColumns.length > 0 && (
+                        <span className="ml-1 text-[9px] text-indigo-500 font-normal" title="Groups child columns">⊕</span>
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -446,18 +451,50 @@ export default function ReportPreview({
                     </td>
                   </tr>
                 )}
-                {/* Sample Data Row */}
-                <tr className="bg-white dark:bg-zinc-900">
-                  {columns.map((col) => (
-                    <td 
-                      key={col.id} 
-                      className={`px-3 py-2 text-muted-foreground border border-border ${getAlignmentClass(col.alignment)}`}
-                      style={{ fontSize: `${fontSizeDetails}pt` }}
-                    >
-                      {col.sample || "Sample"}
-                    </td>
-                  ))}
-                </tr>
+                {/* Sample Data Rows - show merged cells if any column has isMergeColumn */}
+                {(() => {
+                  const hasMergeColumns = columns.some(col => col.isMergeColumn && col.childColumns && col.childColumns.length > 0);
+                  const rowCount = hasMergeColumns ? 3 : 1;
+                  
+                  return Array.from({ length: rowCount }, (_, rowIndex) => (
+                    <tr key={rowIndex} className="bg-white dark:bg-zinc-900">
+                      {columns.map((col) => {
+                        const isChildOfMerge = columns.some(
+                          parentCol => parentCol.isMergeColumn && 
+                          parentCol.childColumns?.includes(col.id)
+                        );
+                        
+                        if (col.isMergeColumn && col.childColumns && col.childColumns.length > 0) {
+                          if (rowIndex === 0) {
+                            return (
+                              <td 
+                                key={col.id} 
+                                rowSpan={rowCount}
+                                className={`px-3 py-2 text-muted-foreground border border-border bg-indigo-50/50 dark:bg-indigo-900/20 ${getAlignmentClass(col.alignment)}`}
+                                style={{ fontSize: `${fontSizeDetails}pt`, verticalAlign: 'middle' }}
+                              >
+                                <span className="font-medium text-indigo-700 dark:text-indigo-300">
+                                  {col.sample || "Group Value"}
+                                </span>
+                              </td>
+                            );
+                          }
+                          return null;
+                        }
+                        
+                        return (
+                          <td 
+                            key={col.id} 
+                            className={`px-3 py-2 text-muted-foreground border border-border ${isChildOfMerge ? 'bg-indigo-50/30 dark:bg-indigo-900/10' : ''} ${getAlignmentClass(col.alignment)}`}
+                            style={{ fontSize: `${fontSizeDetails}pt` }}
+                          >
+                            {col.sample || "Sample"}{hasMergeColumns && rowIndex > 0 ? ` ${rowIndex + 1}` : ''}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ));
+                })()}
                 
                 {/* Totals Row (if enabled) */}
                 {hasTotals && (

@@ -53,6 +53,8 @@ export default function CreateNewReportConsultation() {
       sample: string;
       description: string;
       alignment: string;
+      isMergeColumn: boolean;
+      childColumns: string[];
     }>,
     
     // Totals
@@ -346,16 +348,36 @@ export default function CreateNewReportConsultation() {
       header: "",
       sample: "",
       description: "",
-      alignment: "left"
+      alignment: "left",
+      isMergeColumn: false,
+      childColumns: [] as string[]
     };
     handleInputChange("columns", [...formData.columns, newColumn]);
   };
 
-  const updateColumn = (id: string, field: string, value: string) => {
+  const updateColumn = (id: string, field: string, value: string | boolean | string[]) => {
     const updated = formData.columns.map((col: any) => 
       col.id === id ? { ...col, [field]: value } : col
     );
     handleInputChange("columns", updated);
+  };
+
+  const toggleChildColumn = (parentId: string, childId: string) => {
+    const parent = formData.columns.find((col: any) => col.id === parentId);
+    if (!parent) return;
+    
+    const childColumns = parent.childColumns || [];
+    const newChildColumns = childColumns.includes(childId)
+      ? childColumns.filter((id: string) => id !== childId)
+      : [...childColumns, childId];
+    
+    updateColumn(parentId, "childColumns", newChildColumns);
+  };
+
+  const getAvailableChildColumns = (parentId: string) => {
+    const parentIndex = formData.columns.findIndex((col: any) => col.id === parentId);
+    if (parentIndex === -1) return [];
+    return formData.columns.slice(parentIndex + 1).filter((col: any) => !col.isMergeColumn);
   };
 
   const removeColumn = (id: string) => {
@@ -473,12 +495,11 @@ export default function CreateNewReportConsultation() {
 
   const handleFillSampleData = () => {
     const sampleColumns = [
-      { id: "col-1", header: "Employee ID", sample: "EMP-001", description: "Unique employee identifier", alignment: "Left" },
-      { id: "col-2", header: "Full Name", sample: "John Smith", description: "Employee full name from HR system", alignment: "Left" },
-      { id: "col-3", header: "Department", sample: "Finance", description: "Department code or name", alignment: "Left" },
-      { id: "col-4", header: "Hire Date", sample: "15.03.2020", description: "Date when employee was hired", alignment: "Center" },
-      { id: "col-5", header: "Salary", sample: "85,500.00", description: "Monthly gross salary in local currency", alignment: "Right" },
-      { id: "col-6", header: "Status", sample: "Active", description: "Current employment status", alignment: "Center" }
+      { id: "col-1", header: "Department", sample: "Finance", description: "Department code or name", alignment: "left", isMergeColumn: true, childColumns: ["col-2", "col-3", "col-4"] },
+      { id: "col-2", header: "Employee ID", sample: "EMP-001", description: "Unique employee identifier", alignment: "left", isMergeColumn: false, childColumns: [] },
+      { id: "col-3", header: "Full Name", sample: "John Smith", description: "Employee full name from HR system", alignment: "left", isMergeColumn: false, childColumns: [] },
+      { id: "col-4", header: "Salary", sample: "85,500.00", description: "Monthly gross salary in local currency", alignment: "right", isMergeColumn: false, childColumns: [] },
+      { id: "col-5", header: "Status", sample: "Active", description: "Current employment status", alignment: "center", isMergeColumn: false, childColumns: [] }
     ];
 
     const sampleFilters = [
@@ -1206,6 +1227,57 @@ export default function CreateNewReportConsultation() {
                                 <SelectItem value="right">Right</SelectItem>
                               </SelectContent>
                             </Select>
+                          </div>
+                          
+                          {/* Merge Column */}
+                          <div className="pt-2 border-t border-border/50">
+                            <div className="flex items-center space-x-2 mb-2">
+                              <Checkbox
+                                id={`merge-${col.id}`}
+                                checked={col.isMergeColumn || false}
+                                onCheckedChange={(checked) => {
+                                  updateColumn(col.id, "isMergeColumn", checked as boolean);
+                                  if (!checked) {
+                                    updateColumn(col.id, "childColumns", []);
+                                  }
+                                }}
+                              />
+                              <label
+                                htmlFor={`merge-${col.id}`}
+                                className="text-sm font-medium text-muted-foreground cursor-pointer"
+                              >
+                                Groups child columns
+                              </label>
+                            </div>
+                            
+                            {col.isMergeColumn && getAvailableChildColumns(col.id).length > 0 && (
+                              <div className="ml-6 space-y-1.5 p-2 bg-indigo-500/5 rounded-lg">
+                                <p className="text-xs text-muted-foreground mb-2">
+                                  Select columns that belong to this group:
+                                </p>
+                                {getAvailableChildColumns(col.id).map((childCol: any) => (
+                                  <div key={childCol.id} className="flex items-center space-x-2">
+                                    <Checkbox
+                                      id={`child-${col.id}-${childCol.id}`}
+                                      checked={(col.childColumns || []).includes(childCol.id)}
+                                      onCheckedChange={() => toggleChildColumn(col.id, childCol.id)}
+                                    />
+                                    <label
+                                      htmlFor={`child-${col.id}-${childCol.id}`}
+                                      className="text-xs cursor-pointer"
+                                    >
+                                      {childCol.header || "Untitled"}
+                                    </label>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            
+                            {col.isMergeColumn && getAvailableChildColumns(col.id).length === 0 && (
+                              <p className="text-xs text-muted-foreground/70 ml-6 italic">
+                                Add more columns after this one to group them
+                              </p>
+                            )}
                           </div>
                         </div>
                       ))}
