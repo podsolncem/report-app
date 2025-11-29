@@ -1239,27 +1239,34 @@ export default function CreateNewReportConsultation() {
                                 checked={col.isMergeColumn === true}
                                 onCheckedChange={(checked) => {
                                   const isChecked = checked === true;
-                                  const updated = formData.columns.map((c: any) => 
-                                    c.id === col.id 
-                                      ? { ...c, isMergeColumn: isChecked, childColumns: isChecked ? c.childColumns : [] } 
-                                      : c
-                                  );
-                                  handleInputChange("columns", updated);
                                   
-                                  if (isChecked) {
-                                    const existingGrouping = formData.groupings.find((g: any) => g.field === col.header);
-                                    if (!existingGrouping && col.header) {
-                                      const newGrouping = {
-                                        id: `group-auto-${col.id}`,
-                                        field: col.header,
-                                        showHeader: true
-                                      };
-                                      handleInputChange("groupings", [...formData.groupings, newGrouping]);
+                                  setFormData(prev => {
+                                    const updatedColumns = prev.columns.map((c: any) => 
+                                      c.id === col.id 
+                                        ? { ...c, isMergeColumn: isChecked, childColumns: isChecked ? c.childColumns : [] } 
+                                        : c
+                                    );
+                                    
+                                    let updatedGroupings = [...prev.groupings];
+                                    if (isChecked) {
+                                      const existingGrouping = prev.groupings.find((g: any) => g.field === col.header);
+                                      if (!existingGrouping && col.header) {
+                                        updatedGroupings = [...prev.groupings, {
+                                          id: `group-auto-${col.id}`,
+                                          field: col.header,
+                                          showHeader: true
+                                        }];
+                                      }
+                                    } else {
+                                      updatedGroupings = prev.groupings.filter((g: any) => g.field !== col.header);
                                     }
-                                  } else {
-                                    const updatedGroupings = formData.groupings.filter((g: any) => g.field !== col.header);
-                                    handleInputChange("groupings", updatedGroupings);
-                                  }
+                                    
+                                    return {
+                                      ...prev,
+                                      columns: updatedColumns,
+                                      groupings: updatedGroupings
+                                    };
+                                  });
                                 }}
                               />
                               <label
