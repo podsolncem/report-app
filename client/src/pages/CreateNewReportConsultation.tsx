@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -410,6 +410,82 @@ export default function CreateNewReportConsultation() {
     }
   };
 
+  const handleFillSampleData = () => {
+    const sampleColumns = [
+      { id: "col-1", header: "Employee ID", sample: "EMP-001", description: "Unique employee identifier", alignment: "Left" },
+      { id: "col-2", header: "Full Name", sample: "John Smith", description: "Employee full name from HR system", alignment: "Left" },
+      { id: "col-3", header: "Department", sample: "Finance", description: "Department code or name", alignment: "Left" },
+      { id: "col-4", header: "Hire Date", sample: "15.03.2020", description: "Date when employee was hired", alignment: "Center" },
+      { id: "col-5", header: "Salary", sample: "85,500.00", description: "Monthly gross salary in local currency", alignment: "Right" },
+      { id: "col-6", header: "Status", sample: "Active", description: "Current employment status", alignment: "Center" }
+    ];
+
+    const sampleFilters = [
+      { id: "filter-1", name: "Date From", sample: "01.01.2024", required: true, defaultValue: "First day of current month" },
+      { id: "filter-2", name: "Date To", sample: "31.12.2024", required: true, defaultValue: "Last day of current month" },
+      { id: "filter-3", name: "Department", sample: "All Departments", required: false, defaultValue: "All" },
+      { id: "filter-4", name: "Employee Status", sample: "Active", required: false, defaultValue: "Active" }
+    ];
+
+    const sampleHeaderInfo = [
+      { id: "info-1", label: "Report generated:", value: "DD.MM.YYYY HH:MI" },
+      { id: "info-2", label: "User:", value: "CurrentUser" },
+      { id: "info-3", label: "Period:", value: "DateFrom - DateTo" }
+    ];
+
+    const sampleSignatures = [
+      { id: "sig-1", label: "Prepared by" },
+      { id: "sig-2", label: "Approved by" }
+    ];
+
+    setFormData(prev => ({
+      ...prev,
+      reportName: "Monthly Employee Report",
+      reportDescription: "Comprehensive monthly report showing all employees with their department assignments, hire dates, and current salary information.",
+      language: "English",
+      orientation: "Landscape",
+      pageFormat: "A4",
+      reportFormats: ["PDF", "Excel"],
+      columns: sampleColumns,
+      filters: sampleFilters,
+      headerInfo: sampleHeaderInfo,
+      signatures: sampleSignatures,
+      hasTotals: true,
+      totalsPlacement: "bottom",
+      showPageNumber: true,
+      pageNumberFormat: "Page N of M",
+      pageNumberAlignment: "right",
+      showTimestamp: true,
+      timestampFormat: "DD-MM-YYYY HH:MI",
+      repeatHeaderRow: true,
+      fontFamily: "Arial",
+      fontSizeTitle: "14",
+      fontSizeColumns: "10",
+      fontSizeDetails: "8",
+      thousandsSeparator: "space",
+      decimalSeparator: "comma",
+      decimalPlaces: "2",
+      dateFormat: "DD.MM.YYYY",
+      timeFormat: "HH24:MI:SS",
+      marginTop: "15",
+      marginLeft: "20",
+      marginRight: "15",
+      marginBottom: "15",
+      deliveryChannels: workplaceOptions.slice(0, 2),
+      contactName: "John Doe",
+      contactEmail: "john.doe@company.com",
+      contactPhone: "+1 234 567 8900",
+      firstPageNotes: "This report contains confidential employee information.",
+      lastPageNotes: "End of report. For questions contact HR department.",
+      layoutDescription: "Standard employee listing with summary totals at the bottom of each page."
+    }));
+
+    toast({
+      title: "Sample Data Loaded",
+      description: "All fields have been populated with sample data.",
+    });
+  };
+
   const renderStep1 = () => (
     <QuestionCard
       question=""
@@ -431,16 +507,28 @@ export default function CreateNewReportConsultation() {
             <div className="lg:sticky lg:top-4 lg:self-start">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-base font-semibold text-foreground">Live Preview</h4>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleDownloadTechnicalDescription}
-                  className="text-xs h-8"
-                >
-                  <FileDown className="w-3.5 h-3.5 mr-1.5" />
-                  Download Technical Description
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleFillSampleData}
+                    className="text-xs h-8 border-dashed border-amber-400 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                    Fill Sample Data
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleDownloadTechnicalDescription}
+                    className="text-xs h-8"
+                  >
+                    <FileDown className="w-3.5 h-3.5 mr-1.5" />
+                    Download Technical Description
+                  </Button>
+                </div>
               </div>
               <ReportPreview
                 reportName={formData.reportName}
