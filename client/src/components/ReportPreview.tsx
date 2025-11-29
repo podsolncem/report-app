@@ -261,12 +261,6 @@ export default function ReportPreview({
       <div className="space-y-2">
         <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide">Report template form (mockup)</h4>
         <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
-      {/* Margin indicator */}
-      <div className="bg-gray-100 text-center py-1 border-b border-gray-200">
-        <span className="text-[10px] text-gray-400">
-          Margins: T:{marginTop}mm L:{marginLeft}mm R:{marginRight}mm B:{marginBottom}mm
-        </span>
-      </div>
       <div style={{ 
         paddingTop: `${parseInt(marginTop) * 1.5}px`,
         paddingLeft: `${parseInt(marginLeft) * 1.5}px`,
