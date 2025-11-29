@@ -659,6 +659,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-blue-500" />
                   Report Definition
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({formData.reportName || "Untitled"})
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -697,6 +700,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-emerald-500" />
                   Report Header
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({formData.headerInfo.length} info lines)
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -786,6 +792,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Filter className="w-4 h-4 text-amber-500" />
                   Report Filters
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({formData.filters.length} filters)
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -878,6 +887,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-indigo-500" />
                   Report Columns
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({formData.columns.length} columns)
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -996,6 +1008,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-orange-500" />
                   Report Totals
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({formData.hasTotals ? formData.totalsPlacement : "Off"})
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1047,6 +1062,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-purple-500" />
                   Report Signatures
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({formData.signatures.length} signatures)
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1135,6 +1153,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-teal-500" />
                   Report Footer
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({[formData.showPageNumber ? "Page#" : "", formData.showTimestamp ? "Timestamp" : ""].filter(Boolean).join(", ") || "None"})
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1227,6 +1248,9 @@ export default function CreateNewReportConsultation() {
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-rose-500" />
                   Report Misc
+                  <span className="text-xs font-normal text-gray-400 ml-2">
+                    ({formData.fontFamily}, {formData.dateFormat})
+                  </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
