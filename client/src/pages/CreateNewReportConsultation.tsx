@@ -84,6 +84,12 @@ export default function CreateNewReportConsultation() {
     layoutDescription: "",
     layoutFile: null,
     
+    // Report Footer Info
+    reportGeneratedLabel: "Report generated:",
+    reportGeneratedFormat: "DD.MM.YYYY",
+    userLabel: "User:",
+    userValue: "UserCode",
+    
     // Delivery channels
     deliveryChannels: [],
     
@@ -317,6 +323,10 @@ export default function CreateNewReportConsultation() {
               hasTotals={formData.hasTotals}
               logoFile={formData.logoFile}
               orientation={formData.orientation}
+              reportGeneratedLabel={formData.reportGeneratedLabel}
+              reportGeneratedFormat={formData.reportGeneratedFormat}
+              userLabel={formData.userLabel}
+              userValue={formData.userValue}
             />
           </div>
 
@@ -443,6 +453,52 @@ export default function CreateNewReportConsultation() {
                       <p className="text-xs text-gray-400 mt-1">Click "Add Filter" to define report parameters</p>
                     </div>
                   )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Report Footer Info Section */}
+            <AccordionItem value="footerInfo">
+              <AccordionTrigger className="text-base font-semibold">
+                Report Info (Header Right)
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <p className="text-sm text-gray-500 mb-4">
+                  Configure the information displayed in the top-right corner of the report header.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">Generated Label</label>
+                    <Input
+                      placeholder="Report generated:"
+                      value={formData.reportGeneratedLabel}
+                      onChange={(e) => handleInputChange("reportGeneratedLabel", e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">Date Format</label>
+                    <Input
+                      placeholder="DD.MM.YYYY"
+                      value={formData.reportGeneratedFormat}
+                      onChange={(e) => handleInputChange("reportGeneratedFormat", e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">User Label</label>
+                    <Input
+                      placeholder="User:"
+                      value={formData.userLabel}
+                      onChange={(e) => handleInputChange("userLabel", e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">User Value</label>
+                    <Input
+                      placeholder="UserCode"
+                      value={formData.userValue}
+                      onChange={(e) => handleInputChange("userValue", e.target.value)}
+                    />
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>

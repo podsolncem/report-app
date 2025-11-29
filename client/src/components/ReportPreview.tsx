@@ -21,6 +21,10 @@ interface ReportPreviewProps {
   hasTotals: boolean;
   logoFile?: File | null;
   orientation?: string;
+  reportGeneratedLabel?: string;
+  reportGeneratedFormat?: string;
+  userLabel?: string;
+  userValue?: string;
 }
 
 export default function ReportPreview({
@@ -29,7 +33,11 @@ export default function ReportPreview({
   filters = [],
   hasTotals,
   logoFile,
-  orientation = "portrait"
+  orientation = "portrait",
+  reportGeneratedLabel = "Report generated:",
+  reportGeneratedFormat = "DD.MM.YYYY",
+  userLabel = "User:",
+  userValue = "UserCode"
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -91,8 +99,8 @@ export default function ReportPreview({
           
           {/* Right side info */}
           <div className="text-right text-sm text-gray-500 flex-shrink-0">
-            <div>Report generated: DD.MM.YYYY</div>
-            <div>User: UserCode</div>
+            <div>{reportGeneratedLabel} {reportGeneratedFormat}</div>
+            <div>{userLabel} {userValue}</div>
           </div>
         </div>
         
