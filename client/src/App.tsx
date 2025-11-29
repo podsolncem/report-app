@@ -24,11 +24,21 @@ function Router() {
   );
 }
 
+function DevIndicator() {
+  if (import.meta.env.PROD) return null;
+  return (
+    <div className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs text-center py-1 border-b border-gray-200 dark:border-gray-700">
+      Development Mode
+    </div>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BundleProvider>
         <TooltipProvider>
+          <DevIndicator />
           <ConsultationHeader />
           <Router />
           <StatusFooter />
