@@ -219,23 +219,29 @@ export default function CreateNewReportConsultation() {
 
   // Header Info management functions
   const addHeaderInfo = () => {
+    if (formData.headerInfo.length >= 4) return;
     const newInfo = {
       id: `info-${Date.now()}`,
       label: "",
       value: ""
     };
-    handleInputChange("headerInfo", [...formData.headerInfo, newInfo]);
+    setFormData(prev => ({ ...prev, headerInfo: [...prev.headerInfo, newInfo] }));
   };
 
   const updateHeaderInfo = (id: string, field: string, value: string) => {
-    const updated = formData.headerInfo.map((info: any) => 
-      info.id === id ? { ...info, [field]: value } : info
-    );
-    handleInputChange("headerInfo", updated);
+    setFormData(prev => ({
+      ...prev,
+      headerInfo: prev.headerInfo.map((info: any) => 
+        info.id === id ? { ...info, [field]: value } : info
+      )
+    }));
   };
 
   const removeHeaderInfo = (id: string) => {
-    handleInputChange("headerInfo", formData.headerInfo.filter((info: any) => info.id !== id));
+    setFormData(prev => ({
+      ...prev,
+      headerInfo: prev.headerInfo.filter((info: any) => info.id !== id)
+    }));
   };
 
   // Signature management functions
@@ -439,10 +445,11 @@ export default function CreateNewReportConsultation() {
                       variant="default"
                       size="sm"
                       onClick={addHeaderInfo}
-                      className="bg-emerald-600 hover:bg-emerald-700"
+                      disabled={formData.headerInfo.length >= 4}
+                      className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50"
                     >
                       <Plus className="w-4 h-4 mr-1" />
-                      Add Info
+                      Add Info {formData.headerInfo.length}/4
                     </Button>
                   </div>
                   
