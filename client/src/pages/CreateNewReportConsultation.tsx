@@ -69,11 +69,9 @@ export default function CreateNewReportConsultation() {
     firstPageNotes: "",
     lastPageNotes: "",
     
-    // Language Settings
+    // Report Language
     language: "English",
     specifyLanguage: "",
-    enableDualLanguage: false,
-    secondaryLanguage: "",
     
     // Page Template fields
     orientation: "Portrait",
@@ -864,16 +862,16 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            {/* Language Settings Section */}
+            {/* Report Language Section */}
             <AccordionItem value="language">
               <AccordionTrigger className="text-base font-semibold">
-                Language Settings
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-sky-500" />
+                  Report Language
+                </div>
               </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-gray-700">
-                    Primary Language
-                  </label>
+              <AccordionContent className="pt-4">
+                <div className="p-4 border rounded-xl bg-gradient-to-br from-sky-50 to-white shadow-sm space-y-3">
                   <RadioGroup
                     value={formData.language}
                     onValueChange={handleLanguageChange}
@@ -894,7 +892,7 @@ export default function CreateNewReportConsultation() {
                   </RadioGroup>
 
                   {formData.language === "Other" && (
-                    <div className="ml-6 space-y-2">
+                    <div className="ml-6 space-y-2 pt-2">
                       <label htmlFor="specifyLanguage" className="text-sm font-medium text-gray-700">
                         Specify language <span className="text-red-500">*</span>
                       </label>
@@ -903,37 +901,8 @@ export default function CreateNewReportConsultation() {
                         placeholder="Enter language name"
                         value={formData.specifyLanguage}
                         onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
+                        className="h-9"
                       />
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="enableDualLanguage"
-                      checked={formData.enableDualLanguage}
-                      onCheckedChange={(checked) => handleInputChange("enableDualLanguage", checked)}
-                    />
-                    <Label htmlFor="enableDualLanguage" className="font-normal cursor-pointer">
-                      Enable dual-language support
-                    </Label>
-                  </div>
-                  
-                  {formData.enableDualLanguage && (
-                    <div className="ml-6 space-y-2">
-                      <label htmlFor="secondaryLanguage" className="text-sm font-medium text-gray-700">
-                        Secondary Language
-                      </label>
-                      <Input
-                        id="secondaryLanguage"
-                        placeholder="Enter secondary language name"
-                        value={formData.secondaryLanguage}
-                        onChange={(e) => handleInputChange("secondaryLanguage", e.target.value)}
-                      />
-                      <p className="text-xs text-gray-500">
-                        Headers and labels will be displayed in both languages
-                      </p>
                     </div>
                   )}
                 </div>
