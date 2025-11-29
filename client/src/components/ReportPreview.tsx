@@ -313,7 +313,7 @@ export default function ReportPreview({
             
             {/* Title and Info */}
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-primary truncate" style={{ fontSize: `${fontSizeTitle}pt` }}>
+              <h3 className="font-bold text-foreground truncate" style={{ fontSize: `${fontSizeTitle}pt` }}>
                 {reportName || "Report Title"}
               </h3>
               <div className="text-muted-foreground mt-1 space-y-0.5" style={{ fontSize: `${fontSizeDetails}pt` }}>
