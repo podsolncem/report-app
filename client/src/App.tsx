@@ -5,7 +5,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BundleProvider } from "@/contexts/BundleContext";
 import ConsultationHeader from "@/components/ConsultationHeader";
-import StatusFooter from "@/components/StatusFooter";
 import Home from "@/pages/Home";
 import Consultation from "@/pages/Consultation";
 import ModifyReportConsultation from "@/pages/ModifyReportConsultation";
@@ -31,7 +30,6 @@ function App() {
         <TooltipProvider>
           <ConsultationHeader />
           <Router />
-          <StatusFooter />
           <Toaster />
         </TooltipProvider>
       </BundleProvider>

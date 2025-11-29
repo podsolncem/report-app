@@ -1,17 +1,26 @@
 import { useRef } from "react";
 import { useLocation } from "wouter";
 import ThemeToggle from "./ThemeToggle";
-import { FileText, Home, Upload } from "lucide-react";
+import { FileText, Home, Upload, X, CheckCircle2 } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useBundle } from "@/contexts/BundleContext";
 
 export default function ConsultationHeader() {
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const { toast } = useToast();
-  const { bundle } = useBundle();
+  const { bundle, setBundle, selectedReportId } = useBundle();
   const jsonImportRef = useRef<HTMLInputElement>(null);
+  const isHomePage = location === "/";
+
+  const handleClearBundle = () => {
+    setBundle(null);
+  };
+
+  const selectedReport = selectedReportId 
+    ? bundle?.reports.find(r => r.report_id === selectedReportId)
+    : null;
 
   const handleJsonImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -90,6 +99,23 @@ export default function ConsultationHeader() {
               </div>
             </div>
             <div className="flex items-center gap-3">
+              {bundle && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 dark:bg-primary/20 rounded-md border border-primary/20">
+                  <CheckCircle2 className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium text-primary">
+                    {selectedReport ? selectedReport.report_name : bundle.bundle_name}
+                  </span>
+                  {isHomePage && (
+                    <button
+                      onClick={handleClearBundle}
+                      className="ml-1 p-0.5 hover:bg-primary/20 rounded text-primary/70 hover:text-primary"
+                      title="Clear Bundle"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
               <input
                 type="file"
                 ref={jsonImportRef}
