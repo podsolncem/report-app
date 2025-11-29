@@ -133,8 +133,9 @@ export default function CreateNewReportConsultation() {
     contactEmail: "",
     contactPhone: "",
     
-    // Supportive Documentation
-    supportiveDocuments: [] as Array<{
+    // Supportive Documentation (stores actual File objects for embedding)
+    supportiveDocuments: [] as File[],
+    supportiveDocsMetadata: [] as Array<{
       id: string;
       name: string;
       size: number;
@@ -1588,8 +1589,8 @@ export default function CreateNewReportConsultation() {
                   <Upload className="w-4 h-4 text-rose-500" />
                   Supportive Documentation
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
-                    {formData.supportiveDocuments.length > 0 
-                      ? `${formData.supportiveDocuments.length} file(s) uploaded`
+                    {formData.supportiveDocsMetadata.length > 0 
+                      ? `${formData.supportiveDocsMetadata.length} file(s) uploaded`
                       : "No files uploaded"}
                   </span>
                 </div>
@@ -1609,7 +1610,7 @@ export default function CreateNewReportConsultation() {
                       accept=".xlsx,.xls,.doc,.docx,.xml,.pdf,.txt,.csv"
                       onChange={(e) => {
                         const files = Array.from(e.target.files || []);
-                        const newDocs = files.map(file => ({
+                        const newMetadata = files.map(file => ({
                           id: `doc-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
                           name: file.name,
                           size: file.size,
@@ -1617,7 +1618,11 @@ export default function CreateNewReportConsultation() {
                         }));
                         handleInputChange("supportiveDocuments", [
                           ...formData.supportiveDocuments,
-                          ...newDocs
+                          ...files
+                        ]);
+                        handleInputChange("supportiveDocsMetadata", [
+                          ...formData.supportiveDocsMetadata,
+                          ...newMetadata
                         ]);
                         e.target.value = '';
                       }}
@@ -1634,11 +1639,11 @@ export default function CreateNewReportConsultation() {
                     </label>
                   </div>
                   
-                  {formData.supportiveDocuments.length > 0 && (
+                  {formData.supportiveDocsMetadata.length > 0 && (
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-muted-foreground">Uploaded Files</label>
                       <div className="space-y-2">
-                        {formData.supportiveDocuments.map((doc: any) => (
+                        {formData.supportiveDocsMetadata.map((doc: any, index: number) => (
                           <div key={doc.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 bg-destructive/10 rounded flex items-center justify-center">
@@ -1655,10 +1660,10 @@ export default function CreateNewReportConsultation() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                handleInputChange(
-                                  "supportiveDocuments",
-                                  formData.supportiveDocuments.filter((d: any) => d.id !== doc.id)
-                                );
+                                const newMetadata = formData.supportiveDocsMetadata.filter((d: any) => d.id !== doc.id);
+                                const newFiles = formData.supportiveDocuments.filter((_: File, i: number) => i !== index);
+                                handleInputChange("supportiveDocsMetadata", newMetadata);
+                                handleInputChange("supportiveDocuments", newFiles);
                               }}
                               className="text-muted-foreground/70 hover:text-red-500"
                             >

@@ -4,14 +4,18 @@ interface ReportFormData {
   language?: string;
   specifyLanguage?: string;
   layout?: string;
+  orientation?: string;
   pageFormat?: string;
   reportFormats?: string[];
   deliveryChannels?: string[];
-  columns?: Array<{ id: string; header: string; sample: string; alignment: string }>;
+  columns?: Array<{ id: string; header: string; sample: string; description?: string; alignment: string }>;
   filters?: Array<{ id: string; name: string; sample: string; required: boolean; defaultValue: string }>;
   hasTotals?: boolean;
+  totalsPlacement?: string;
   headerInfo?: Array<{ id: string; label: string; value: string }>;
   signatures?: Array<{ id: string; label: string }>;
+  signaturesOnEachPage?: boolean;
+  repeatHeaderRow?: boolean;
   showPageNumber?: boolean;
   pageNumberFormat?: string;
   pageNumberAlignment?: string;
@@ -20,6 +24,9 @@ interface ReportFormData {
   csvDelimiter?: string;
   thousandsSeparator?: string;
   decimalSeparator?: string;
+  decimalPlaces?: string;
+  dateFormat?: string;
+  timeFormat?: string;
   fontFamily?: string;
   fontSizeTitle?: string;
   fontSizeColumns?: string;
@@ -30,6 +37,13 @@ interface ReportFormData {
   marginBottom?: string;
   logoFile?: File | null;
   supportiveDocuments?: File[];
+  firstPageNotes?: string;
+  lastPageNotes?: string;
+  layoutDescription?: string;
+  layoutFile?: File | null;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
   [key: string]: any;
 }
 
@@ -325,18 +339,18 @@ export async function generateTechnicalDescriptionHTML(
       <div class="info-value">${escapeHtml(language)}</div>
     </div>
     <div class="info-item">
-      <div class="info-label">Page Layout</div>
-      <div class="info-value">${escapeHtml(formData.layout)} / ${escapeHtml(formData.pageFormat)}</div>
+      <div class="info-label">Orientation</div>
+      <div class="info-value">${escapeHtml(formData.orientation || formData.layout)}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Page Format</div>
+      <div class="info-value">${escapeHtml(formData.pageFormat)}</div>
     </div>
     <div class="info-item">
       <div class="info-label">Output Formats</div>
       <div class="info-value">
         ${reportFormats.map(f => `<span class="badge badge-primary">${escapeHtml(f)}</span>`).join(' ') || '<em>None selected</em>'}
       </div>
-    </div>
-    <div class="info-item">
-      <div class="info-label">Font</div>
-      <div class="info-value">${escapeHtml(formData.fontFamily)} (Title: ${formData.fontSizeTitle}pt, Columns: ${formData.fontSizeColumns}pt, Details: ${formData.fontSizeDetails}pt)</div>
     </div>
   </div>
 
@@ -345,6 +359,22 @@ export async function generateTechnicalDescriptionHTML(
     <strong>CSV Mode:</strong> Only columns will be exported. Delimiter: ${formatSeparator(formData.csvDelimiter)}
   </div>
   ` : ''}
+
+  <h3>Typography</h3>
+  <table>
+    <tr>
+      <th>Font Family</th>
+      <th>Title Size</th>
+      <th>Columns Size</th>
+      <th>Details Size</th>
+    </tr>
+    <tr>
+      <td>${escapeHtml(formData.fontFamily)}</td>
+      <td>${formData.fontSizeTitle} pt</td>
+      <td>${formData.fontSizeColumns} pt</td>
+      <td>${formData.fontSizeDetails} pt</td>
+    </tr>
+  </table>
 
   <h3>Page Margins</h3>
   <table>
@@ -359,17 +389,35 @@ export async function generateTechnicalDescriptionHTML(
     </tr>
   </table>
 
-  <h3>Number Formatting</h3>
+  <h3>Number & Date Formatting</h3>
   <table>
     <tr>
       <th>Thousands Separator</th>
       <th>Decimal Separator</th>
+      <th>Decimal Places</th>
+      <th>Date Format</th>
+      <th>Time Format</th>
     </tr>
     <tr>
       <td>${formatSeparator(formData.thousandsSeparator)}</td>
       <td>${formatSeparator(formData.decimalSeparator)}</td>
+      <td>${formData.decimalPlaces || '2'}</td>
+      <td>${escapeHtml(formData.dateFormat || 'DD.MM.YYYY')}</td>
+      <td>${escapeHtml(formData.timeFormat || 'HH24:MI:SS')}</td>
     </tr>
   </table>
+  
+  <h3>Page Options</h3>
+  <div class="section-grid">
+    <div class="info-item">
+      <div class="info-label">Repeat Header Row</div>
+      <div class="info-value">${formData.repeatHeaderRow ? 'Yes' : 'No'}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Signatures on Each Page</div>
+      <div class="info-value">${formData.signaturesOnEachPage ? 'Yes' : 'No'}</div>
+    </div>
+  </div>
 
   <h2>2. Delivery Channels</h2>
   ${deliveryChannels.length > 0 ? `
@@ -446,6 +494,7 @@ export async function generateTechnicalDescriptionHTML(
       <th>#</th>
       <th>Header</th>
       <th>Sample Data</th>
+      <th>Description</th>
       <th>Alignment</th>
     </tr>
     ${columns.map((col, i) => `
@@ -453,6 +502,7 @@ export async function generateTechnicalDescriptionHTML(
       <td>${i + 1}</td>
       <td>${escapeHtml(col.header || '-')}</td>
       <td>${escapeHtml(col.sample || '-')}</td>
+      <td>${escapeHtml((col as any).description || '-')}</td>
       <td>${escapeHtml(col.alignment || 'Left')}</td>
     </tr>
     `).join('')}
@@ -462,7 +512,18 @@ export async function generateTechnicalDescriptionHTML(
   `}
 
   <h3>Totals Row</h3>
-  <p><strong>Show totals:</strong> ${formData.hasTotals ? 'Yes' : 'No'}</p>
+  <div class="section-grid">
+    <div class="info-item">
+      <div class="info-label">Show Totals</div>
+      <div class="info-value">${formData.hasTotals ? 'Yes' : 'No'}</div>
+    </div>
+    ${formData.hasTotals ? `
+    <div class="info-item">
+      <div class="info-label">Totals Placement</div>
+      <div class="info-value">${escapeHtml(formData.totalsPlacement || 'Bottom')}</div>
+    </div>
+    ` : ''}
+  </div>
 
   <h2>6. Report Signatures</h2>
   ${signatures.length > 0 ? `
@@ -554,8 +615,25 @@ export async function generateTechnicalDescriptionHTML(
     ` : ''}
   </div>
 
+  ${formData.firstPageNotes || formData.lastPageNotes ? `
+  <h2>9. Page Notes</h2>
+  ${formData.firstPageNotes ? `
+  <h3>First Page Notes</h3>
+  <p>${escapeHtml(formData.firstPageNotes)}</p>
+  ` : ''}
+  ${formData.lastPageNotes ? `
+  <h3>Last Page Notes</h3>
+  <p>${escapeHtml(formData.lastPageNotes)}</p>
+  ` : ''}
+  ` : ''}
+
+  ${formData.layoutDescription ? `
+  <h2>10. Layout Description</h2>
+  <p>${escapeHtml(formData.layoutDescription)}</p>
+  ` : ''}
+
   ${embeddedDocuments.length > 0 ? `
-  <h2>9. Supportive Documentation</h2>
+  <h2>11. Supportive Documentation</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">Click on a file to download it:</p>
   <div style="display: grid; gap: 8px;">
     ${embeddedDocuments.map(doc => `
@@ -575,6 +653,30 @@ export async function generateTechnicalDescriptionHTML(
       <div style="color: #5CD892; font-size: 0.85em; font-weight: 500;">Download</div>
     </a>
     `).join('')}
+  </div>
+  ` : ''}
+
+  ${formData.contactName || formData.contactEmail || formData.contactPhone ? `
+  <h2>12. Contact Information</h2>
+  <div class="section-grid">
+    ${formData.contactName ? `
+    <div class="info-item">
+      <div class="info-label">Contact Name</div>
+      <div class="info-value">${escapeHtml(formData.contactName)}</div>
+    </div>
+    ` : ''}
+    ${formData.contactEmail ? `
+    <div class="info-item">
+      <div class="info-label">Email</div>
+      <div class="info-value">${escapeHtml(formData.contactEmail)}</div>
+    </div>
+    ` : ''}
+    ${formData.contactPhone ? `
+    <div class="info-item">
+      <div class="info-label">Phone</div>
+      <div class="info-value">${escapeHtml(formData.contactPhone)}</div>
+    </div>
+    ` : ''}
   </div>
   ` : ''}
 
