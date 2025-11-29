@@ -352,24 +352,30 @@ export default function CreateNewReportConsultation() {
 
           <Accordion type="multiple" defaultValue={["identity", "columns", "content", "totals", "language"]} className="w-full">
             
-            {/* Report Identity Section */}
+            {/* Report Definition Section */}
             <AccordionItem value="identity">
               <AccordionTrigger className="text-base font-semibold">
-                Report Identity
-              </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
-                <div className="space-y-2">
-                  <label htmlFor="reportName" className="text-sm font-medium text-gray-700">
-                    Report Title <span className="text-red-500">*</span>
-                  </label>
-                  <Input
-                    id="reportName"
-                    placeholder="Enter the report title"
-                    value={formData.reportName}
-                    onChange={(e) => handleInputChange("reportName", e.target.value)}
-                  />
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-blue-500" />
+                  Report Definition
                 </div>
-                
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-4">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-50 to-white shadow-sm space-y-3">
+                    <div className="space-y-2">
+                      <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                        Report Title <span className="text-red-500">*</span>
+                      </label>
+                      <Input
+                        placeholder="Enter the report title"
+                        value={formData.reportName}
+                        onChange={(e) => handleInputChange("reportName", e.target.value)}
+                        className="h-9"
+                      />
+                    </div>
+                  </div>
+                </div>
               </AccordionContent>
             </AccordionItem>
 
@@ -553,12 +559,12 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            {/* Column Definition Section - Combined Structure and Content */}
+            {/* Report Columns Section */}
             <AccordionItem value="columns">
               <AccordionTrigger className="text-base font-semibold">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-indigo-500" />
-                  Column Definition
+                  Report Columns
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
