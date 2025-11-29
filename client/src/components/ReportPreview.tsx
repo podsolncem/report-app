@@ -186,7 +186,7 @@ export default function ReportPreview({
             </div>
           </div>
         ) : (
-          <div className="border-2 border-primary/30 rounded-lg bg-card shadow-lg overflow-hidden">
+          <div className="border-2 border-primary/30 rounded-lg bg-white dark:bg-zinc-900 shadow-lg overflow-hidden">
           {/* Form Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-muted border-b border-border">
             <span className="text-sm font-medium text-foreground">Query central report</span>
@@ -194,7 +194,7 @@ export default function ReportPreview({
           </div>
           
           {/* Form Body */}
-          <div className="p-4 space-y-3 bg-card">
+          <div className="p-4 space-y-3 bg-white dark:bg-zinc-900">
             {/* Report Name Row */}
             <div className="grid grid-cols-[120px_1fr] gap-3 items-center">
               <label className="text-xs text-muted-foreground text-right">Report name</label>
@@ -216,19 +216,19 @@ export default function ReportPreview({
                     {/* Determine input type based on sample value */}
                     {filter.sample?.toLowerCase().includes("date") || 
                      filter.sample?.match(/\d{2}[.\-\/]\d{2}[.\-\/]\d{4}/) ? (
-                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-card text-xs text-muted-foreground flex items-center justify-between">
+                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-white dark:bg-zinc-800 text-xs text-muted-foreground flex items-center justify-between">
                         <span>{filter.defaultValue || filter.sample || "DD.MM.YYYY"}</span>
                         <Calendar className="w-3 h-3 text-muted-foreground" />
                       </div>
                     ) : filter.sample?.toLowerCase().includes("select") ||
                        filter.sample?.toLowerCase().includes("all") ||
                        filter.sample?.toLowerCase().includes("dropdown") ? (
-                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-card text-xs text-muted-foreground flex items-center justify-between">
+                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-white dark:bg-zinc-800 text-xs text-muted-foreground flex items-center justify-between">
                         <span>{filter.defaultValue || filter.sample || "Select..."}</span>
                         <ChevronDown className="w-3 h-3 text-muted-foreground" />
                       </div>
                     ) : (
-                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-card text-xs text-muted-foreground flex items-center justify-between">
+                      <div className="h-8 px-3 py-1.5 border border-border rounded bg-white dark:bg-zinc-800 text-xs text-muted-foreground flex items-center justify-between">
                         <span>{filter.defaultValue || filter.sample || "Enter value..."}</span>
                         {!filter.sample && <ChevronDown className="w-3 h-3 text-muted-foreground" />}
                       </div>
@@ -260,7 +260,7 @@ export default function ReportPreview({
       {/* Report Template Form Mockup */}
       <div className="space-y-2">
         <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Report template form (mockup)</h4>
-        <div className="bg-card border-2 border-primary/30 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
+        <div className="bg-white dark:bg-zinc-900 border-2 border-primary/30 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
       <div style={{ 
         paddingTop: `${parseInt(marginTop) * 1.5}px`,
         paddingLeft: `${parseInt(marginLeft) * 1.5}px`,
@@ -364,7 +364,7 @@ export default function ReportPreview({
               </thead>
               <tbody>
                 {/* Sample Data Row */}
-                <tr className="bg-card">
+                <tr className="bg-white dark:bg-zinc-900">
                   {columns.map((col) => (
                     <td 
                       key={col.id} 
