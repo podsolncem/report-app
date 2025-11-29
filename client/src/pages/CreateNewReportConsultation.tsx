@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useLocation } from "wouter";
 import { AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -104,6 +104,41 @@ export default function CreateNewReportConsultation() {
   }
 
   const workplaceOptions = bundle.workplaces?.options || [];
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload an image file (PNG, JPG, etc.)",
+          variant: "destructive"
+        });
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Logo file must be less than 10MB",
+          variant: "destructive"
+        });
+        return;
+      }
+      handleInputChange("logoFile", file);
+      toast({
+        title: "Logo uploaded",
+        description: file.name
+      });
+    }
+  };
+
+  const removeLogo = () => {
+    handleInputChange("logoFile", null);
+    if (logoInputRef.current) {
+      logoInputRef.current.value = "";
+    }
+  };
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({
@@ -319,11 +354,45 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
+                {/* Hidden file input for logo */}
+                <input
+                  type="file"
+                  ref={logoInputRef}
+                  onChange={handleLogoUpload}
+                  accept="image/png,image/jpeg,image/jpg,image/svg+xml"
+                  className="hidden"
+                />
+                
                 {/* Preview at the top - full width */}
                 <div className="mb-6">
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="text-sm font-semibold text-gray-700">Live Preview</h4>
-                    <span className="text-xs text-gray-400">Updates as you define columns</span>
+                    <div className="flex items-center gap-2">
+                      {formData.logoFile ? (
+                        <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs">
+                          <span className="truncate max-w-[150px]">{formData.logoFile.name}</span>
+                          <button
+                            type="button"
+                            onClick={removeLogo}
+                            className="hover:text-red-600 transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => logoInputRef.current?.click()}
+                          className="text-xs h-8"
+                        >
+                          <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
+                          Add Logo
+                        </Button>
+                      )}
+                      <span className="text-xs text-gray-400">Updates as you define columns</span>
+                    </div>
                   </div>
                   <ReportPreview
                     reportName={formData.reportName}
