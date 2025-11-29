@@ -73,6 +73,10 @@ export default function CreateNewReportConsultation() {
     language: "English",
     specifyLanguage: "",
     
+    // Report Settings
+    layout: "Portrait",
+    pageFormat: "A4",
+    
     // Page Template fields
     orientation: "Portrait",
     repeatHeaderRow: false,
@@ -905,6 +909,65 @@ export default function CreateNewReportConsultation() {
                       />
                     </div>
                   )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Report Settings Section */}
+            <AccordionItem value="settings">
+              <AccordionTrigger className="text-base font-semibold">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-slate-500" />
+                  Report Settings
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="p-4 border rounded-xl bg-gradient-to-br from-slate-50 to-white shadow-sm space-y-4">
+                  {/* Layout */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-gray-500 block">Layout</label>
+                    <RadioGroup
+                      value={formData.layout}
+                      onValueChange={(value) => handleInputChange("layout", value)}
+                      className="flex gap-4"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Portrait" id="layoutPortrait" />
+                        <Label htmlFor="layoutPortrait" className="font-normal cursor-pointer">
+                          Portrait
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Landscape" id="layoutLandscape" />
+                        <Label htmlFor="layoutLandscape" className="font-normal cursor-pointer">
+                          Landscape
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+
+                  {/* Format */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-gray-500 block">Format</label>
+                    <RadioGroup
+                      value={formData.pageFormat}
+                      onValueChange={(value) => handleInputChange("pageFormat", value)}
+                      className="flex gap-4"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="A4" id="formatA4" />
+                        <Label htmlFor="formatA4" className="font-normal cursor-pointer">
+                          A4
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="A3" id="formatA3" />
+                        <Label htmlFor="formatA3" className="font-normal cursor-pointer">
+                          A3
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>
