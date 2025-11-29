@@ -377,7 +377,9 @@ export default function CreateNewReportConsultation() {
   const getAvailableChildColumns = (parentId: string) => {
     const parentIndex = formData.columns.findIndex((col: any) => col.id === parentId);
     if (parentIndex === -1) return [];
-    return formData.columns.slice(parentIndex + 1).filter((col: any) => !col.isMergeColumn);
+    const nextCol = formData.columns[parentIndex + 1];
+    if (!nextCol || nextCol.isMergeColumn) return [];
+    return [nextCol];
   };
 
   const removeColumn = (id: string) => {
@@ -495,7 +497,7 @@ export default function CreateNewReportConsultation() {
 
   const handleFillSampleData = () => {
     const sampleColumns = [
-      { id: "col-1", header: "Department", sample: "Finance", description: "Department code or name", alignment: "left", isMergeColumn: true, childColumns: ["col-2", "col-3", "col-4"] },
+      { id: "col-1", header: "Department", sample: "Finance", description: "Department code or name", alignment: "left", isMergeColumn: true, childColumns: ["col-2"] },
       { id: "col-2", header: "Employee ID", sample: "EMP-001", description: "Unique employee identifier", alignment: "left", isMergeColumn: false, childColumns: [] },
       { id: "col-3", header: "Full Name", sample: "John Smith", description: "Employee full name from HR system", alignment: "left", isMergeColumn: false, childColumns: [] },
       { id: "col-4", header: "Salary", sample: "85,500.00", description: "Monthly gross salary in local currency", alignment: "right", isMergeColumn: false, childColumns: [] },
