@@ -1286,6 +1286,7 @@ export default function CreateNewReportConsultation() {
                           handleInputChange("groupings", [...formData.groupings, newGrouping]);
                         }}
                         className="bg-cyan-600 hover:bg-cyan-700"
+                        disabled={formData.columns.length === 0}
                       >
                         <Plus className="w-4 h-4 mr-1" />
                         Add Group
@@ -1299,17 +1300,24 @@ export default function CreateNewReportConsultation() {
                             <span className="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-bold flex items-center justify-center flex-shrink-0">
                               {index + 1}
                             </span>
-                            <Input
-                              placeholder="Field name or formula"
+                            <Select
                               value={grp.field}
-                              onChange={(e) => {
+                              onValueChange={(value) => {
                                 const updated = formData.groupings.map((g: any) =>
-                                  g.id === grp.id ? { ...g, field: e.target.value } : g
+                                  g.id === grp.id ? { ...g, field: value } : g
                                 );
                                 handleInputChange("groupings", updated);
                               }}
-                              className="flex-1 h-9"
-                            />
+                            >
+                              <SelectTrigger className="flex-1 h-9">
+                                <SelectValue placeholder="Select column" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {formData.columns.map((col: any) => (
+                                  <SelectItem key={col.id} value={col.header || col.id}>{col.header || "Untitled"}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                             <div className="flex items-center space-x-2">
                               <Checkbox
                                 id={`showHeader-${grp.id}`}
@@ -1341,7 +1349,9 @@ export default function CreateNewReportConsultation() {
                       </div>
                     ) : (
                       <div className="text-center py-4 text-muted-foreground text-xs border border-dashed rounded-lg">
-                        No groupings defined. Data will be displayed as a flat list.
+                        {formData.columns.length === 0 
+                          ? "Add columns first to define groupings" 
+                          : "No groupings defined. Data will be displayed as a flat list."}
                       </div>
                     )}
                   </div>
@@ -1464,6 +1474,7 @@ export default function CreateNewReportConsultation() {
                           handleInputChange("sortingRules", [...formData.sortingRules, newSort]);
                         }}
                         className="bg-violet-600 hover:bg-violet-700"
+                        disabled={formData.columns.length === 0}
                       >
                         <Plus className="w-4 h-4 mr-1" />
                         Add Sort
@@ -1477,17 +1488,24 @@ export default function CreateNewReportConsultation() {
                             <span className="w-6 h-6 rounded-full bg-violet-500/20 text-violet-600 dark:text-violet-400 text-xs font-bold flex items-center justify-center flex-shrink-0">
                               {index + 1}
                             </span>
-                            <Input
-                              placeholder="Field name"
+                            <Select
                               value={sort.field}
-                              onChange={(e) => {
+                              onValueChange={(value) => {
                                 const updated = formData.sortingRules.map((s: any) =>
-                                  s.id === sort.id ? { ...s, field: e.target.value } : s
+                                  s.id === sort.id ? { ...s, field: value } : s
                                 );
                                 handleInputChange("sortingRules", updated);
                               }}
-                              className="flex-1 h-9"
-                            />
+                            >
+                              <SelectTrigger className="flex-1 h-9">
+                                <SelectValue placeholder="Select column" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {formData.columns.map((col: any) => (
+                                  <SelectItem key={col.id} value={col.header || col.id}>{col.header || "Untitled"}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                             <div className="flex items-center border rounded-lg overflow-hidden">
                               <button
                                 type="button"
@@ -1540,7 +1558,9 @@ export default function CreateNewReportConsultation() {
                       </div>
                     ) : (
                       <div className="text-center py-4 text-muted-foreground text-xs border border-dashed rounded-lg">
-                        No sorting rules defined. Default database order will be used.
+                        {formData.columns.length === 0 
+                          ? "Add columns first to define sorting rules" 
+                          : "No sorting rules defined. Default database order will be used."}
                       </div>
                     )}
                   </div>
