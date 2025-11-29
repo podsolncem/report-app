@@ -47,8 +47,9 @@ export default function ConsultationHeader() {
           return;
         }
         
-        // Navigate to create form with import flag
-        navigate('/consultation/create?import=true');
+        // Use window.location to force page reload with import flag
+        // This ensures the useEffect runs even if already on the page
+        window.location.href = '/consultation/create?import=true';
         
         toast({
           title: "JSON Ready",
