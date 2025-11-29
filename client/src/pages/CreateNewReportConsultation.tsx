@@ -10,8 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileText, ChevronDown, Calendar, Search, MoreVertical } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
+import { ArrowLeft, ArrowRight, Home as HomeIcon, Upload, Plus, Trash2, Eye, ImagePlus, X, Filter } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -462,6 +461,7 @@ export default function CreateNewReportConsultation() {
                 fontSizeTitle={formData.fontSizeTitle}
                 fontSizeColumns={formData.fontSizeColumns}
                 fontSizeDetails={formData.fontSizeDetails}
+                deliveryChannels={formData.deliveryChannels}
               />
               
               {/* Format, Delivery, Language & Settings Accordion */}
@@ -1484,96 +1484,7 @@ export default function CreateNewReportConsultation() {
         </TabsContent>
 
         <TabsContent value="layout" className="space-y-6">
-          <div className="space-y-6">
-            {/* Report Invocation Form Mockup */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-indigo-500" />
-                Report Invocation Form Preview
-              </h4>
-              <p className="text-xs text-gray-500">
-                This mockup shows how the report request form will appear based on your filters
-              </p>
-              
-              <div className="border rounded-lg bg-white shadow-sm">
-                {/* Form Header */}
-                <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b rounded-t-lg">
-                  <span className="text-sm font-medium text-gray-700">Query central report</span>
-                  <button className="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
-                </div>
-                
-                {/* Form Body */}
-                <div className="p-4 space-y-3">
-                  {/* Report Name Row */}
-                  <div className="grid grid-cols-[140px_1fr] gap-3 items-center">
-                    <label className="text-sm text-gray-600 text-right">Report name</label>
-                    <div className="relative">
-                      <div className="h-9 px-3 py-2 border rounded bg-gray-50 text-sm text-gray-700 flex items-center justify-between">
-                        <span className="truncate">{formData.reportName || "Report Name"}</span>
-                        <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Dynamic Filter Rows */}
-                  {formData.filters.length > 0 ? (
-                    formData.filters.map((filter: any) => (
-                      <div key={filter.id} className="grid grid-cols-[140px_1fr] gap-3 items-center">
-                        <label className="text-sm text-gray-600 text-right">
-                          {filter.name || "Parameter"}
-                          {filter.required && <span className="text-red-500 ml-0.5">*</span>}
-                        </label>
-                        <div className="relative">
-                          {/* Determine input type based on sample value */}
-                          {filter.sample?.toLowerCase().includes("date") || 
-                           filter.sample?.match(/\d{2}[.\-\/]\d{2}[.\-\/]\d{4}/) ? (
-                            <div className="h-9 px-3 py-2 border rounded bg-white text-sm text-gray-500 flex items-center justify-between">
-                              <span>{filter.defaultValue || filter.sample || "DD.MM.YYYY"}</span>
-                              <Calendar className="w-4 h-4 text-gray-400" />
-                            </div>
-                          ) : filter.sample?.toLowerCase().includes("select") ||
-                             filter.sample?.toLowerCase().includes("all") ||
-                             filter.sample?.toLowerCase().includes("dropdown") ? (
-                            <div className="h-9 px-3 py-2 border rounded bg-white text-sm text-gray-500 flex items-center justify-between">
-                              <span>{filter.defaultValue || filter.sample || "Select..."}</span>
-                              <ChevronDown className="w-4 h-4 text-gray-400" />
-                            </div>
-                          ) : (
-                            <div className="h-9 px-3 py-2 border rounded bg-white text-sm text-gray-500 flex items-center justify-between">
-                              <span>{filter.defaultValue || filter.sample || "Enter value..."}</span>
-                              {!filter.sample && <ChevronDown className="w-4 h-4 text-gray-400" />}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="py-6 text-center text-gray-400 text-sm border-2 border-dashed rounded-lg">
-                      <Filter className="w-5 h-5 mx-auto mb-2 opacity-50" />
-                      Add filters in "Report Filters" section to see them here
-                    </div>
-                  )}
-                </div>
-                
-                {/* Form Footer */}
-                <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-t rounded-b-lg">
-                  <div className="flex items-center gap-2">
-                    <button className="w-7 h-7 rounded border bg-white flex items-center justify-center text-gray-400 hover:bg-gray-100">
-                      <Search className="w-4 h-4" />
-                    </button>
-                    <button className="w-7 h-7 rounded border bg-white flex items-center justify-center text-gray-400 hover:bg-gray-100">
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
-                    Send report request
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            <Separator />
-
+          <div className="space-y-4">
             <div className="space-y-2">
               <label htmlFor="layoutDescription" className="text-sm font-medium text-gray-700">
                 Layout description

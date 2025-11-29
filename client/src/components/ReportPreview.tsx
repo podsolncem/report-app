@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Calendar, ChevronDown, Search, MoreVertical, Filter as FilterIcon, Info } from "lucide-react";
 
 interface Column {
   id: string;
@@ -12,6 +13,8 @@ interface Filter {
   id: string;
   name: string;
   sample: string;
+  required?: boolean;
+  defaultValue?: string;
 }
 
 interface HeaderInfo {
@@ -47,6 +50,7 @@ interface ReportPreviewProps {
   fontSizeTitle?: string;
   fontSizeColumns?: string;
   fontSizeDetails?: string;
+  deliveryChannels?: string[];
 }
 
 export default function ReportPreview({
@@ -73,7 +77,8 @@ export default function ReportPreview({
   fontFamily = "Arial",
   fontSizeTitle = "14",
   fontSizeColumns = "10",
-  fontSizeDetails = "8"
+  fontSizeDetails = "8",
+  deliveryChannels = []
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -151,8 +156,103 @@ export default function ReportPreview({
   const hasDecimalConflict = isCSVOnly && decimalChar && csvDelimiterChar === decimalChar;
   const hasConflict = hasThousandsConflict || hasDecimalConflict;
 
+  // Check if API is selected in delivery channels
+  const isAPIOnly = deliveryChannels.some(ch => ch.toLowerCase() === 'api');
+
   return (
-    <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
+    <div className="space-y-4">
+      {/* Report Invocation Form Mockup */}
+      {isAPIOnly ? (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="flex items-start gap-3">
+            <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-blue-800">API Delivery Selected</p>
+              <p className="text-xs text-blue-600 mt-1">
+                When using API delivery, the report invocation form is not generated. 
+                Reports will be requested programmatically via API calls.
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="border rounded-lg bg-white shadow-sm overflow-hidden">
+          {/* Form Header */}
+          <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b">
+            <span className="text-sm font-medium text-gray-700">Query central report</span>
+            <button className="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
+          </div>
+          
+          {/* Form Body */}
+          <div className="p-4 space-y-3">
+            {/* Report Name Row */}
+            <div className="grid grid-cols-[120px_1fr] gap-3 items-center">
+              <label className="text-xs text-gray-600 text-right">Report name</label>
+              <div className="h-8 px-3 py-1.5 border rounded bg-gray-50 text-xs text-gray-700 flex items-center justify-between">
+                <span className="truncate">{reportName || "Report Name"}</span>
+                <ChevronDown className="w-3 h-3 text-gray-400 flex-shrink-0" />
+              </div>
+            </div>
+            
+            {/* Dynamic Filter Rows */}
+            {filters.length > 0 ? (
+              filters.map((filter) => (
+                <div key={filter.id} className="grid grid-cols-[120px_1fr] gap-3 items-center">
+                  <label className="text-xs text-gray-600 text-right truncate">
+                    {filter.name || "Parameter"}
+                    {filter.required && <span className="text-red-500 ml-0.5">*</span>}
+                  </label>
+                  <div className="relative">
+                    {/* Determine input type based on sample value */}
+                    {filter.sample?.toLowerCase().includes("date") || 
+                     filter.sample?.match(/\d{2}[.\-\/]\d{2}[.\-\/]\d{4}/) ? (
+                      <div className="h-8 px-3 py-1.5 border rounded bg-white text-xs text-gray-500 flex items-center justify-between">
+                        <span>{filter.defaultValue || filter.sample || "DD.MM.YYYY"}</span>
+                        <Calendar className="w-3 h-3 text-gray-400" />
+                      </div>
+                    ) : filter.sample?.toLowerCase().includes("select") ||
+                       filter.sample?.toLowerCase().includes("all") ||
+                       filter.sample?.toLowerCase().includes("dropdown") ? (
+                      <div className="h-8 px-3 py-1.5 border rounded bg-white text-xs text-gray-500 flex items-center justify-between">
+                        <span>{filter.defaultValue || filter.sample || "Select..."}</span>
+                        <ChevronDown className="w-3 h-3 text-gray-400" />
+                      </div>
+                    ) : (
+                      <div className="h-8 px-3 py-1.5 border rounded bg-white text-xs text-gray-500 flex items-center justify-between">
+                        <span>{filter.defaultValue || filter.sample || "Enter value..."}</span>
+                        {!filter.sample && <ChevronDown className="w-3 h-3 text-gray-400" />}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="py-4 text-center text-gray-400 text-xs border border-dashed rounded">
+                <FilterIcon className="w-4 h-4 mx-auto mb-1 opacity-50" />
+                Add filters in "Report Filters" section
+              </div>
+            )}
+          </div>
+          
+          {/* Form Footer */}
+          <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-t">
+            <div className="flex items-center gap-1.5">
+              <button className="w-6 h-6 rounded border bg-white flex items-center justify-center text-gray-400 hover:bg-gray-100">
+                <Search className="w-3 h-3" />
+              </button>
+              <button className="w-6 h-6 rounded border bg-white flex items-center justify-center text-gray-400 hover:bg-gray-100">
+                <MoreVertical className="w-3 h-3" />
+              </button>
+            </div>
+            <button className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded">
+              Send report request
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Report Preview */}
+      <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
       <div className="p-4 md:p-6">
         {/* Header Section - replaced with CSV banner when CSV only */}
         {isCSVOnly ? (
@@ -353,6 +453,7 @@ export default function ReportPreview({
           </span>
         </div>
       </div>
+    </div>
     </div>
   );
 }
