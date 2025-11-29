@@ -345,7 +345,7 @@ export default function CreateNewReportConsultation() {
             {/* Left side - Live Preview */}
             <div className="lg:sticky lg:top-4 lg:self-start">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold text-gray-700">Live Preview</h4>
+                <h4 className="text-base font-semibold text-gray-700">Live Preview</h4>
                 <div className="flex items-center gap-2">
                   {formData.logoFile ? (
                     <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs">
@@ -387,9 +387,9 @@ export default function CreateNewReportConsultation() {
               <Accordion type="multiple" defaultValue={[]} className="w-full mt-4">
                 {/* Delivery Channels */}
                 <AccordionItem value="previewDelivery" className="border rounded-lg bg-gradient-to-br from-green-50 to-white mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
-                    <div className="flex items-center gap-1.5">
-                      <Eye className="w-3.5 h-3.5 text-green-500" />
+                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-green-500" />
                       Delivery Channels
                       <span className="text-xs font-normal text-gray-400 ml-2">
                         ({formData.deliveryChannels.length} selected)
@@ -417,9 +417,9 @@ export default function CreateNewReportConsultation() {
 
                 {/* Report Language */}
                 <AccordionItem value="previewLanguage" className="border rounded-lg bg-gradient-to-br from-sky-50 to-white mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
-                    <div className="flex items-center gap-1.5">
-                      <Eye className="w-3.5 h-3.5 text-sky-500" />
+                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-sky-500" />
                       Report Language
                       <span className="text-xs font-normal text-gray-400 ml-2">({formData.language === "Other" ? formData.specifyLanguage || "Other" : "English"})</span>
                     </div>
@@ -459,9 +459,9 @@ export default function CreateNewReportConsultation() {
 
                 {/* Report Settings */}
                 <AccordionItem value="previewSettings" className="border rounded-lg bg-gradient-to-br from-slate-50 to-white">
-                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
-                    <div className="flex items-center gap-1.5">
-                      <Eye className="w-3.5 h-3.5 text-slate-500" />
+                  <AccordionTrigger className="px-3 py-2 text-base font-semibold hover:no-underline">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-slate-500" />
                       Report Settings
                       <span className="text-xs font-normal text-gray-400 ml-2">({formData.layout}, {formData.pageFormat})</span>
                     </div>
