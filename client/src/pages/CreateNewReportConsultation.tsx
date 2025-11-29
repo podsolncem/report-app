@@ -36,7 +36,6 @@ export default function CreateNewReportConsultation() {
   const [formData, setFormData] = useState<Record<string, any>>({
     // Report Identity
     reportName: "",
-    reportDescription: "",
     
     // Filters
     filters: [] as Array<{
@@ -350,18 +349,6 @@ export default function CreateNewReportConsultation() {
                   />
                 </div>
                 
-                <div className="space-y-2">
-                  <label htmlFor="reportDescription" className="text-sm font-medium text-gray-700">
-                    Report Description
-                  </label>
-                  <Textarea
-                    id="reportDescription"
-                    placeholder="Describe the purpose and scope of this report"
-                    value={formData.reportDescription}
-                    onChange={(e) => handleInputChange("reportDescription", e.target.value)}
-                    rows={3}
-                  />
-                </div>
               </AccordionContent>
             </AccordionItem>
 
