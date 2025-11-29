@@ -318,145 +318,150 @@ export default function CreateNewReportConsultation() {
                   Column Definition
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
-                <p className="text-sm text-gray-500">
-                  Define your report columns with their data sources and formatting. See the live preview update as you build.
-                </p>
-                
-                {/* Two-column layout: Editor and Preview */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Left side: Column Editor */}
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                      <span>Column Editor</span>
-                      <span className="text-xs font-normal text-gray-400">({formData.columns.length} columns)</span>
+              <AccordionContent className="pt-4">
+                {/* Preview at the top - full width */}
+                <div className="mb-6">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-sm font-semibold text-gray-700">Live Preview</h4>
+                    <span className="text-xs text-gray-400">Updates as you define columns</span>
+                  </div>
+                  <ReportPreview
+                    reportName={formData.reportName}
+                    columns={formData.columns}
+                    columnContents={formData.columnContents}
+                    hasTotals={formData.hasTotals}
+                    logoFile={formData.logoFile}
+                    orientation={formData.orientation}
+                  />
+                </div>
+
+                {/* Column Editor below */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold text-gray-700">
+                      Column Editor
+                      <span className="text-xs font-normal text-gray-400 ml-2">({formData.columns.length} columns)</span>
                     </h4>
-                    
-                    {formData.columns.length > 0 ? (
-                      <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
-                        {formData.columns.map((col: any, index: number) => {
-                          const content = getColumnContent(col.id);
-                          return (
-                            <div key={col.id} className="p-3 border rounded-lg bg-gray-50 space-y-3">
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm font-semibold text-indigo-600">Column {index + 1}</span>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => removeColumn(col.id)}
-                                  className="text-red-500 hover:text-red-700 h-6 w-6 p-0"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </Button>
-                              </div>
-                              
-                              {/* Column Name & Settings */}
-                              <div className="grid grid-cols-2 gap-2">
-                                <div className="col-span-2">
-                                  <label className="text-[10px] uppercase tracking-wide text-gray-500 mb-1 block">Column Header</label>
-                                  <Input
-                                    placeholder="e.g., Row Number, Name, Amount"
-                                    value={col.name}
-                                    onChange={(e) => updateColumn(col.id, "name", e.target.value)}
-                                    className="h-8 text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="text-[10px] uppercase tracking-wide text-gray-500 mb-1 block">Alignment</label>
-                                  <Select
-                                    value={col.alignment}
-                                    onValueChange={(value) => updateColumn(col.id, "alignment", value)}
-                                  >
-                                    <SelectTrigger className="h-8 text-sm">
-                                      <SelectValue placeholder="Align" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="left">Left</SelectItem>
-                                      <SelectItem value="center">Center</SelectItem>
-                                      <SelectItem value="right">Right</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                <div>
-                                  <label className="text-[10px] uppercase tracking-wide text-gray-500 mb-1 block">Width</label>
-                                  <Select
-                                    value={col.width}
-                                    onValueChange={(value) => updateColumn(col.id, "width", value)}
-                                  >
-                                    <SelectTrigger className="h-8 text-sm">
-                                      <SelectValue placeholder="Width" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="auto">Auto</SelectItem>
-                                      <SelectItem value="narrow">Narrow</SelectItem>
-                                      <SelectItem value="medium">Medium</SelectItem>
-                                      <SelectItem value="wide">Wide</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              </div>
-                              
-                              {/* Data Source & Format */}
-                              <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                  <label className="text-[10px] uppercase tracking-wide text-gray-500 mb-1 block">Data Source</label>
-                                  <Input
-                                    placeholder="e.g., Employee Name"
-                                    value={content.dataSource || ""}
-                                    onChange={(e) => updateColumnContent(col.id, "dataSource", e.target.value)}
-                                    className="h-8 text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="text-[10px] uppercase tracking-wide text-gray-500 mb-1 block">Format</label>
-                                  <Input
-                                    placeholder="e.g., Currency, Date"
-                                    value={content.format || ""}
-                                    onChange={(e) => updateColumnContent(col.id, "format", e.target.value)}
-                                    className="h-8 text-sm"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="p-6 border-2 border-dashed border-gray-200 rounded-lg text-center">
-                        <p className="text-sm text-gray-400">No columns defined yet</p>
-                        <p className="text-xs text-gray-400 mt-1">Click the button below to add your first column</p>
-                      </div>
-                    )}
-                    
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="default"
+                      size="sm"
                       onClick={addColumn}
-                      className="w-full"
+                      className="bg-indigo-600 hover:bg-indigo-700"
                     >
-                      <Plus className="w-4 h-4 mr-2" />
+                      <Plus className="w-4 h-4 mr-1" />
                       Add Column
                     </Button>
                   </div>
                   
-                  {/* Right side: Live Preview */}
-                  <div className="space-y-3">
-                    <h4 className="text-sm font-semibold text-gray-700">Live Preview</h4>
-                    <div className="sticky top-4">
-                      <ReportPreview
-                        reportName={formData.reportName}
-                        columns={formData.columns}
-                        columnContents={formData.columnContents}
-                        hasTotals={formData.hasTotals}
-                        logoFile={formData.logoFile}
-                        orientation={formData.orientation}
-                      />
-                      <p className="text-xs text-gray-400 text-center mt-2">
-                        This preview updates as you define your columns
-                      </p>
+                  {formData.columns.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {formData.columns.map((col: any, index: number) => {
+                        const content = getColumnContent(col.id);
+                        return (
+                          <div key={col.id} className="p-4 border rounded-xl bg-gradient-to-br from-gray-50 to-white shadow-sm space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 text-sm font-bold flex items-center justify-center">
+                                  {index + 1}
+                                </span>
+                                <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                                  {col.name || "Untitled"}
+                                </span>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeColumn(col.id)}
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            
+                            {/* Column Header */}
+                            <div>
+                              <label className="text-xs font-medium text-gray-500 mb-1.5 block">Column Header</label>
+                              <Input
+                                placeholder="e.g., Row Number, Name, Amount"
+                                value={col.name}
+                                onChange={(e) => updateColumn(col.id, "name", e.target.value)}
+                                className="h-9"
+                              />
+                            </div>
+                            
+                            {/* Settings Row */}
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Alignment</label>
+                                <Select
+                                  value={col.alignment}
+                                  onValueChange={(value) => updateColumn(col.id, "alignment", value)}
+                                >
+                                  <SelectTrigger className="h-9">
+                                    <SelectValue placeholder="Align" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="left">Left</SelectItem>
+                                    <SelectItem value="center">Center</SelectItem>
+                                    <SelectItem value="right">Right</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div>
+                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Width</label>
+                                <Select
+                                  value={col.width}
+                                  onValueChange={(value) => updateColumn(col.id, "width", value)}
+                                >
+                                  <SelectTrigger className="h-9">
+                                    <SelectValue placeholder="Width" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="auto">Auto</SelectItem>
+                                    <SelectItem value="narrow">Narrow</SelectItem>
+                                    <SelectItem value="medium">Medium</SelectItem>
+                                    <SelectItem value="wide">Wide</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+                            
+                            {/* Data Source & Format */}
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Data Source</label>
+                                <Input
+                                  placeholder="e.g., Employee Name"
+                                  value={content.dataSource || ""}
+                                  onChange={(e) => updateColumnContent(col.id, "dataSource", e.target.value)}
+                                  className="h-9"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Format</label>
+                                <Input
+                                  placeholder="e.g., Currency, Date"
+                                  value={content.format || ""}
+                                  onChange={(e) => updateColumnContent(col.id, "format", e.target.value)}
+                                  className="h-9"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  </div>
+                  ) : (
+                    <div className="p-8 border-2 border-dashed border-gray-200 rounded-xl text-center bg-gray-50/50">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 flex items-center justify-center">
+                        <Plus className="w-6 h-6 text-gray-400" />
+                      </div>
+                      <p className="text-sm font-medium text-gray-500">No columns defined yet</p>
+                      <p className="text-xs text-gray-400 mt-1">Click "Add Column" above to start building your report table</p>
+                    </div>
+                  )}
                 </div>
               </AccordionContent>
             </AccordionItem>

@@ -102,106 +102,107 @@ export default function ReportPreview({
   const isLandscape = orientation?.toLowerCase() === "landscape";
 
   return (
-    <div className={`bg-white border-2 border-blue-200 rounded-lg shadow-sm overflow-hidden ${isLandscape ? "aspect-[1.414/1]" : "aspect-[1/1.2]"}`}>
-      <div className="p-3 h-full flex flex-col">
+    <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden">
+      <div className="p-4 md:p-6">
         {/* Header Section */}
-        <div className="flex items-start gap-3 mb-3 pb-2 border-b border-gray-200">
+        <div className="flex items-start gap-4 mb-4 pb-3 border-b border-gray-200">
           {/* Logo Placeholder */}
-          <div className="w-12 h-12 border-2 border-dashed border-gray-300 rounded flex items-center justify-center flex-shrink-0 bg-gray-50">
+          <div className="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center flex-shrink-0 bg-gray-50">
             {logoUrl ? (
-              <img src={logoUrl} alt="Logo" className="w-full h-full object-contain rounded" />
+              <img src={logoUrl} alt="Logo" className="w-full h-full object-contain rounded-lg" />
             ) : (
-              <span className="text-[8px] text-gray-400 font-medium">Logo</span>
+              <span className="text-xs text-gray-400 font-medium">Logo</span>
             )}
           </div>
           
           {/* Title and Info */}
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-bold text-indigo-700 truncate">
+            <h3 className="text-lg font-bold text-indigo-700 truncate">
               {reportName || "Report Title"}
             </h3>
-            <div className="text-[9px] text-gray-500 mt-0.5">
+            <div className="text-sm text-gray-500 mt-1 space-y-0.5">
               <div>Date From 27-07-2017 To 22-04-2020</div>
               <div>Participant: HABBMUMU</div>
             </div>
           </div>
           
           {/* Right side info */}
-          <div className="text-right text-[9px] text-gray-500 flex-shrink-0">
+          <div className="text-right text-sm text-gray-500 flex-shrink-0">
             <div>Report generated: DD.MM.YYYY</div>
             <div>User: UserCode</div>
           </div>
         </div>
         
         {/* Table Preview */}
-        <div className="flex-1 overflow-hidden">
+        <div className="overflow-x-auto">
           {columns.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-gray-400 text-xs italic">
+            <div className="py-12 flex items-center justify-center text-gray-400 text-sm italic border-2 border-dashed border-gray-200 rounded-lg">
               Add columns to see the table preview
             </div>
           ) : (
-            <div className="border border-gray-300 rounded overflow-hidden">
+            <table className="w-full border-collapse border border-gray-300">
               {/* Header Row */}
-              <div className="flex bg-gray-100 border-b border-gray-300">
-                {columns.map((col) => (
-                  <div 
-                    key={col.id} 
-                    className={`px-1.5 py-1 text-[9px] font-semibold text-gray-700 border-r border-gray-200 last:border-r-0 ${getWidthClass(col.width)} ${getAlignmentClass(col.alignment)}`}
-                  >
-                    <div className="truncate">{col.name || "Column"}</div>
-                  </div>
-                ))}
-              </div>
-              
-              {/* Sample Data Row */}
-              <div className="flex bg-white border-b border-gray-200">
-                {columns.map((col) => {
-                  const content = getColumnContent(col.id);
-                  return (
-                    <div 
+              <thead>
+                <tr className="bg-gray-100">
+                  {columns.map((col) => (
+                    <th 
                       key={col.id} 
-                      className={`px-1.5 py-1 text-[8px] text-gray-600 border-r border-gray-200 last:border-r-0 ${getWidthClass(col.width)} ${getAlignmentClass(col.alignment)}`}
+                      className={`px-3 py-2 text-sm font-semibold text-gray-700 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
                     >
-                      <div className="truncate">{getSampleValue(content.format, content.dataSource)}</div>
-                    </div>
-                  );
-                })}
-              </div>
-              
-              {/* Totals Row (if enabled) */}
-              {hasTotals && (
-                <div className="flex bg-gray-50">
-                  {columns.map((col, index) => {
+                      {col.name || "Column"}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {/* Sample Data Row */}
+                <tr className="bg-white">
+                  {columns.map((col) => {
                     const content = getColumnContent(col.id);
-                    const formatLower = (content.format || "").toLowerCase();
-                    const dataLower = (content.dataSource || "").toLowerCase();
-                    const isNumeric = formatLower.includes("currency") || formatLower.includes("amount") || 
-                                     formatLower.includes("number") || dataLower.includes("amount");
-                    
                     return (
-                      <div 
+                      <td 
                         key={col.id} 
-                        className={`px-1.5 py-1 text-[8px] font-semibold border-r border-gray-200 last:border-r-0 ${getWidthClass(col.width)} ${getAlignmentClass(col.alignment)}`}
+                        className={`px-3 py-2 text-sm text-gray-600 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
                       >
-                        {index === 0 ? (
-                          <span className="text-gray-700">Total:</span>
-                        ) : isNumeric ? (
-                          <span className="text-gray-700">123,456.99</span>
-                        ) : (
-                          <span></span>
-                        )}
-                      </div>
+                        {getSampleValue(content.format, content.dataSource)}
+                      </td>
                     );
                   })}
-                </div>
-              )}
-            </div>
+                </tr>
+                
+                {/* Totals Row (if enabled) */}
+                {hasTotals && (
+                  <tr className="bg-gray-50 font-semibold">
+                    {columns.map((col, index) => {
+                      const content = getColumnContent(col.id);
+                      const formatLower = (content.format || "").toLowerCase();
+                      const dataLower = (content.dataSource || "").toLowerCase();
+                      const isNumeric = formatLower.includes("currency") || formatLower.includes("amount") || 
+                                       formatLower.includes("number") || dataLower.includes("amount");
+                      
+                      return (
+                        <td 
+                          key={col.id} 
+                          className={`px-3 py-2 text-sm border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                        >
+                          {index === 0 ? (
+                            <span className="text-gray-700">Total:</span>
+                          ) : isNumeric ? (
+                            <span className="text-gray-700">123,456.99</span>
+                          ) : null}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                )}
+              </tbody>
+            </table>
           )}
         </div>
         
         {/* Preview Label */}
-        <div className="text-center mt-2">
-          <span className="text-[8px] text-gray-400 bg-gray-100 px-2 py-0.5 rounded">
+        <div className="text-center mt-4">
+          <span className="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">
             Live Preview
           </span>
         </div>
