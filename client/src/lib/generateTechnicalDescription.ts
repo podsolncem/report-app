@@ -555,7 +555,99 @@ export async function generateTechnicalDescriptionHTML(
     </div>
   </div>
 
-  <h2>8. Report Preview</h2>
+  <h2>8. Report Request Form (Mockup)</h2>
+  <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">This is how the report request form will appear to end users:</p>
+  
+  ${deliveryChannels.includes('API') ? `
+  <div style="border: 2px solid #456DFB; border-radius: 12px; padding: 32px; background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%); text-align: center;">
+    <div style="width: 48px; height: 48px; background: #456DFB; border-radius: 12px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+    </div>
+    <h3 style="color: #456DFB; margin: 0 0 8px; font-size: 1.1em;">API Delivery Channel Selected</h3>
+    <p style="color: #666; margin: 0; font-size: 0.9em;">This report will be delivered via API integration.<br/>No user-facing request form is required.</p>
+  </div>
+  ` : `
+  <div style="border: 2px solid #5CD892; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+    <!-- Form Header -->
+    <div style="background: linear-gradient(135deg, #5CD892 0%, #4BC17B 100%); padding: 16px 20px; color: white;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 48px; height: 48px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-width: 40px; max-height: 40px; object-fit: contain;" />` : `<span style="color: #5CD892; font-size: 10px; font-weight: bold;">LOGO</span>`}
+        </div>
+        <div>
+          <div style="font-size: 1.1em; font-weight: 600;">${escapeHtml(formData.reportName || 'Report Request')}</div>
+          <div style="font-size: 0.8em; opacity: 0.9;">Fill in the parameters below to generate your report</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Form Body -->
+    <div style="padding: 20px; background: #fff;">
+      ${filters.length > 0 ? `
+      <div style="display: grid; gap: 16px;">
+        ${filters.map(filter => {
+          const isDate = filter.sample && /\d{1,2}[\.\-\/]\d{1,2}[\.\-\/]\d{2,4}/.test(filter.sample);
+          return `
+          <div>
+            <label style="display: block; font-size: 0.85em; font-weight: 500; color: #333; margin-bottom: 6px;">
+              ${escapeHtml(filter.name)}${filter.required ? ' <span style="color: #dc2626;">*</span>' : ''}
+            </label>
+            <div style="display: flex; align-items: center; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; background: #f9fafb;">
+              ${isDate ? `
+              <svg style="width: 16px; height: 16px; margin-right: 8px; color: #888;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              ` : ''}
+              <span style="color: #888; font-size: 0.9em;">${escapeHtml(filter.sample || filter.defaultValue || 'Enter value...')}</span>
+              ${!isDate ? `
+              <svg style="width: 16px; height: 16px; margin-left: auto; color: #888;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+              ` : ''}
+            </div>
+          </div>
+          `;
+        }).join('')}
+      </div>
+      ` : `
+      <div style="text-align: center; padding: 24px; color: #888;">
+        <svg style="width: 32px; height: 32px; margin: 0 auto 8px; opacity: 0.5;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </svg>
+        <p style="margin: 0; font-size: 0.9em;">No filters defined for this report</p>
+      </div>
+      `}
+      
+      ${headerInfo.length > 0 ? `
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee;">
+        <div style="font-size: 0.8em; color: #888; margin-bottom: 8px;">Report Information:</div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+          ${headerInfo.map(info => `
+          <div style="font-size: 0.85em; color: #666;">
+            <span style="color: #888;">${escapeHtml(info.label)}</span> ${escapeHtml(info.value)}
+          </div>
+          `).join('')}
+        </div>
+      </div>
+      ` : ''}
+    </div>
+    
+    <!-- Form Footer -->
+    <div style="padding: 16px 20px; background: #f9fafb; border-top: 1px solid #eee; text-align: right;">
+      <span style="display: inline-block; padding: 10px 24px; background: #5CD892; color: white; font-weight: 500; border-radius: 8px; font-size: 0.9em; opacity: 0.7;">
+        Send report request
+      </span>
+    </div>
+  </div>
+  `}
+
+  <h2>9. Report Template Preview</h2>
   <div class="preview-box">
     ${isCSVOnly ? `
     <div class="csv-note" style="margin-bottom: 16px;">
@@ -616,7 +708,7 @@ export async function generateTechnicalDescriptionHTML(
   </div>
 
   ${formData.firstPageNotes || formData.lastPageNotes ? `
-  <h2>9. Page Notes</h2>
+  <h2>10. Page Notes</h2>
   ${formData.firstPageNotes ? `
   <h3>First Page Notes</h3>
   <p>${escapeHtml(formData.firstPageNotes)}</p>
@@ -628,12 +720,12 @@ export async function generateTechnicalDescriptionHTML(
   ` : ''}
 
   ${formData.layoutDescription ? `
-  <h2>10. Layout Description</h2>
+  <h2>11. Layout Description</h2>
   <p>${escapeHtml(formData.layoutDescription)}</p>
   ` : ''}
 
   ${embeddedDocuments.length > 0 ? `
-  <h2>11. Supportive Documentation</h2>
+  <h2>12. Supportive Documentation</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">Click on a file to download it:</p>
   <div style="display: grid; gap: 8px;">
     ${embeddedDocuments.map(doc => `
@@ -657,7 +749,7 @@ export async function generateTechnicalDescriptionHTML(
   ` : ''}
 
   ${formData.contactName || formData.contactEmail || formData.contactPhone ? `
-  <h2>12. Contact Information</h2>
+  <h2>13. Contact Information</h2>
   <div class="section-grid">
     ${formData.contactName ? `
     <div class="info-item">
