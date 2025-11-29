@@ -750,7 +750,7 @@ export default function CreateNewReportConsultation() {
                               variant="ghost"
                               size="sm"
                               onClick={() => removeHeaderInfo(info.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -845,7 +845,7 @@ export default function CreateNewReportConsultation() {
                               variant="ghost"
                               size="sm"
                               onClick={() => removeFilter(filter.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -899,7 +899,7 @@ export default function CreateNewReportConsultation() {
                       ))}
                     </div>
                   ) : (
-                    <div className="p-8 border-2 border-dashed border-amber-200 rounded-xl text-center bg-amber-50/50">
+                    <div className="p-8 border-2 border-dashed border-amber-500/30 rounded-xl text-center bg-amber-500/10 dark:bg-amber-500/20">
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-500/20 flex items-center justify-center">
                         <Filter className="w-6 h-6 text-amber-400" />
                       </div>
@@ -960,7 +960,7 @@ export default function CreateNewReportConsultation() {
                               variant="ghost"
                               size="sm"
                               onClick={() => removeColumn(col.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -1099,7 +1099,7 @@ export default function CreateNewReportConsultation() {
               </AccordionTrigger>
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
-                  <div className="flex items-center space-x-2 p-3 bg-purple-50 rounded-lg border border-purple-100">
+                  <div className="flex items-center space-x-2 p-3 bg-purple-500/10 dark:bg-purple-500/20 rounded-lg border border-purple-500/30">
                     <Checkbox
                       id="signaturesOnEachPage"
                       checked={formData.signaturesOnEachPage}
@@ -1145,7 +1145,7 @@ export default function CreateNewReportConsultation() {
                               variant="ghost"
                               size="sm"
                               onClick={() => removeSignature(sig.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -1165,7 +1165,7 @@ export default function CreateNewReportConsultation() {
                       ))}
                     </div>
                   ) : (
-                    <div className="p-8 border-2 border-dashed border-purple-200 rounded-xl text-center bg-purple-50/50">
+                    <div className="p-8 border-2 border-dashed border-purple-500/30 rounded-xl text-center bg-purple-500/10 dark:bg-purple-500/20">
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-500/20 flex items-center justify-center">
                         <Plus className="w-6 h-6 text-purple-400" />
                       </div>
