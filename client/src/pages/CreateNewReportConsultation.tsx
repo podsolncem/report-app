@@ -469,8 +469,8 @@ export default function CreateNewReportConsultation() {
               {/* Format, Delivery, Language & Settings Accordion */}
               <Accordion type="multiple" defaultValue={[]} className="w-full mt-4">
                 {/* Report Format */}
-                <AccordionItem value="previewFormat" className="border rounded-lg bg-gradient-to-br from-violet-500/10 to-card dark:from-violet-500/20 mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
+                <AccordionItem value="previewFormat">
+                  <AccordionTrigger className="text-sm font-semibold">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-violet-500" />
                       Report Format
@@ -479,7 +479,7 @@ export default function CreateNewReportConsultation() {
                       </span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="px-3 pb-3">
+                  <AccordionContent className="pt-4">
                     <div className="flex gap-2 mb-3">
                       {["PDF", "Excel", "CSV"].map((format) => {
                         const isDisabled = isCSVOnly && format !== "CSV";
@@ -534,8 +534,8 @@ export default function CreateNewReportConsultation() {
                 </AccordionItem>
 
                 {/* Delivery Channels */}
-                <AccordionItem value="previewDelivery" className="border rounded-lg bg-gradient-to-br from-green-500/10 to-card dark:from-green-500/20 mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
+                <AccordionItem value="previewDelivery">
+                  <AccordionTrigger className="text-sm font-semibold">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-green-500" />
                       Delivery Channels
@@ -544,7 +544,7 @@ export default function CreateNewReportConsultation() {
                       </span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="px-3 pb-3">
+                  <AccordionContent className="pt-4">
                     <div className="grid grid-cols-2 gap-2">
                       {workplaceOptions.map((channel) => (
                         <ChoiceButton
@@ -564,15 +564,15 @@ export default function CreateNewReportConsultation() {
                 </AccordionItem>
 
                 {/* Report Language */}
-                <AccordionItem value="previewLanguage" className="border rounded-lg bg-gradient-to-br from-sky-500/10 to-card dark:from-sky-500/20 mb-2">
-                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
+                <AccordionItem value="previewLanguage">
+                  <AccordionTrigger className="text-sm font-semibold">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-sky-500" />
                       Report Language
                       <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.language === "Other" ? formData.specifyLanguage || "Other" : "English"})</span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="px-3 pb-3">
+                  <AccordionContent className="pt-4">
                     <RadioGroup
                       value={formData.language}
                       onValueChange={handleLanguageChange}
@@ -606,15 +606,15 @@ export default function CreateNewReportConsultation() {
                 </AccordionItem>
 
                 {/* Report Settings */}
-                <AccordionItem value="previewSettings" className="border rounded-lg bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
-                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
+                <AccordionItem value="previewSettings">
+                  <AccordionTrigger className="text-sm font-semibold">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-slate-500" />
                       Report Settings
                       <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.layout}, {formData.pageFormat})</span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="px-3 pb-3">
+                  <AccordionContent className="pt-4">
                     <div className="flex gap-6">
                       <div>
                         <span className="text-sm font-medium text-muted-foreground block mb-1">Layout</span>
