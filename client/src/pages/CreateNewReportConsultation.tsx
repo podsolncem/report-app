@@ -469,7 +469,7 @@ export default function CreateNewReportConsultation() {
               {/* Format, Delivery, Language & Settings Accordion */}
               <Accordion type="multiple" defaultValue={[]} className="w-full mt-4">
                 {/* Report Format */}
-                <AccordionItem value="previewFormat" className="border rounded-lg bg-gradient-to-br from-violet-50 to-white mb-2">
+                <AccordionItem value="previewFormat" className="border rounded-lg bg-gradient-to-br from-violet-500/10 to-card dark:from-violet-500/20 mb-2">
                   <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-violet-500" />
@@ -534,7 +534,7 @@ export default function CreateNewReportConsultation() {
                 </AccordionItem>
 
                 {/* Delivery Channels */}
-                <AccordionItem value="previewDelivery" className="border rounded-lg bg-gradient-to-br from-green-50 to-white mb-2">
+                <AccordionItem value="previewDelivery" className="border rounded-lg bg-gradient-to-br from-green-500/10 to-card dark:from-green-500/20 mb-2">
                   <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-green-500" />
@@ -556,7 +556,7 @@ export default function CreateNewReportConsultation() {
                       ))}
                     </div>
                     {workplaceOptions.length === 0 && (
-                      <p className="text-xs text-amber-600 italic">
+                      <p className="text-xs text-amber-500 dark:text-amber-400 italic">
                         No workplaces defined in bundle
                       </p>
                     )}
@@ -564,7 +564,7 @@ export default function CreateNewReportConsultation() {
                 </AccordionItem>
 
                 {/* Report Language */}
-                <AccordionItem value="previewLanguage" className="border rounded-lg bg-gradient-to-br from-sky-50 to-white mb-2">
+                <AccordionItem value="previewLanguage" className="border rounded-lg bg-gradient-to-br from-sky-500/10 to-card dark:from-sky-500/20 mb-2">
                   <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-sky-500" />
@@ -606,7 +606,7 @@ export default function CreateNewReportConsultation() {
                 </AccordionItem>
 
                 {/* Report Settings */}
-                <AccordionItem value="previewSettings" className="border rounded-lg bg-gradient-to-br from-slate-50 to-white">
+                <AccordionItem value="previewSettings" className="border rounded-lg bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
                   <AccordionTrigger className="px-3 py-2 text-sm font-semibold hover:no-underline">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-slate-500" />
@@ -673,7 +673,7 @@ export default function CreateNewReportConsultation() {
               </AccordionTrigger>
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-50 to-white shadow-sm space-y-3">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/10 to-card dark:from-blue-500/20 shadow-sm space-y-3">
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
                         Report Title <span className="text-red-500">*</span>
@@ -830,10 +830,10 @@ export default function CreateNewReportConsultation() {
                   {formData.filters.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                       {formData.filters.map((filter: any, index: number) => (
-                        <div key={filter.id} className="p-4 border rounded-xl bg-gradient-to-br from-amber-50 to-white shadow-sm space-y-3">
+                        <div key={filter.id} className="p-4 border rounded-xl bg-gradient-to-br from-amber-500/10 to-card dark:from-amber-500/20 shadow-sm space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 text-sm font-bold flex items-center justify-center">
+                              <span className="w-7 h-7 rounded-full bg-amber-500/20 text-amber-500 dark:text-amber-400 text-sm font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
                               <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
@@ -900,7 +900,7 @@ export default function CreateNewReportConsultation() {
                     </div>
                   ) : (
                     <div className="p-8 border-2 border-dashed border-amber-200 rounded-xl text-center bg-amber-50/50">
-                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-100 flex items-center justify-center">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-500/20 flex items-center justify-center">
                         <Filter className="w-6 h-6 text-amber-400" />
                       </div>
                       <p className="text-sm font-medium text-muted-foreground">No filters defined yet</p>
@@ -945,10 +945,10 @@ export default function CreateNewReportConsultation() {
                   {formData.columns.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                       {formData.columns.map((col: any, index: number) => (
-                        <div key={col.id} className="p-4 border rounded-xl bg-gradient-to-br from-gray-50 to-white shadow-sm space-y-3">
+                        <div key={col.id} className="p-4 border rounded-xl bg-gradient-to-br from-gray-500/10 to-card dark:from-gray-500/20 shadow-sm space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 text-sm font-bold flex items-center justify-center">
+                              <span className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-500 dark:text-indigo-400 text-sm font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
                               <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
@@ -1057,7 +1057,7 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {formData.hasTotals && (
-                    <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-50 to-white shadow-sm">
+                    <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/10 to-card dark:from-orange-500/20 shadow-sm">
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Placement</label>
                         <RadioGroup
@@ -1130,10 +1130,10 @@ export default function CreateNewReportConsultation() {
                   {formData.signatures.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                       {formData.signatures.map((sig: any, index: number) => (
-                        <div key={sig.id} className="p-4 border rounded-xl bg-gradient-to-br from-purple-50 to-white shadow-sm space-y-3">
+                        <div key={sig.id} className="p-4 border rounded-xl bg-gradient-to-br from-purple-500/10 to-card dark:from-purple-500/20 shadow-sm space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-600 text-sm font-bold flex items-center justify-center">
+                              <span className="w-7 h-7 rounded-full bg-purple-500/20 text-purple-500 dark:text-purple-400 text-sm font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
                               <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
@@ -1166,7 +1166,7 @@ export default function CreateNewReportConsultation() {
                     </div>
                   ) : (
                     <div className="p-8 border-2 border-dashed border-purple-200 rounded-xl text-center bg-purple-50/50">
-                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-100 flex items-center justify-center">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-500/20 flex items-center justify-center">
                         <Plus className="w-6 h-6 text-purple-400" />
                       </div>
                       <p className="text-sm font-medium text-muted-foreground">No signatures defined yet</p>
@@ -1191,7 +1191,7 @@ export default function CreateNewReportConsultation() {
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
                   {/* Page Number */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-50 to-white shadow-sm space-y-3">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-500/10 to-card dark:from-teal-500/20 shadow-sm space-y-3">
                     <div className="flex items-center space-x-2">
                       <Checkbox
                         id="showPageNumber"
@@ -1204,7 +1204,7 @@ export default function CreateNewReportConsultation() {
                     </div>
                     
                     {formData.showPageNumber && (
-                      <div className="space-y-3 pl-6 border-l-2 border-teal-200 ml-2">
+                      <div className="space-y-3 pl-6 border-l-2 border-teal-500/30 ml-2">
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-muted-foreground block">Format</label>
                           <RadioGroup
@@ -1251,7 +1251,7 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {/* Timestamp */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-50 to-white shadow-sm">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-500/10 to-card dark:from-teal-500/20 shadow-sm">
                     <div className="flex items-center space-x-2">
                       <Checkbox
                         id="showTimestamp"
@@ -1286,7 +1286,7 @@ export default function CreateNewReportConsultation() {
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
                   {/* Font Family */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-500/10 to-card dark:from-rose-500/20 shadow-sm space-y-3">
                     <label className="text-sm font-medium text-foreground block">Font Family</label>
                     <RadioGroup
                       value={formData.fontFamily}
@@ -1310,7 +1310,7 @@ export default function CreateNewReportConsultation() {
                   </div>
 
                   {/* Font Sizes */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-500/10 to-card dark:from-rose-500/20 shadow-sm space-y-3">
                     <label className="text-sm font-medium text-foreground block">Font Sizes</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
@@ -1365,7 +1365,7 @@ export default function CreateNewReportConsultation() {
                   </div>
 
                   {/* Date/Time Formats */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-500/10 to-card dark:from-rose-500/20 shadow-sm space-y-3">
                     <label className="text-sm font-medium text-foreground block">Date & Time Formats</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
@@ -1424,7 +1424,7 @@ export default function CreateNewReportConsultation() {
                   </div>
 
                   {/* Number Formatting */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-500/10 to-card dark:from-rose-500/20 shadow-sm space-y-3">
                     <label className="text-sm font-medium text-foreground block">Number Formatting</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
@@ -1479,7 +1479,7 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {/* Page Margins */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-50 to-white shadow-sm space-y-3">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-500/10 to-card dark:from-rose-500/20 shadow-sm space-y-3">
                     <label className="text-sm font-medium text-foreground block">Page Margins (mm)</label>
                     <div className="grid grid-cols-4 gap-3">
                       <div className="space-y-1">
