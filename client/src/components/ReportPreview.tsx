@@ -2,23 +2,15 @@ import { useEffect, useState } from "react";
 
 interface Column {
   id: string;
-  name: string;
-  placement: string;
+  header: string;
+  sample: string;
+  description: string;
   alignment: string;
-  width: string;
-}
-
-interface ColumnContent {
-  columnId: string;
-  dataSource: string;
-  format: string;
-  notes: string;
 }
 
 interface ReportPreviewProps {
   reportName: string;
   columns: Column[];
-  columnContents: ColumnContent[];
   hasTotals: boolean;
   logoFile?: File | null;
   orientation?: string;
@@ -27,7 +19,6 @@ interface ReportPreviewProps {
 export default function ReportPreview({
   reportName,
   columns,
-  columnContents,
   hasTotals,
   logoFile,
   orientation = "portrait"
@@ -46,57 +37,12 @@ export default function ReportPreview({
     }
   }, [logoFile]);
 
-  const getColumnContent = (columnId: string) => {
-    return columnContents.find((cc) => cc.columnId === columnId) || {
-      dataSource: "",
-      format: "",
-      notes: ""
-    };
-  };
-
-  const getWidthClass = (width: string) => {
-    switch (width) {
-      case "narrow": return "w-16";
-      case "medium": return "w-28";
-      case "wide": return "w-48";
-      default: return "flex-1 min-w-20";
-    }
-  };
-
   const getAlignmentClass = (alignment: string) => {
     switch (alignment) {
       case "center": return "text-center";
       case "right": return "text-right";
       default: return "text-left";
     }
-  };
-
-  const getSampleValue = (format: string, dataSource: string) => {
-    const formatLower = (format || "").toLowerCase();
-    const dataLower = (dataSource || "").toLowerCase();
-    
-    if (formatLower.includes("date") && formatLower.includes("time")) {
-      return "DD.MM.YYYY HH24:MI:SS";
-    }
-    if (formatLower.includes("date") || dataLower.includes("date")) {
-      return "DD.MM.YYYY";
-    }
-    if (formatLower.includes("currency") || formatLower.includes("amount") || dataLower.includes("amount")) {
-      return "123,456.99";
-    }
-    if (formatLower.includes("number") || formatLower.includes("numeric")) {
-      return "12345";
-    }
-    if (dataLower.includes("code")) {
-      return "CODE";
-    }
-    if (dataLower.includes("name")) {
-      return "Name";
-    }
-    if (dataLower.includes("row") || dataLower.includes("number")) {
-      return "Rn";
-    }
-    return dataSource || "Sample";
   };
 
   const isLandscape = orientation?.toLowerCase() === "landscape";
@@ -149,7 +95,7 @@ export default function ReportPreview({
                       key={col.id} 
                       className={`px-3 py-2 text-sm font-semibold text-gray-700 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
                     >
-                      {col.name || "Column"}
+                      {col.header || "Column"}
                     </th>
                   ))}
                 </tr>
@@ -157,28 +103,24 @@ export default function ReportPreview({
               <tbody>
                 {/* Sample Data Row */}
                 <tr className="bg-white">
-                  {columns.map((col) => {
-                    const content = getColumnContent(col.id);
-                    return (
-                      <td 
-                        key={col.id} 
-                        className={`px-3 py-2 text-sm text-gray-600 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
-                      >
-                        {getSampleValue(content.format, content.dataSource)}
-                      </td>
-                    );
-                  })}
+                  {columns.map((col) => (
+                    <td 
+                      key={col.id} 
+                      className={`px-3 py-2 text-sm text-gray-600 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                    >
+                      {col.sample || "Sample"}
+                    </td>
+                  ))}
                 </tr>
                 
                 {/* Totals Row (if enabled) */}
                 {hasTotals && (
                   <tr className="bg-gray-50 font-semibold">
                     {columns.map((col, index) => {
-                      const content = getColumnContent(col.id);
-                      const formatLower = (content.format || "").toLowerCase();
-                      const dataLower = (content.dataSource || "").toLowerCase();
-                      const isNumeric = formatLower.includes("currency") || formatLower.includes("amount") || 
-                                       formatLower.includes("number") || dataLower.includes("amount");
+                      const sampleLower = (col.sample || "").toLowerCase();
+                      const isNumeric = /[\d,.]/.test(col.sample) || 
+                                       sampleLower.includes("amount") || 
+                                       sampleLower.includes("total");
                       
                       return (
                         <td 

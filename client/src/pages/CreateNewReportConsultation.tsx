@@ -41,18 +41,10 @@ export default function CreateNewReportConsultation() {
     // Column Structure
     columns: [] as Array<{
       id: string;
-      name: string;
-      placement: string;
+      header: string;
+      sample: string;
+      description: string;
       alignment: string;
-      width: string;
-    }>,
-    
-    // Column Content
-    columnContents: [] as Array<{
-      columnId: string;
-      dataSource: string;
-      format: string;
-      notes: string;
     }>,
     
     // Totals & Signatures
@@ -169,21 +161,12 @@ export default function CreateNewReportConsultation() {
   const addColumn = () => {
     const newColumn = {
       id: `col-${Date.now()}`,
-      name: "",
-      placement: "left",
-      alignment: "left",
-      width: "auto"
+      header: "",
+      sample: "",
+      description: "",
+      alignment: "left"
     };
     handleInputChange("columns", [...formData.columns, newColumn]);
-    
-    // Also add corresponding column content entry
-    const newColumnContent = {
-      columnId: newColumn.id,
-      dataSource: "",
-      format: "",
-      notes: ""
-    };
-    handleInputChange("columnContents", [...formData.columnContents, newColumnContent]);
   };
 
   const updateColumn = (id: string, field: string, value: string) => {
@@ -195,40 +178,6 @@ export default function CreateNewReportConsultation() {
 
   const removeColumn = (id: string) => {
     handleInputChange("columns", formData.columns.filter((col: any) => col.id !== id));
-    handleInputChange("columnContents", formData.columnContents.filter((cc: any) => cc.columnId !== id));
-  };
-
-  const updateColumnContent = (columnId: string, field: string, value: string) => {
-    // Check if content entry exists for this column
-    const existingIndex = formData.columnContents.findIndex((cc: any) => cc.columnId === columnId);
-    
-    if (existingIndex >= 0) {
-      // Update existing entry
-      const updated = formData.columnContents.map((cc: any) => 
-        cc.columnId === columnId ? { ...cc, [field]: value } : cc
-      );
-      handleInputChange("columnContents", updated);
-    } else {
-      // Create new entry if it doesn't exist
-      const newEntry = {
-        columnId,
-        dataSource: "",
-        format: "",
-        notes: "",
-        [field]: value
-      };
-      handleInputChange("columnContents", [...formData.columnContents, newEntry]);
-    }
-  };
-  
-  // Helper to get column content, ensuring it exists
-  const getColumnContent = (columnId: string) => {
-    return formData.columnContents.find((cc: any) => cc.columnId === columnId) || {
-      columnId,
-      dataSource: "",
-      format: "",
-      notes: ""
-    };
   };
 
   const canProceedToStep = (stepIndex: number): boolean => {
@@ -397,7 +346,6 @@ export default function CreateNewReportConsultation() {
                   <ReportPreview
                     reportName={formData.reportName}
                     columns={formData.columns}
-                    columnContents={formData.columnContents}
                     hasTotals={formData.hasTotals}
                     logoFile={formData.logoFile}
                     orientation={formData.orientation}
@@ -425,102 +373,80 @@ export default function CreateNewReportConsultation() {
                   
                   {formData.columns.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {formData.columns.map((col: any, index: number) => {
-                        const content = getColumnContent(col.id);
-                        return (
-                          <div key={col.id} className="p-4 border rounded-xl bg-gradient-to-br from-gray-50 to-white shadow-sm space-y-3">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 text-sm font-bold flex items-center justify-center">
-                                  {index + 1}
-                                </span>
-                                <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
-                                  {col.name || "Untitled"}
-                                </span>
-                              </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => removeColumn(col.id)}
-                                className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
+                      {formData.columns.map((col: any, index: number) => (
+                        <div key={col.id} className="p-4 border rounded-xl bg-gradient-to-br from-gray-50 to-white shadow-sm space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 text-sm font-bold flex items-center justify-center">
+                                {index + 1}
+                              </span>
+                              <span className="text-sm font-semibold text-gray-700 truncate max-w-[120px]">
+                                {col.header || "Untitled"}
+                              </span>
                             </div>
-                            
-                            {/* Column Header */}
-                            <div>
-                              <label className="text-xs font-medium text-gray-500 mb-1.5 block">Column Header</label>
-                              <Input
-                                placeholder="e.g., Row Number, Name, Amount"
-                                value={col.name}
-                                onChange={(e) => updateColumn(col.id, "name", e.target.value)}
-                                className="h-9"
-                              />
-                            </div>
-                            
-                            {/* Settings Row */}
-                            <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Alignment</label>
-                                <Select
-                                  value={col.alignment}
-                                  onValueChange={(value) => updateColumn(col.id, "alignment", value)}
-                                >
-                                  <SelectTrigger className="h-9">
-                                    <SelectValue placeholder="Align" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="left">Left</SelectItem>
-                                    <SelectItem value="center">Center</SelectItem>
-                                    <SelectItem value="right">Right</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div>
-                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Width</label>
-                                <Select
-                                  value={col.width}
-                                  onValueChange={(value) => updateColumn(col.id, "width", value)}
-                                >
-                                  <SelectTrigger className="h-9">
-                                    <SelectValue placeholder="Width" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="auto">Auto</SelectItem>
-                                    <SelectItem value="narrow">Narrow</SelectItem>
-                                    <SelectItem value="medium">Medium</SelectItem>
-                                    <SelectItem value="wide">Wide</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-                            
-                            {/* Data Source & Format */}
-                            <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Data Source</label>
-                                <Input
-                                  placeholder="e.g., Employee Name"
-                                  value={content.dataSource || ""}
-                                  onChange={(e) => updateColumnContent(col.id, "dataSource", e.target.value)}
-                                  className="h-9"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-medium text-gray-500 mb-1.5 block">Format</label>
-                                <Input
-                                  placeholder="e.g., Currency, Date"
-                                  value={content.format || ""}
-                                  onChange={(e) => updateColumnContent(col.id, "format", e.target.value)}
-                                  className="h-9"
-                                />
-                              </div>
-                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeColumn(col.id)}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
-                        );
-                      })}
+                          
+                          {/* Header */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Header</label>
+                            <Input
+                              placeholder="e.g., Row Number, Name, Amount"
+                              value={col.header}
+                              onChange={(e) => updateColumn(col.id, "header", e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                          
+                          {/* Sample */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Sample</label>
+                            <Input
+                              placeholder="e.g., 123,456.99 or DD.MM.YYYY"
+                              value={col.sample}
+                              onChange={(e) => updateColumn(col.id, "sample", e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                          
+                          {/* Description */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Description</label>
+                            <Input
+                              placeholder="What data this column shows"
+                              value={col.description}
+                              onChange={(e) => updateColumn(col.id, "description", e.target.value)}
+                              className="h-9"
+                            />
+                          </div>
+                          
+                          {/* Alignment */}
+                          <div>
+                            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Alignment</label>
+                            <Select
+                              value={col.alignment}
+                              onValueChange={(value) => updateColumn(col.id, "alignment", value)}
+                            >
+                              <SelectTrigger className="h-9">
+                                <SelectValue placeholder="Select alignment" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="left">Left</SelectItem>
+                                <SelectItem value="center">Center</SelectItem>
+                                <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ) : (
                     <div className="p-8 border-2 border-dashed border-gray-200 rounded-xl text-center bg-gray-50/50">
