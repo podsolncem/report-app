@@ -128,10 +128,10 @@ export default function JsonUploadZone({ onValidBundle, onReset }: JsonUploadZon
         className={`
           relative p-8 border-2 border-dashed rounded-2xl transition-all
           ${isDragging 
-            ? 'border-primary bg-primary/5 scale-105' 
+            ? 'border-primary bg-emerald-50 dark:bg-emerald-950/30 scale-105' 
             : uploadStatus === 'error'
             ? 'border-red-500 bg-red-50 dark:bg-red-950/20'
-            : 'border-border hover:border-primary/50 hover:bg-accent/30'
+            : 'border-border hover:border-primary/50 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20'
           }
         `}
       >
