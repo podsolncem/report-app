@@ -380,9 +380,30 @@ export default function ReportPreview({
           </div>
         )}
         
-        {/* Data Processing Indicators (Grouping & Sorting) */}
-        {(groupings.length > 0 || sortingRules.length > 0) && !isCSVOnly && (
+        {/* Data Processing Indicators (Grouping, Group Totals, Merged Columns & Sorting) */}
+        {(() => {
+          const mergeColumns = columns.filter(col => col.isMergeColumn && col.childColumns && col.childColumns.length > 0);
+          const hasIndicators = groupings.length > 0 || groupTotals.length > 0 || sortingRules.length > 0 || mergeColumns.length > 0;
+          
+          if (!hasIndicators || isCSVOnly) return null;
+          
+          return (
           <div className="mb-3 flex flex-wrap items-center gap-2">
+            {mergeColumns.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-indigo-500/10 border border-indigo-500/30 rounded text-xs">
+                <span className="text-indigo-600 dark:text-indigo-400 font-bold">⊕</span>
+                <span className="text-indigo-700 dark:text-indigo-300 font-medium">Merged:</span>
+                <span className="text-indigo-600 dark:text-indigo-400">
+                  {mergeColumns.map(col => {
+                    const childNames = col.childColumns?.map(childId => {
+                      const child = columns.find(c => c.id === childId);
+                      return child?.header || childId;
+                    }).join(', ');
+                    return `${col.header} → [${childNames}]`;
+                  }).join('; ')}
+                </span>
+              </div>
+            )}
             {groupings.length > 0 && (
               <div className="flex items-center gap-1.5 px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded text-xs">
                 <Layers className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
@@ -398,6 +419,18 @@ export default function ReportPreview({
                 </span>
               </div>
             )}
+            {groupTotals.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-orange-500/10 border border-orange-500/30 rounded text-xs">
+                <Info className="w-3 h-3 text-orange-600 dark:text-orange-400" />
+                <span className="text-orange-700 dark:text-orange-300 font-medium">Group Totals:</span>
+                <span className="text-orange-600 dark:text-orange-400">
+                  {groupTotals.filter(gt => gt.columnId).map(gt => {
+                    const col = columns.find(c => c.id === gt.columnId);
+                    return `${col?.header || gt.columnId} (${gt.aggregationType})`;
+                  }).join(', ') || 'not set'}
+                </span>
+              </div>
+            )}
             {sortingRules.length > 0 && (
               <div className="flex items-center gap-1.5 px-2 py-1 bg-violet-500/10 border border-violet-500/30 rounded text-xs">
                 <ArrowUpDown className="w-3 h-3 text-violet-600 dark:text-violet-400" />
@@ -408,7 +441,8 @@ export default function ReportPreview({
               </div>
             )}
           </div>
-        )}
+          )
+        })()}
         
         {/* Table Preview */}
         <div className="overflow-x-auto">
