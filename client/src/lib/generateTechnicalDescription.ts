@@ -83,6 +83,25 @@ export async function generateTechnicalDescriptionHTML(
   const signatures = formData.signatures || [];
   const deliveryChannels = formData.deliveryChannels || [];
   const supportiveDocuments = formData.supportiveDocuments || [];
+
+  // Convert supportive documents to base64 for embedding
+  const embeddedDocuments: Array<{ name: string; size: number; dataUrl: string; type: string }> = [];
+  for (const doc of supportiveDocuments) {
+    const dataUrl = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(doc);
+    });
+    if (dataUrl) {
+      embeddedDocuments.push({
+        name: doc.name,
+        size: doc.size,
+        dataUrl,
+        type: doc.type
+      });
+    }
+  }
   
   const isCSVOnly = reportFormats.length === 1 && reportFormats[0] === 'CSV';
   const language = formData.language === 'Other' ? (formData.specifyLanguage || 'Other') : 'English';
@@ -347,6 +366,21 @@ export async function generateTechnicalDescriptionHTML(
   `}
 
   <h2>3. Report Header</h2>
+  ${logoDataUrl && formData.logoFile ? `
+  <h3>Logo</h3>
+  <a href="${logoDataUrl}" download="${escapeHtml(formData.logoFile.name)}" style="display: inline-flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #333; margin-bottom: 16px;">
+    <div style="width: 48px; height: 48px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+      <img src="${logoDataUrl}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+    </div>
+    <div>
+      <div style="font-weight: 500; color: #333;">${escapeHtml(formData.logoFile.name)}</div>
+      <div style="font-size: 0.8em; color: #888;">${(formData.logoFile.size / 1024).toFixed(1)} KB</div>
+    </div>
+    <div style="color: #5CD892; font-size: 0.85em; font-weight: 500; margin-left: 12px;">Download</div>
+  </a>
+  ` : ''}
+  
+  <h3>Header Info Lines</h3>
   ${headerInfo.length > 0 ? `
   <table>
     <tr>
@@ -505,13 +539,28 @@ export async function generateTechnicalDescriptionHTML(
     ` : ''}
   </div>
 
-  ${supportiveDocuments.length > 0 ? `
+  ${embeddedDocuments.length > 0 ? `
   <h2>9. Supportive Documentation</h2>
-  <ul>
-    ${supportiveDocuments.map(doc => `
-    <li>${escapeHtml(doc.name)} (${(doc.size / 1024).toFixed(1)} KB)</li>
+  <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">Click on a file to download it:</p>
+  <div style="display: grid; gap: 8px;">
+    ${embeddedDocuments.map(doc => `
+    <a href="${doc.dataUrl}" download="${escapeHtml(doc.name)}" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #333; transition: background 0.2s;">
+      <div style="width: 40px; height: 40px; background: #456DFB; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <polyline points="9 15 12 18 15 15"/>
+        </svg>
+      </div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-weight: 500; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(doc.name)}</div>
+        <div style="font-size: 0.8em; color: #888;">${(doc.size / 1024).toFixed(1)} KB</div>
+      </div>
+      <div style="color: #5CD892; font-size: 0.85em; font-weight: 500;">Download</div>
+    </a>
     `).join('')}
-  </ul>
+  </div>
   ` : ''}
 
   <div class="footer">
