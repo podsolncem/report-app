@@ -385,8 +385,14 @@ export default function ReportPreview({
               <div className="flex items-center gap-1.5 px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded text-xs">
                 <Layers className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                 <span className="text-cyan-700 dark:text-cyan-300 font-medium">Grouped by:</span>
-                <span className="text-cyan-600 dark:text-cyan-400">
-                  {groupings.filter(g => g.field).map(g => g.field).join(' → ') || 'not set'}
+                <span className="text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
+                  {groupings.filter(g => g.field).map((g, i, arr) => (
+                    <span key={g.id} className="flex items-center">
+                      <span className={g.showHeader ? '' : 'opacity-50'}>{g.field}</span>
+                      {g.showHeader && <span className="ml-0.5 text-[9px] text-cyan-500" title="Group header visible">▶</span>}
+                      {i < arr.length - 1 && <span className="mx-1">→</span>}
+                    </span>
+                  )) || 'not set'}
                 </span>
               </div>
             )}
@@ -425,6 +431,21 @@ export default function ReportPreview({
                 </tr>
               </thead>
               <tbody>
+                {/* Group Header Row (if groupings with showHeader) */}
+                {groupings.length > 0 && groupings.some(g => g.showHeader && g.field) && (
+                  <tr className="bg-cyan-50 dark:bg-cyan-900/20">
+                    <td 
+                      colSpan={columns.length} 
+                      className="px-3 py-1.5 border border-border text-left"
+                      style={{ fontSize: `${fontSizeDetails}pt` }}
+                    >
+                      <span className="text-cyan-700 dark:text-cyan-300 font-medium flex items-center gap-1">
+                        <Layers className="w-3 h-3" />
+                        {groupings.filter(g => g.showHeader && g.field).map(g => `${g.field}: Sample Value`).join(' / ')}
+                      </span>
+                    </td>
+                  </tr>
+                )}
                 {/* Sample Data Row */}
                 <tr className="bg-white dark:bg-zinc-900">
                   {columns.map((col) => (
