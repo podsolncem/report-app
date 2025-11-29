@@ -1756,18 +1756,6 @@ export default function CreateNewReportConsultation() {
           </p>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mb-6">
-          <ProgressBar progress={progress} />
-        </div>
-
-        {/* Step Indicators */}
-        <StepIndicator
-          steps={STEPS}
-          currentStep={currentStep}
-          onStepClick={handleStepClick}
-        />
-
         {/* Main Content */}
         <AnimatePresence mode="wait">
           <div className="mt-8">
