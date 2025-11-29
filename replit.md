@@ -50,6 +50,13 @@ Core data models include:
 **Interactive Components**
 The application features interactive components such as `ChoiceButton` for selections, `WorkstationSelector` for multi-select, `LayoutEditor` and `ElementEditor` for report structure, and an `AdvancedTableBuilder` for visual table editing with merge/unmerge and styling capabilities. `AIQuestionAnswer` facilitates AI-powered gap analysis, and `ReportMockup` provides a visual preview.
 
+**Data Processing Section**
+The "Data Processing" accordion section in the Create New Report flow allows configuration of:
+- **Groupings**: Define fields/formulas for data grouping with optional group headers (displayed with → hierarchy in preview)
+- **Group Totals**: Configure per-group aggregations (Sum, Average, Min, Max, Count) for specific columns
+- **Sorting Rules**: Define sort order with field names and direction (ASC/DESC)
+The preview displays grouping and sorting indicators as colored badges, and the Technical Description HTML export includes a dedicated Section 6 with tables for all data processing configurations.
+
 **Advanced Table Builder**
 An Excel-like visual grid editor with cell selection, merge/unmerge functionality, background color picking, cell type selection (header/data/total), and inline content editing. It includes row/column add/remove operations and automatic boundary management for merged cells.
 
