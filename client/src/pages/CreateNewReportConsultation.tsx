@@ -453,6 +453,10 @@ export default function CreateNewReportConsultation() {
                 thousandsSeparator={formData.thousandsSeparator}
                 decimalSeparator={formData.decimalSeparator}
                 timestampFormat={formData.timestampFormat}
+                fontFamily={formData.fontFamily}
+                fontSizeTitle={formData.fontSizeTitle}
+                fontSizeColumns={formData.fontSizeColumns}
+                fontSizeDetails={formData.fontSizeDetails}
               />
               
               {/* Format, Delivery, Language & Settings Accordion */}

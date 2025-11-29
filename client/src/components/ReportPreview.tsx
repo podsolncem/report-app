@@ -43,6 +43,10 @@ interface ReportPreviewProps {
   thousandsSeparator?: string;
   decimalSeparator?: string;
   timestampFormat?: string;
+  fontFamily?: string;
+  fontSizeTitle?: string;
+  fontSizeColumns?: string;
+  fontSizeDetails?: string;
 }
 
 export default function ReportPreview({
@@ -65,7 +69,11 @@ export default function ReportPreview({
   csvDelimiter = "comma",
   thousandsSeparator = "none",
   decimalSeparator = "comma",
-  timestampFormat = "DD.MM.YYYY HH24:MI"
+  timestampFormat = "DD.MM.YYYY HH24:MI",
+  fontFamily = "Arial",
+  fontSizeTitle = "14",
+  fontSizeColumns = "10",
+  fontSizeDetails = "8"
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -144,7 +152,7 @@ export default function ReportPreview({
   const hasConflict = hasThousandsConflict || hasDecimalConflict;
 
   return (
-    <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden">
+    <div className="bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden" style={{ fontFamily }}>
       <div className="p-4 md:p-6">
         {/* Header Section - replaced with CSV banner when CSV only */}
         {isCSVOnly ? (
@@ -192,10 +200,10 @@ export default function ReportPreview({
             
             {/* Title and Info */}
             <div className="flex-1 min-w-0">
-              <h3 className="text-lg font-bold text-indigo-700 truncate">
+              <h3 className="font-bold text-indigo-700 truncate" style={{ fontSize: `${fontSizeTitle}pt` }}>
                 {reportName || "Report Title"}
               </h3>
-              <div className="text-sm text-gray-500 mt-1 space-y-0.5">
+              <div className="text-gray-500 mt-1 space-y-0.5" style={{ fontSize: `${fontSizeDetails}pt` }}>
                 {filters.length > 0 ? (
                   filters.map((filter) => (
                     <div key={filter.id}>
@@ -211,7 +219,7 @@ export default function ReportPreview({
             </div>
             
             {/* Right side info */}
-            <div className="text-right text-sm text-gray-500 flex-shrink-0">
+            <div className="text-right text-gray-500 flex-shrink-0" style={{ fontSize: `${fontSizeDetails}pt` }}>
               {headerInfo.map((info) => (
                 <div key={info.id}>{info.label} {info.value}</div>
               ))}
@@ -233,7 +241,8 @@ export default function ReportPreview({
                   {columns.map((col) => (
                     <th 
                       key={col.id} 
-                      className={`px-3 py-2 text-sm font-semibold text-gray-700 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                      className={`px-3 py-2 font-semibold text-gray-700 border border-gray-300 ${getAlignmentClass(col.alignment)}`}
+                      style={{ fontSize: `${fontSizeColumns}pt` }}
                     >
                       {col.header || "Column"}
                     </th>
