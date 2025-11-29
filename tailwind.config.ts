@@ -83,10 +83,10 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
+        sans: ["DM Sans", "sans-serif"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
-        heading: ["Poppins", "sans-serif"],
+        heading: ["DM Sans", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

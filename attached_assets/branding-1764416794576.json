@@ -1,0 +1,110 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "DM Sans",
+      "role": "body"
+    },
+    {
+      "family": "Rfdewi",
+      "role": "body"
+    },
+    {
+      "family": "Times New Roman",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#456DFB",
+    "accent": "#5CD892",
+    "background": "#FFFFFF",
+    "textPrimary": "#0F1010",
+    "link": "#0000EE"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "DM Sans",
+      "heading": "DM Sans"
+    },
+    "fontStacks": {
+      "heading": [
+        "Rfdewi",
+        "sans-serif"
+      ],
+      "body": [
+        "Rfdewi",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "Rfdewi",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "120px",
+      "h2": "22px",
+      "body": "16px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "0px"
+  },
+  "components": {
+    "input": {
+      "borderColor": "#CCCCCC",
+      "borderRadius": "0px"
+    },
+    "buttonPrimary": {
+      "background": "#5CD892",
+      "textColor": "#F8FBFC",
+      "borderRadius": "30px",
+      "shadow": "none"
+    },
+    "buttonSecondary": {
+      "background": "#F9F9F9",
+      "textColor": "#0F1010",
+      "borderColor": "#0F1010",
+      "borderRadius": "1920px",
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "File saved at: attached_assets/logo.svg",
+    "favicon": "File saved at: attached_assets/favicon.png",
+    "ogImage": "File saved at: attached_assets/ogImage.jpg"
+  },
+  "__framework_hints": [],
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Logo #0 is in the header, visible, and links to the homepage, matching the brand name 'CMA'.",
+    "confidence": 0.9
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 6,
+      "text": "Show all cases",
+      "reasoning": "Button #6 ('Show all cases') has a vibrant green background (#5CD892) which is a brand color and features action-oriented text, making it the primary call-to-action."
+    },
+    "secondary": {
+      "index": 4,
+      "text": "Cookie Settings",
+      "reasoning": "Button #4 ('Cookie Settings') has a light background (#F9F9F9) which is distinctly different from the primary button's vibrant green, making it a suitable secondary action."
+    },
+    "confidence": 0.95
+  },
+  "personality": {
+    "tone": "professional",
+    "energy": "medium",
+    "targetAudience": "business professionals and organizations seeking consulting services"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": null
+  },
+  "confidence": {
+    "buttons": 0.95,
+    "colors": 0.9,
+    "overall": 0.925
+  }
+}
