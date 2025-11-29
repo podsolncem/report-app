@@ -67,13 +67,21 @@ export async function generateTechnicalDescriptionHTML(
   });
 
   let logoDataUrl = '';
-  if (formData.logoFile) {
-    logoDataUrl = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(formData.logoFile!);
-    });
+  let logoFileName = '';
+  let logoFileSize = 0;
+  if (formData.logoFile && formData.logoFile instanceof Blob) {
+    try {
+      logoDataUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(formData.logoFile!);
+      });
+      logoFileName = (formData.logoFile as File).name || 'logo';
+      logoFileSize = formData.logoFile.size || 0;
+    } catch (e) {
+      console.error('Error reading logo file:', e);
+    }
   }
 
   const reportFormats = formData.reportFormats || [];
@@ -86,20 +94,27 @@ export async function generateTechnicalDescriptionHTML(
 
   // Convert supportive documents to base64 for embedding
   const embeddedDocuments: Array<{ name: string; size: number; dataUrl: string; type: string }> = [];
-  for (const doc of supportiveDocuments) {
-    const dataUrl = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(doc);
-    });
-    if (dataUrl) {
-      embeddedDocuments.push({
-        name: doc.name,
-        size: doc.size,
-        dataUrl,
-        type: doc.type
-      });
+  const docsArray = Array.isArray(supportiveDocuments) ? supportiveDocuments : Array.from(supportiveDocuments || []);
+  for (const doc of docsArray) {
+    if (doc && doc instanceof Blob) {
+      try {
+        const dataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(doc);
+        });
+        if (dataUrl) {
+          embeddedDocuments.push({
+            name: (doc as File).name || 'document',
+            size: doc.size || 0,
+            dataUrl,
+            type: doc.type || 'application/octet-stream'
+          });
+        }
+      } catch (e) {
+        console.error('Error reading document:', e);
+      }
     }
   }
   
@@ -366,15 +381,15 @@ export async function generateTechnicalDescriptionHTML(
   `}
 
   <h2>3. Report Header</h2>
-  ${logoDataUrl && formData.logoFile ? `
+  ${logoDataUrl && logoFileName ? `
   <h3>Logo</h3>
-  <a href="${logoDataUrl}" download="${escapeHtml(formData.logoFile.name)}" style="display: inline-flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #333; margin-bottom: 16px;">
+  <a href="${logoDataUrl}" download="${escapeHtml(logoFileName)}" style="display: inline-flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #333; margin-bottom: 16px;">
     <div style="width: 48px; height: 48px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
       <img src="${logoDataUrl}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
     </div>
     <div>
-      <div style="font-weight: 500; color: #333;">${escapeHtml(formData.logoFile.name)}</div>
-      <div style="font-size: 0.8em; color: #888;">${(formData.logoFile.size / 1024).toFixed(1)} KB</div>
+      <div style="font-weight: 500; color: #333;">${escapeHtml(logoFileName)}</div>
+      <div style="font-size: 0.8em; color: #888;">${(logoFileSize / 1024).toFixed(1)} KB</div>
     </div>
     <div style="color: #5CD892; font-size: 0.85em; font-weight: 500; margin-left: 12px;">Download</div>
   </a>
