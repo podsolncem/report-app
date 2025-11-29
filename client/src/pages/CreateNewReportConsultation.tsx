@@ -11,6 +11,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown } from "lucide-react";
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
+import SortableColumnCard from "@/components/SortableColumnCard";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
 import StepIndicator from "@/components/StepIndicator";
@@ -382,8 +385,142 @@ export default function CreateNewReportConsultation() {
     return [nextCol];
   };
 
+  const handleMergeChange = (colId: string, isChecked: boolean, colHeader: string) => {
+    setFormData(prev => {
+      let updatedColumns = prev.columns.map((c: any) => 
+        c.id === colId 
+          ? { ...c, isMergeColumn: isChecked, childColumns: isChecked ? c.childColumns : [] } 
+          : c
+      );
+      
+      if (!isChecked) {
+        const thisColIndex = prev.columns.findIndex((c: any) => c.id === colId);
+        updatedColumns = updatedColumns.map((c: any, idx: number) => {
+          if (idx > thisColIndex && c.isMergeColumn) {
+            return { ...c, isMergeColumn: false, childColumns: [] };
+          }
+          return c;
+        });
+      }
+      
+      const mergeColumnHeaders = updatedColumns
+        .filter((c: any) => c.isMergeColumn)
+        .map((c: any) => c.header);
+      
+      let updatedGroupings = prev.groupings.filter((g: any) => 
+        !g.id.startsWith('group-auto-') || mergeColumnHeaders.includes(g.field)
+      );
+      
+      if (isChecked && colHeader) {
+        const existingGrouping = updatedGroupings.find((g: any) => g.field === colHeader);
+        if (!existingGrouping) {
+          updatedGroupings = [...updatedGroupings, {
+            id: `group-auto-${colId}`,
+            field: colHeader,
+            showHeader: true
+          }];
+        }
+      }
+      
+      return {
+        ...prev,
+        columns: updatedColumns,
+        groupings: updatedGroupings
+      };
+    });
+  };
+
   const removeColumn = (id: string) => {
     handleInputChange("columns", formData.columns.filter((col: any) => col.id !== id));
+  };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleColumnDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    
+    if (!over || active.id === over.id) return;
+
+    setFormData(prev => {
+      const oldIndex = prev.columns.findIndex((col: any) => col.id === active.id);
+      const newIndex = prev.columns.findIndex((col: any) => col.id === over.id);
+      
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      
+      const reorderedColumns = arrayMove(prev.columns, oldIndex, newIndex);
+      
+      let finalColumns: any[] = [];
+      
+      for (let idx = 0; idx < reorderedColumns.length; idx++) {
+        const col = reorderedColumns[idx];
+        const nextColumn = reorderedColumns[idx + 1];
+        const isLastColumn = idx === reorderedColumns.length - 1;
+        
+        if (!col.isMergeColumn) {
+          finalColumns.push({ ...col, childColumns: [] });
+          continue;
+        }
+        
+        if (isLastColumn) {
+          finalColumns.push({ ...col, isMergeColumn: false, childColumns: [] });
+          continue;
+        }
+        
+        const isFirstColumn = idx === 0;
+        const prevFinalColumn = idx > 0 ? finalColumns[idx - 1] : null;
+        const isPrevMergeWithThis = prevFinalColumn?.isMergeColumn && 
+                                     prevFinalColumn?.childColumns?.includes(col.id);
+        const canBeMerge = isFirstColumn || isPrevMergeWithThis;
+        
+        if (!canBeMerge) {
+          finalColumns.push({ ...col, isMergeColumn: false, childColumns: [] });
+          continue;
+        }
+        
+        const hasValidChild = col.childColumns?.includes(nextColumn.id);
+        if (hasValidChild) {
+          finalColumns.push(col);
+        } else {
+          finalColumns.push({ ...col, childColumns: [nextColumn.id] });
+        }
+      }
+      
+      const mergeColumnHeaders = finalColumns
+        .filter((c: any) => c.isMergeColumn && c.header)
+        .map((c: any) => c.header);
+      
+      let updatedGroupings = prev.groupings.filter((g: any) => 
+        !g.id.startsWith('group-auto-') || mergeColumnHeaders.includes(g.field)
+      );
+      
+      finalColumns.forEach((col: any) => {
+        if (col.isMergeColumn && col.header) {
+          const existingGrouping = updatedGroupings.find((g: any) => g.field === col.header);
+          if (!existingGrouping) {
+            updatedGroupings.push({
+              id: `group-auto-${col.id}`,
+              field: col.header,
+              showHeader: true
+            });
+          }
+        }
+      });
+      
+      return {
+        ...prev,
+        columns: finalColumns,
+        groupings: updatedGroupings
+      };
+    });
   };
 
   // Header Info management functions
@@ -1157,82 +1294,17 @@ export default function CreateNewReportConsultation() {
                   </div>
                   
                   {formData.columns.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {formData.columns.map((col: any, index: number) => (
-                        <div key={col.id} className="p-4 border rounded-xl bg-gradient-to-br from-gray-500/10 to-card dark:from-gray-500/20 shadow-sm space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-500 dark:text-indigo-400 text-sm font-bold flex items-center justify-center">
-                                {index + 1}
-                              </span>
-                              <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
-                                {col.header || "Untitled"}
-                              </span>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeColumn(col.id)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                          
-                          {/* Header */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Header</label>
-                            <Input
-                              placeholder="e.g., Row Number, Name, Amount"
-                              value={col.header}
-                              onChange={(e) => updateColumn(col.id, "header", e.target.value)}
-                              className="h-9"
-                            />
-                          </div>
-                          
-                          {/* Sample */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Sample</label>
-                            <Input
-                              placeholder="e.g., 123,456.99 or DD.MM.YYYY"
-                              value={col.sample}
-                              onChange={(e) => updateColumn(col.id, "sample", e.target.value)}
-                              className="h-9"
-                            />
-                          </div>
-                          
-                          {/* Description */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Description</label>
-                            <Input
-                              placeholder="What data this column shows"
-                              value={col.description}
-                              onChange={(e) => updateColumn(col.id, "description", e.target.value)}
-                              className="h-9"
-                            />
-                          </div>
-                          
-                          {/* Alignment */}
-                          <div>
-                            <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Alignment</label>
-                            <Select
-                              value={col.alignment}
-                              onValueChange={(value) => updateColumn(col.id, "alignment", value)}
-                            >
-                              <SelectTrigger className="h-9">
-                                <SelectValue placeholder="Select alignment" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="left">Left</SelectItem>
-                                <SelectItem value="center">Center</SelectItem>
-                                <SelectItem value="right">Right</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          
-                          {/* Merge Column */}
-                          {(() => {
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleColumnDragEnd}
+                    >
+                      <SortableContext
+                        items={formData.columns.map((col: any) => col.id)}
+                        strategy={rectSortingStrategy}
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                          {formData.columns.map((col: any, index: number) => {
                             const colIndex = formData.columns.findIndex((c: any) => c.id === col.id);
                             const isFirstColumn = colIndex === 0;
                             const prevColumn = colIndex > 0 ? formData.columns[colIndex - 1] : null;
@@ -1240,109 +1312,25 @@ export default function CreateNewReportConsultation() {
                             const canBeMergeColumn = isFirstColumn || isPrevMergeColumn;
                             const isLastColumn = colIndex === formData.columns.length - 1;
                             
-                            if (isLastColumn) return null;
-                            
                             return (
-                              <div className="pt-2 border-t border-border/50">
-                                <div className="flex items-center space-x-2 mb-2">
-                                  <Checkbox
-                                    id={`merge-${col.id}`}
-                                    checked={col.isMergeColumn === true}
-                                    disabled={!canBeMergeColumn && !col.isMergeColumn}
-                                    onCheckedChange={(checked) => {
-                                      const isChecked = checked === true;
-                                      
-                                      setFormData(prev => {
-                                        let updatedColumns = prev.columns.map((c: any) => 
-                                          c.id === col.id 
-                                            ? { ...c, isMergeColumn: isChecked, childColumns: isChecked ? c.childColumns : [] } 
-                                            : c
-                                        );
-                                        
-                                        if (!isChecked) {
-                                          const thisColIndex = prev.columns.findIndex((c: any) => c.id === col.id);
-                                          updatedColumns = updatedColumns.map((c: any, idx: number) => {
-                                            if (idx > thisColIndex && c.isMergeColumn) {
-                                              return { ...c, isMergeColumn: false, childColumns: [] };
-                                            }
-                                            return c;
-                                          });
-                                        }
-                                        
-                                        const mergeColumnHeaders = updatedColumns
-                                          .filter((c: any) => c.isMergeColumn)
-                                          .map((c: any) => c.header);
-                                        
-                                        let updatedGroupings = prev.groupings.filter((g: any) => 
-                                          !g.id.startsWith('group-auto-') || mergeColumnHeaders.includes(g.field)
-                                        );
-                                        
-                                        if (isChecked && col.header) {
-                                          const existingGrouping = updatedGroupings.find((g: any) => g.field === col.header);
-                                          if (!existingGrouping) {
-                                            updatedGroupings = [...updatedGroupings, {
-                                              id: `group-auto-${col.id}`,
-                                              field: col.header,
-                                              showHeader: true
-                                            }];
-                                          }
-                                        }
-                                        
-                                        return {
-                                          ...prev,
-                                          columns: updatedColumns,
-                                          groupings: updatedGroupings
-                                        };
-                                      });
-                                    }}
-                                  />
-                                  <label
-                                    htmlFor={`merge-${col.id}`}
-                                    className={`text-sm font-medium cursor-pointer ${!canBeMergeColumn && !col.isMergeColumn ? 'text-muted-foreground/40' : 'text-muted-foreground'}`}
-                                  >
-                                    Groups child columns
-                                  </label>
-                                  {!canBeMergeColumn && !col.isMergeColumn && (
-                                    <span className="text-xs text-muted-foreground/50 italic">
-                                      (previous column must group this one first)
-                                    </span>
-                                  )}
-                                </div>
-                                
-                                {col.isMergeColumn && getAvailableChildColumns(col.id).length > 0 && (
-                                  <div className="ml-6 space-y-1.5 p-2 bg-indigo-500/5 rounded-lg">
-                                    <p className="text-xs text-muted-foreground mb-2">
-                                      Select columns that belong to this group:
-                                    </p>
-                                    {getAvailableChildColumns(col.id).map((childCol: any) => (
-                                      <div key={childCol.id} className="flex items-center space-x-2">
-                                        <Checkbox
-                                          id={`child-${col.id}-${childCol.id}`}
-                                          checked={(col.childColumns || []).includes(childCol.id)}
-                                          onCheckedChange={() => toggleChildColumn(col.id, childCol.id)}
-                                        />
-                                        <label
-                                          htmlFor={`child-${col.id}-${childCol.id}`}
-                                          className="text-xs cursor-pointer"
-                                        >
-                                          {childCol.header || "Untitled"}
-                                        </label>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                                
-                                {col.isMergeColumn && getAvailableChildColumns(col.id).length === 0 && (
-                                  <p className="text-xs text-muted-foreground/70 ml-6 italic">
-                                    Add more columns after this one to group them
-                                  </p>
-                                )}
-                              </div>
+                              <SortableColumnCard
+                                key={col.id}
+                                col={col}
+                                index={index}
+                                isFirstColumn={isFirstColumn}
+                                isLastColumn={isLastColumn}
+                                canBeMergeColumn={canBeMergeColumn}
+                                availableChildColumns={getAvailableChildColumns(col.id)}
+                                onUpdate={updateColumn}
+                                onRemove={removeColumn}
+                                onToggleChildColumn={toggleChildColumn}
+                                onMergeChange={handleMergeChange}
+                              />
                             );
-                          })()}
+                          })}
                         </div>
-                      ))}
-                    </div>
+                      </SortableContext>
+                    </DndContext>
                   ) : (
                     <div className="p-8 border-2 border-dashed border-border rounded-xl text-center bg-muted/50">
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-muted flex items-center justify-center">
