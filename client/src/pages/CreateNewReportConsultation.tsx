@@ -84,10 +84,13 @@ export default function CreateNewReportConsultation() {
     // Page Template fields
     orientation: "Portrait",
     repeatHeaderRow: false,
-    showPageNumber: false,
-    footerText: "",
-    showTimestamp: false,
     logoFile: null,
+    
+    // Report Footer
+    showPageNumber: false,
+    pageNumberFormat: "Page N of M",
+    pageNumberAlignment: "center",
+    showTimestamp: false,
     
     // Layout fields
     layoutDescription: "",
@@ -408,6 +411,10 @@ export default function CreateNewReportConsultation() {
                 headerInfo={formData.headerInfo}
                 signatures={formData.signatures}
                 isCSVOnly={isCSVOnly}
+                showPageNumber={formData.showPageNumber}
+                pageNumberFormat={formData.pageNumberFormat}
+                pageNumberAlignment={formData.pageNumberAlignment}
+                showTimestamp={formData.showTimestamp}
               />
               
               {/* Format, Delivery, Language & Settings Accordion */}
@@ -1076,6 +1083,98 @@ export default function CreateNewReportConsultation() {
                       <p className="text-xs text-gray-400 mt-1">Click "Add Signature" to add signature blocks</p>
                     </div>
                   )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Report Footer Section */}
+            <AccordionItem value="footer">
+              <AccordionTrigger className="text-base font-semibold">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-teal-500" />
+                  Report Footer
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-4">
+                  {/* Page Number */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-50 to-white shadow-sm space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="showPageNumber"
+                        checked={formData.showPageNumber}
+                        onCheckedChange={(checked) => handleInputChange("showPageNumber", checked)}
+                      />
+                      <Label htmlFor="showPageNumber" className="font-medium cursor-pointer text-sm">
+                        Show Page Number
+                      </Label>
+                    </div>
+                    
+                    {formData.showPageNumber && (
+                      <div className="space-y-3 pl-6 border-l-2 border-teal-200 ml-2">
+                        <div className="space-y-2">
+                          <label className="text-xs font-medium text-gray-500 block">Format</label>
+                          <RadioGroup
+                            value={formData.pageNumberFormat}
+                            onValueChange={(value) => handleInputChange("pageNumberFormat", value)}
+                          >
+                            <div className="flex items-center space-x-4">
+                              <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Page N of M" id="formatNofM" />
+                                <Label htmlFor="formatNofM" className="font-normal text-sm cursor-pointer">Page N of M</Label>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Page N" id="formatN" />
+                                <Label htmlFor="formatN" className="font-normal text-sm cursor-pointer">Page N</Label>
+                              </div>
+                            </div>
+                          </RadioGroup>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <label className="text-xs font-medium text-gray-500 block">Alignment</label>
+                          <RadioGroup
+                            value={formData.pageNumberAlignment}
+                            onValueChange={(value) => handleInputChange("pageNumberAlignment", value)}
+                          >
+                            <div className="flex items-center space-x-4">
+                              <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="left" id="alignLeft" />
+                                <Label htmlFor="alignLeft" className="font-normal text-sm cursor-pointer">Left</Label>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="center" id="alignCenter" />
+                                <Label htmlFor="alignCenter" className="font-normal text-sm cursor-pointer">Center</Label>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="right" id="alignRight" />
+                                <Label htmlFor="alignRight" className="font-normal text-sm cursor-pointer">Right</Label>
+                              </div>
+                            </div>
+                          </RadioGroup>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Timestamp */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-50 to-white shadow-sm">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="showTimestamp"
+                        checked={formData.showTimestamp}
+                        onCheckedChange={(checked) => handleInputChange("showTimestamp", checked)}
+                      />
+                      <Label htmlFor="showTimestamp" className="font-medium cursor-pointer text-sm">
+                        Show Timestamp
+                      </Label>
+                    </div>
+                    {formData.showTimestamp && (
+                      <p className="text-xs text-gray-500 mt-2 pl-6">
+                        Generated timestamp will appear in the footer
+                      </p>
+                    )}
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>

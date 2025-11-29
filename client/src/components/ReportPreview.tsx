@@ -35,6 +35,10 @@ interface ReportPreviewProps {
   headerInfo?: HeaderInfo[];
   signatures?: Signature[];
   isCSVOnly?: boolean;
+  showPageNumber?: boolean;
+  pageNumberFormat?: string;
+  pageNumberAlignment?: string;
+  showTimestamp?: boolean;
 }
 
 export default function ReportPreview({
@@ -49,7 +53,11 @@ export default function ReportPreview({
     { id: "2", label: "User:", value: "UserCode" }
   ],
   signatures = [],
-  isCSVOnly = false
+  isCSVOnly = false,
+  showPageNumber = false,
+  pageNumberFormat = "Page N of M",
+  pageNumberAlignment = "center",
+  showTimestamp = false
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -203,6 +211,43 @@ export default function ReportPreview({
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+        
+        {/* Footer Section */}
+        {(showPageNumber || showTimestamp) && !isCSVOnly && (
+          <div className="mt-6 pt-3 border-t border-gray-300 flex items-center justify-between text-xs text-gray-500">
+            {/* Left side - timestamp if left aligned or page number left */}
+            <div className={pageNumberAlignment === "left" && showPageNumber ? "" : "flex-1"}>
+              {showPageNumber && pageNumberAlignment === "left" && (
+                <span className="font-medium">
+                  {pageNumberFormat === "Page N of M" ? "Page 1 of 5" : "Page 1"}
+                </span>
+              )}
+            </div>
+            
+            {/* Center - page number if center aligned */}
+            <div className="flex-1 text-center">
+              {showPageNumber && pageNumberAlignment === "center" && (
+                <span className="font-medium">
+                  {pageNumberFormat === "Page N of M" ? "Page 1 of 5" : "Page 1"}
+                </span>
+              )}
+            </div>
+            
+            {/* Right side - timestamp and/or page number */}
+            <div className="flex-1 text-right space-x-3">
+              {showPageNumber && pageNumberAlignment === "right" && (
+                <span className="font-medium">
+                  {pageNumberFormat === "Page N of M" ? "Page 1 of 5" : "Page 1"}
+                </span>
+              )}
+              {showTimestamp && (
+                <span className="text-gray-400 italic">
+                  Generated: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              )}
             </div>
           </div>
         )}
