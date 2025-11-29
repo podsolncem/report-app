@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Calendar, ChevronDown, Search, MoreVertical, Filter as FilterIcon, Info } from "lucide-react";
+import { Calendar, ChevronDown, Filter as FilterIcon, Info } from "lucide-react";
 
 interface Column {
   id: string;
@@ -235,15 +235,7 @@ export default function ReportPreview({
           </div>
           
           {/* Form Footer */}
-          <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-t">
-            <div className="flex items-center gap-1.5">
-              <button className="w-6 h-6 rounded border bg-white flex items-center justify-center text-gray-400 hover:bg-gray-100">
-                <Search className="w-3 h-3" />
-              </button>
-              <button className="w-6 h-6 rounded border bg-white flex items-center justify-center text-gray-400 hover:bg-gray-100">
-                <MoreVertical className="w-3 h-3" />
-              </button>
-            </div>
+          <div className="flex items-center justify-end px-4 py-2.5 bg-gray-50 border-t">
             <button className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded">
               Send report request
             </button>
