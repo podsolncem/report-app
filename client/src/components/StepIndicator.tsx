@@ -23,9 +23,9 @@ export default function StepIndicator({ steps, currentStep, onStepClick }: StepI
                 className={cn(
                   "w-10 h-10 rounded-full flex items-center justify-center font-medium transition-colors cursor-pointer hover:opacity-80",
                   step.id < currentStep
-                    ? "bg-emerald-500 text-white"
-                    : step.id === currentStep
                     ? "bg-indigo-600 text-white"
+                    : step.id === currentStep
+                    ? "bg-emerald-500 text-white"
                     : "bg-muted text-muted-foreground"
                 )}
                 onClick={() => onStepClick?.(index)}
@@ -45,7 +45,7 @@ export default function StepIndicator({ steps, currentStep, onStepClick }: StepI
               <div
                 className={cn(
                   "flex-1 h-0.5 mx-2 transition-colors min-w-[20px]",
-                  step.id < currentStep ? "bg-emerald-500" : "bg-muted"
+                  step.id < currentStep ? "bg-indigo-600" : "bg-muted"
                 )}
               />
             )}

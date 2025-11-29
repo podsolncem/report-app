@@ -35,7 +35,7 @@ Core data models include:
   - **Page Template**: Orientation (Portrait/Landscape), repeat header row, show page number, footer text, timestamp in footer
   - **Layout**: Layout description and Excel template upload (.xlsx, 10MB max)
   - **Delivery Channels**: Multi-select from bundle's workplaces.options
-  - Includes step navigation protection with highestCompletedStep tracking and visual progress indicators. Steps 2-4 are placeholder containers ready for future content (Additional Details, Contact Information, Review & Conclude).
+  - Includes step navigation protection with highestCompletedStep tracking and visual progress indicators (green for current step, blue for completed steps). Steps 2-4 are placeholder containers ready for future content (Additional Details, Contact Information, Review & Conclude).
 - **Modify Existing Report**: A flexible, configuration-driven guided consultation (`/consultation/modify`) with configurable questions, dynamic navigation, and support for file uploads. It includes a "No changes planned" quick-skip option and dynamically loads bundle fields from uploaded data for various parameters.
 
 **Interactive Components**
