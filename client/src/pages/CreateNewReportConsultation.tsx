@@ -333,49 +333,53 @@ export default function CreateNewReportConsultation() {
             className="hidden"
           />
           
-          {/* Live Preview at the top of the tab */}
-          <div className="mb-2">
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-semibold text-gray-700">Live Preview</h4>
-              <div className="flex items-center gap-2">
-                {formData.logoFile ? (
-                  <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs">
-                    <span className="truncate max-w-[150px]">{formData.logoFile.name}</span>
-                    <button
+          {/* Two-column layout: Preview left, Accordion right */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Left side - Live Preview */}
+            <div className="lg:sticky lg:top-4 lg:self-start">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-semibold text-gray-700">Live Preview</h4>
+                <div className="flex items-center gap-2">
+                  {formData.logoFile ? (
+                    <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs">
+                      <span className="truncate max-w-[150px]">{formData.logoFile.name}</span>
+                      <button
+                        type="button"
+                        onClick={removeLogo}
+                        className="hover:text-red-600 transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <Button
                       type="button"
-                      onClick={removeLogo}
-                      className="hover:text-red-600 transition-colors"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => logoInputRef.current?.click()}
+                      className="text-xs h-8"
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => logoInputRef.current?.click()}
-                    className="text-xs h-8"
-                  >
-                    <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
-                    Add Logo
-                  </Button>
-                )}
+                      <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
+                      Add Logo
+                    </Button>
+                  )}
+                </div>
               </div>
+              <ReportPreview
+                reportName={formData.reportName}
+                columns={formData.columns}
+                filters={formData.filters}
+                hasTotals={formData.hasTotals}
+                logoFile={formData.logoFile}
+                orientation={formData.orientation}
+                headerInfo={formData.headerInfo}
+                signatures={formData.signatures}
+              />
             </div>
-            <ReportPreview
-              reportName={formData.reportName}
-              columns={formData.columns}
-              filters={formData.filters}
-              hasTotals={formData.hasTotals}
-              logoFile={formData.logoFile}
-              orientation={formData.orientation}
-              headerInfo={formData.headerInfo}
-              signatures={formData.signatures}
-            />
-          </div>
 
-          <Accordion type="multiple" defaultValue={["identity", "columns", "content", "totals", "language"]} className="w-full">
+            {/* Right side - Accordion */}
+            <div>
+              <Accordion type="multiple" defaultValue={["identity", "columns", "content", "totals", "language"]} className="w-full">
             
             {/* Report Definition Section */}
             <AccordionItem value="identity">
@@ -916,7 +920,9 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
-          </Accordion>
+              </Accordion>
+            </div>
+          </div>
         </TabsContent>
 
         <TabsContent value="pageTemplate" className="space-y-6">
