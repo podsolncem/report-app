@@ -796,25 +796,67 @@ export async function generateTechnicalDescriptionHTML(
     </div>
     `}
     
-    ${columns.length > 0 ? `
+    ${columns.length > 0 ? (() => {
+      const colsAny = columns as any[];
+      const mergeColumns = colsAny.filter(col => col.isMergeColumn && col.childColumns?.length > 0);
+      const hasMerge = mergeColumns.length > 0;
+      
+      // Find which columns are children of merge columns
+      const childColumnIds = new Set<string>();
+      mergeColumns.forEach(mc => {
+        mc.childColumns?.forEach((childId: string) => childColumnIds.add(childId));
+      });
+      
+      // Calculate rowspan for merge columns (2 data rows to show merge effect)
+      const dataRows = hasMerge ? 2 : 1;
+      
+      return `
     <table class="preview-table">
       <thead>
         <tr>
-          ${columns.map(col => `<th style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${escapeHtml(col.header || 'Column')}</th>`).join('')}
+          ${columns.map(col => {
+            const colAny = col as any;
+            const isMerge = colAny.isMergeColumn && colAny.childColumns?.length > 0;
+            return `<th style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${escapeHtml(col.header || 'Column')}${isMerge ? ' <span style="color: #6366f1;">⊕</span>' : ''}</th>`;
+          }).join('')}
         </tr>
       </thead>
       <tbody>
+        ${hasMerge ? `
+        <!-- Row 1: Merge column spans 2 rows -->
+        <tr>
+          ${columns.map(col => {
+            const colAny = col as any;
+            const isMerge = colAny.isMergeColumn && colAny.childColumns?.length > 0;
+            const isChildOfMerge = childColumnIds.has(col.id);
+            if (isMerge) {
+              return `<td rowspan="2" style="text-align: ${col.alignment?.toLowerCase() || 'left'}; vertical-align: middle; background: #f8fafc;">${escapeHtml(col.sample || 'Sample')}</td>`;
+            }
+            return `<td style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${escapeHtml(col.sample || 'Sample')}</td>`;
+          }).join('')}
+        </tr>
+        <!-- Row 2: Only non-merge columns (merge column already spans) -->
+        <tr>
+          ${columns.filter(col => {
+            const colAny = col as any;
+            return !(colAny.isMergeColumn && colAny.childColumns?.length > 0);
+          }).map(col => {
+            return `<td style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${escapeHtml(col.sample || 'Sample 2')}</td>`;
+          }).join('')}
+        </tr>
+        ` : `
         <tr>
           ${columns.map(col => `<td style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${escapeHtml(col.sample || 'Sample')}</td>`).join('')}
         </tr>
+        `}
         ${formData.hasTotals ? `
         <tr style="font-weight: bold; background: #f5f5f5;">
-          ${columns.map((col, i) => `<td style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${i === 0 ? 'Total:' : (col.sample?.match(/[\d,.]/) ? '123,456.99' : '')}</td>`).join('')}
+          ${columns.map((col, i) => `<td style="text-align: ${col.alignment?.toLowerCase() || 'left'}">${i === 0 ? 'Total:' : (col.sample?.match(/[\\d,.]/) ? '123,456.99' : '')}</td>`).join('')}
         </tr>
         ` : ''}
       </tbody>
-    </table>
-    ` : `
+    </table>`;
+    })() : `
     <div class="empty-state">Add columns to see the table preview</div>
     `}
 
