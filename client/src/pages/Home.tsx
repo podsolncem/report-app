@@ -21,16 +21,6 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center py-12 pb-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4">
-            Report Consultation Assistant
-          </h1>
-          
-          <p className="text-lg text-muted-foreground">
-            Generate comprehensive report specifications through a simple guided consultation.
-          </p>
-        </div>
-
         <JsonUploadZone onValidBundle={handleValidBundle} onReset={handleResetBundle} />
 
         <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
