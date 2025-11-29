@@ -62,9 +62,6 @@ export default function CreateNewReportConsultation() {
     signaturesDescription: "",
     signaturesPlacement: "bottom",
     
-    // General appearance notes
-    basicAppearanceNotes: "",
-    
     // Page Template specifics for first/last pages
     firstPageNotes: "",
     lastPageNotes: "",
@@ -303,19 +300,6 @@ export default function CreateNewReportConsultation() {
                     placeholder="Describe the purpose and scope of this report"
                     value={formData.reportDescription}
                     onChange={(e) => handleInputChange("reportDescription", e.target.value)}
-                    rows={3}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="basicAppearanceNotes" className="text-sm font-medium text-gray-700">
-                    General Appearance Notes
-                  </label>
-                  <Textarea
-                    id="basicAppearanceNotes"
-                    placeholder="Add any general notes about the report's appearance, styling preferences, color schemes, fonts, or visual requirements"
-                    value={formData.basicAppearanceNotes}
-                    onChange={(e) => handleInputChange("basicAppearanceNotes", e.target.value)}
                     rows={3}
                   />
                 </div>
