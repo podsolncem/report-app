@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown } from "lucide-react";
+import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
@@ -1340,60 +1341,6 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            {/* Totals Section */}
-            <AccordionItem value="totals">
-              <AccordionTrigger className="text-sm font-semibold">
-                <div className="flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-orange-500" />
-                  Report Totals
-                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
-                    ({formData.hasTotals ? formData.totalsPlacement : "Off"})
-                  </span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="pt-4">
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="hasTotals"
-                      checked={formData.hasTotals}
-                      onCheckedChange={(checked) => handleInputChange("hasTotals", checked)}
-                    />
-                    <Label htmlFor="hasTotals" className="font-normal cursor-pointer text-sm">
-                      Include totals row(s)
-                    </Label>
-                  </div>
-                  
-                  {formData.hasTotals && (
-                    <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/10 to-card dark:from-orange-500/20 shadow-sm">
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Placement</label>
-                        <RadioGroup
-                          value={formData.totalsPlacement}
-                          onValueChange={(value) => handleInputChange("totalsPlacement", value)}
-                        >
-                          <div className="flex items-center space-x-4">
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="bottom" id="totalsBottom" />
-                              <Label htmlFor="totalsBottom" className="font-normal text-sm">Bottom of report</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="per-page" id="totalsPerPage" />
-                              <Label htmlFor="totalsPerPage" className="font-normal text-sm">Per page</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="both" id="totalsBoth" />
-                              <Label htmlFor="totalsBoth" className="font-normal text-sm">Both</Label>
-                            </div>
-                          </div>
-                        </RadioGroup>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-
             {/* Data Processing Section */}
             <AccordionItem value="dataProcessing">
               <AccordionTrigger className="text-sm font-semibold">
@@ -1401,12 +1348,59 @@ export default function CreateNewReportConsultation() {
                   <Layers className="w-4 h-4 text-cyan-500" />
                   Data Processing
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
-                    ({formData.groupings.length} groups, {formData.sortingRules.length} sorts)
+                    ({formData.hasTotals ? "Totals" : ""}{formData.hasTotals && formData.groupings.length > 0 ? ", " : ""}{formData.groupings.length} groups, {formData.sortingRules.length} sorts)
                   </span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
                 <div className="space-y-6">
+                  
+                  {/* Report Totals Subsection */}
+                  <div className="space-y-3">
+                    <div>
+                      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                        <Calculator className="w-4 h-4 text-orange-500" />
+                        Report Totals
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-0.5">Add totals row to the report</p>
+                    </div>
+                    
+                    <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/10 to-card dark:from-orange-500/20 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Switch
+                            id="hasTotals"
+                            checked={formData.hasTotals}
+                            onCheckedChange={(checked) => handleInputChange("hasTotals", checked)}
+                          />
+                          <Label htmlFor="hasTotals" className="font-medium cursor-pointer text-sm">
+                            Include totals row(s)
+                          </Label>
+                        </div>
+                        
+                        {formData.hasTotals && (
+                          <RadioGroup
+                            value={formData.totalsPlacement}
+                            onValueChange={(value) => handleInputChange("totalsPlacement", value)}
+                            className="flex items-center gap-4"
+                          >
+                            <div className="flex items-center space-x-1.5">
+                              <RadioGroupItem value="bottom" id="totalsBottom" className="w-4 h-4" />
+                              <Label htmlFor="totalsBottom" className="font-normal text-xs cursor-pointer">Bottom</Label>
+                            </div>
+                            <div className="flex items-center space-x-1.5">
+                              <RadioGroupItem value="per-page" id="totalsPerPage" className="w-4 h-4" />
+                              <Label htmlFor="totalsPerPage" className="font-normal text-xs cursor-pointer">Per page</Label>
+                            </div>
+                            <div className="flex items-center space-x-1.5">
+                              <RadioGroupItem value="both" id="totalsBoth" className="w-4 h-4" />
+                              <Label htmlFor="totalsBoth" className="font-normal text-xs cursor-pointer">Both</Label>
+                            </div>
+                          </RadioGroup>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                   
                   {/* Groupings Subsection */}
                   <div className="space-y-3">
