@@ -79,18 +79,22 @@ export default function SortableSortingRuleCard({
           ))}
         </SelectContent>
       </Select>
-      <Select
-        value={rule.direction}
-        onValueChange={(value) => onUpdate(rule.id, "direction", value)}
-      >
-        <SelectTrigger className="w-28 h-9">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="asc">ASC ↑</SelectItem>
-          <SelectItem value="desc">DESC ↓</SelectItem>
-        </SelectContent>
-      </Select>
+      <div className="flex gap-0.5">
+        <button
+          type="button"
+          onClick={() => onUpdate(rule.id, "direction", "asc")}
+          className={`px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${rule.direction === "asc" ? 'bg-violet-500 text-white border-violet-500' : 'bg-background border-border hover:border-violet-500/50'}`}
+        >
+          ASC ↑
+        </button>
+        <button
+          type="button"
+          onClick={() => onUpdate(rule.id, "direction", "desc")}
+          className={`px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${rule.direction === "desc" ? 'bg-violet-500 text-white border-violet-500' : 'bg-background border-border hover:border-violet-500/50'}`}
+        >
+          DESC ↓
+        </button>
+      </div>
       <Button
         type="button"
         variant="ghost"
