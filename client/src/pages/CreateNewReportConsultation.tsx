@@ -1746,82 +1746,114 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
-                <div className="space-y-4">
-                  {/* Page Number */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-500/10 to-card dark:from-teal-500/20 shadow-sm space-y-3">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
+                {/* Side-by-side cards layout */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Page Number Card */}
+                  <div className={`p-4 border rounded-xl transition-all ${formData.showPageNumber ? 'bg-gradient-to-br from-teal-500/15 to-card dark:from-teal-500/25 border-teal-500/40 shadow-md' : 'bg-muted/30 border-border'}`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Hash className="w-4 h-4 text-teal-500" />
+                        <Label htmlFor="showPageNumber" className="font-semibold cursor-pointer text-sm">
+                          Page Number
+                        </Label>
+                      </div>
+                      <Switch
                         id="showPageNumber"
                         checked={formData.showPageNumber}
                         onCheckedChange={(checked) => handleInputChange("showPageNumber", checked)}
                       />
-                      <Label htmlFor="showPageNumber" className="font-normal cursor-pointer text-sm">
-                        Show Page Number
-                      </Label>
                     </div>
                     
                     {formData.showPageNumber && (
-                      <div className="space-y-3 pl-6 border-l-2 border-teal-500/30 ml-2">
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-muted-foreground block">Format</label>
-                          <RadioGroup
-                            value={formData.pageNumberFormat}
-                            onValueChange={(value) => handleInputChange("pageNumberFormat", value)}
-                          >
-                            <div className="flex items-center space-x-4">
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="Page N of M" id="formatNofM" />
-                                <Label htmlFor="formatNofM" className="font-normal text-sm cursor-pointer">Page N of M</Label>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="Page N" id="formatN" />
-                                <Label htmlFor="formatN" className="font-normal text-sm cursor-pointer">Page N</Label>
-                              </div>
-                            </div>
-                          </RadioGroup>
+                      <div className="space-y-3 pt-2 border-t border-teal-500/20">
+                        {/* Format */}
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-medium text-muted-foreground">Format</label>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleInputChange("pageNumberFormat", "Page N of M")}
+                              className={`flex-1 px-3 py-1.5 text-xs rounded-md border transition-all ${formData.pageNumberFormat === "Page N of M" ? 'bg-teal-500 text-white border-teal-500' : 'bg-background border-border hover:border-teal-500/50'}`}
+                            >
+                              Page N of M
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleInputChange("pageNumberFormat", "Page N")}
+                              className={`flex-1 px-3 py-1.5 text-xs rounded-md border transition-all ${formData.pageNumberFormat === "Page N" ? 'bg-teal-500 text-white border-teal-500' : 'bg-background border-border hover:border-teal-500/50'}`}
+                            >
+                              Page N
+                            </button>
+                          </div>
                         </div>
                         
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-muted-foreground block">Alignment</label>
-                          <RadioGroup
-                            value={formData.pageNumberAlignment}
-                            onValueChange={(value) => handleInputChange("pageNumberAlignment", value)}
-                          >
-                            <div className="flex items-center space-x-4">
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="left" id="alignLeft" />
-                                <Label htmlFor="alignLeft" className="font-normal text-sm cursor-pointer">Left</Label>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="center" id="alignCenter" />
-                                <Label htmlFor="alignCenter" className="font-normal text-sm cursor-pointer">Center</Label>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="right" id="alignRight" />
-                                <Label htmlFor="alignRight" className="font-normal text-sm cursor-pointer">Right</Label>
-                              </div>
-                            </div>
-                          </RadioGroup>
+                        {/* Alignment */}
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-medium text-muted-foreground">Alignment</label>
+                          <div className="flex gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleInputChange("pageNumberAlignment", "left")}
+                              className={`flex-1 px-3 py-1.5 rounded-md border transition-all flex items-center justify-center ${formData.pageNumberAlignment === "left" ? 'bg-teal-500 text-white border-teal-500' : 'bg-background border-border hover:border-teal-500/50'}`}
+                            >
+                              <AlignLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleInputChange("pageNumberAlignment", "center")}
+                              className={`flex-1 px-3 py-1.5 rounded-md border transition-all flex items-center justify-center ${formData.pageNumberAlignment === "center" ? 'bg-teal-500 text-white border-teal-500' : 'bg-background border-border hover:border-teal-500/50'}`}
+                            >
+                              <AlignCenter className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleInputChange("pageNumberAlignment", "right")}
+                              className={`flex-1 px-3 py-1.5 rounded-md border transition-all flex items-center justify-center ${formData.pageNumberAlignment === "right" ? 'bg-teal-500 text-white border-teal-500' : 'bg-background border-border hover:border-teal-500/50'}`}
+                            >
+                              <AlignRight className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     )}
+                    
+                    {!formData.showPageNumber && (
+                      <p className="text-xs text-muted-foreground/70 italic">
+                        No page numbers in footer
+                      </p>
+                    )}
                   </div>
                   
-                  {/* Timestamp */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-teal-500/10 to-card dark:from-teal-500/20 shadow-sm">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
+                  {/* Timestamp Card */}
+                  <div className={`p-4 border rounded-xl transition-all ${formData.showTimestamp ? 'bg-gradient-to-br from-teal-500/15 to-card dark:from-teal-500/25 border-teal-500/40 shadow-md' : 'bg-muted/30 border-border'}`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-teal-500" />
+                        <Label htmlFor="showTimestamp" className="font-semibold cursor-pointer text-sm">
+                          Timestamp
+                        </Label>
+                      </div>
+                      <Switch
                         id="showTimestamp"
                         checked={formData.showTimestamp}
                         onCheckedChange={(checked) => handleInputChange("showTimestamp", checked)}
                       />
-                      <Label htmlFor="showTimestamp" className="font-normal cursor-pointer text-sm">
-                        Show Timestamp
-                      </Label>
                     </div>
-                    {formData.showTimestamp && (
-                      <p className="text-xs text-muted-foreground mt-2 pl-6">
-                        Generated timestamp will appear in the footer
+                    
+                    {formData.showTimestamp ? (
+                      <div className="pt-2 border-t border-teal-500/20">
+                        <p className="text-xs text-muted-foreground">
+                          Timestamp appears in the footer with the format specified in Report Misc section.
+                        </p>
+                        <div className="mt-2 px-3 py-1.5 bg-teal-500/10 rounded-md">
+                          <span className="text-xs font-mono text-teal-700 dark:text-teal-300">
+                            Generated: {new Date().toLocaleDateString('en-GB').replace(/\//g, '.')} {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground/70 italic">
+                        No timestamp in footer
                       </p>
                     )}
                   </div>
