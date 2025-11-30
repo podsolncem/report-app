@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Calendar, ChevronDown, Filter as FilterIcon, Info, Layers, ArrowUpDown } from "lucide-react";
+import { Calendar, ChevronDown, Filter as FilterIcon, Info, Layers, ArrowUpDown, Database, ShieldAlert } from "lucide-react";
 
 interface Column {
   id: string;
@@ -48,6 +48,13 @@ interface SortingRule {
   direction: string;
 }
 
+interface EdgeCaseScenario {
+  id: string;
+  title: string;
+  impact: string;
+  mitigation: string;
+}
+
 interface ReportPreviewProps {
   reportName: string;
   columns: Column[];
@@ -78,6 +85,8 @@ interface ReportPreviewProps {
   groupings?: Grouping[];
   groupTotals?: GroupTotal[];
   sortingRules?: SortingRule[];
+  dataSearchDepth?: string;
+  edgeCaseScenarios?: EdgeCaseScenario[];
 }
 
 export default function ReportPreview({
@@ -112,7 +121,9 @@ export default function ReportPreview({
   marginBottom = "10",
   groupings = [],
   groupTotals = [],
-  sortingRules = []
+  sortingRules = [],
+  dataSearchDepth = "activeSchema",
+  edgeCaseScenarios = []
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -380,12 +391,15 @@ export default function ReportPreview({
           </div>
         )}
         
-        {/* Data Processing Indicators (Grouping, Group Totals, Merged Columns & Sorting) */}
+        {/* Data Processing Indicators (Grouping, Group Totals, Merged Columns, Sorting, Data Coverage) */}
         {(() => {
           const mergeColumns = columns.filter(col => col.isMergeColumn && col.childColumns && col.childColumns.length > 0);
-          const hasIndicators = groupings.length > 0 || groupTotals.length > 0 || sortingRules.length > 0 || mergeColumns.length > 0;
+          const hasIndicators = groupings.length > 0 || groupTotals.length > 0 || sortingRules.length > 0 || mergeColumns.length > 0 || dataSearchDepth !== "activeSchema" || edgeCaseScenarios.length > 0;
           
           if (!hasIndicators || isCSVOnly) return null;
+          
+          const depthLabel = dataSearchDepth === 'oneDay' ? 'One Day' : 
+                            dataSearchDepth === 'allAvailable' ? 'All Data' : 'Active Schema';
           
           return (
           <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -438,6 +452,20 @@ export default function ReportPreview({
                 <span className="text-violet-600 dark:text-violet-400">
                   {sortingRules.filter(s => s.field).map(s => `${s.field} ${s.direction.toUpperCase()}`).join(', ') || 'not set'}
                 </span>
+              </div>
+            )}
+            {dataSearchDepth !== "activeSchema" && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-teal-500/10 border border-teal-500/30 rounded text-xs">
+                <Database className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                <span className="text-teal-700 dark:text-teal-300 font-medium">Data Depth:</span>
+                <span className="text-teal-600 dark:text-teal-400">{depthLabel}</span>
+              </div>
+            )}
+            {edgeCaseScenarios.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-amber-500/10 border border-amber-500/30 rounded text-xs">
+                <ShieldAlert className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                <span className="text-amber-700 dark:text-amber-300 font-medium">Edge Cases:</span>
+                <span className="text-amber-600 dark:text-amber-400">{edgeCaseScenarios.length} defined</span>
               </div>
             )}
           </div>

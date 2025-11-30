@@ -988,6 +988,8 @@ export default function CreateNewReportConsultation() {
                 groupings={formData.groupings}
                 groupTotals={formData.groupTotals}
                 sortingRules={formData.sortingRules}
+                dataSearchDepth={formData.dataSearchDepth}
+                edgeCaseScenarios={formData.edgeCaseScenarios}
               />
               
               {/* Action Buttons */}
