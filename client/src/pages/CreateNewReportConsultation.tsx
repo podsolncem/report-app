@@ -940,7 +940,7 @@ export default function CreateNewReportConsultation() {
                     </div>
                     
                     <div className="max-h-64 overflow-y-auto">
-                      {[...sectionErrors.entries()].map(([section, issues]) => (
+                      {Array.from(sectionErrors.entries()).map(([section, issues]) => (
                         <div key={section} className="border-b last:border-b-0">
                           <div className="px-3 py-2 bg-gray-50/50 flex items-center gap-2">
                             <span className="text-xs font-medium text-gray-600">
@@ -951,7 +951,7 @@ export default function CreateNewReportConsultation() {
                             </span>
                           </div>
                           <div className="px-3 py-2 space-y-1.5">
-                            {issues.map((issue, idx) => (
+                            {issues.map((issue: ValidationError, idx: number) => (
                               <div 
                                 key={idx}
                                 className={`flex items-start gap-2 text-xs ${
@@ -1156,6 +1156,12 @@ export default function CreateNewReportConsultation() {
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.reportName || "Untitled"})
                   </span>
+                  {getSectionErrorCount("report-definition").errors > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-red-500" title={`${getSectionErrorCount("report-definition").errors} error(s)`} />
+                  )}
+                  {getSectionErrorCount("report-definition").errors === 0 && getSectionErrorCount("report-definition").warnings > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500" title={`${getSectionErrorCount("report-definition").warnings} warning(s)`} />
+                  )}
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1349,6 +1355,12 @@ export default function CreateNewReportConsultation() {
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.filters.length} filters)
                   </span>
+                  {getSectionErrorCount("filters").errors > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-red-500" title={`${getSectionErrorCount("filters").errors} error(s)`} />
+                  )}
+                  {getSectionErrorCount("filters").errors === 0 && getSectionErrorCount("filters").warnings > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500" title={`${getSectionErrorCount("filters").warnings} warning(s)`} />
+                  )}
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1419,6 +1431,12 @@ export default function CreateNewReportConsultation() {
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.columns.length} columns)
                   </span>
+                  {getSectionErrorCount("columns").errors > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-red-500" title={`${getSectionErrorCount("columns").errors} error(s)`} />
+                  )}
+                  {getSectionErrorCount("columns").errors === 0 && getSectionErrorCount("columns").warnings > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500" title={`${getSectionErrorCount("columns").warnings} warning(s)`} />
+                  )}
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1501,6 +1519,12 @@ export default function CreateNewReportConsultation() {
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.hasTotals ? "Totals" : ""}{formData.hasTotals && formData.groupings.length > 0 ? ", " : ""}{formData.groupings.length} groups, {formData.sortingRules.length} sorts)
                   </span>
+                  {getSectionErrorCount("data-processing").errors > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-red-500" title={`${getSectionErrorCount("data-processing").errors} error(s)`} />
+                  )}
+                  {getSectionErrorCount("data-processing").errors === 0 && getSectionErrorCount("data-processing").warnings > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500" title={`${getSectionErrorCount("data-processing").warnings} warning(s)`} />
+                  )}
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1817,6 +1841,12 @@ export default function CreateNewReportConsultation() {
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.signatures.length} signatures)
                   </span>
+                  {getSectionErrorCount("signatures").errors > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-red-500" title={`${getSectionErrorCount("signatures").errors} error(s)`} />
+                  )}
+                  {getSectionErrorCount("signatures").errors === 0 && getSectionErrorCount("signatures").warnings > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500" title={`${getSectionErrorCount("signatures").warnings} warning(s)`} />
+                  )}
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
