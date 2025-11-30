@@ -852,6 +852,21 @@ export default function CreateNewReportConsultation() {
                 groupTotals={formData.groupTotals}
                 sortingRules={formData.sortingRules}
               />
+              
+              {/* Download Technical Description */}
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <Button
+                  type="button"
+                  onClick={handleDownloadTechnicalDescription}
+                  className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md"
+                >
+                  <FileDown className="w-4 h-4" />
+                  Download Technical Description
+                </Button>
+                <p className="text-xs text-muted-foreground text-center">
+                  Export complete report specification as HTML document with all settings and data
+                </p>
+              </div>
             </div>
 
             {/* Right side - Unified Accordion */}
@@ -2304,28 +2319,13 @@ export default function CreateNewReportConsultation() {
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-emerald-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 pb-24">
       <div className="w-full px-6 py-8">
         {/* Header */}
-        <div className="mb-8 flex items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-              Create New Report
-            </h1>
-            <p className="text-muted-foreground">
-              Define your new report specifications through this guided process
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            <Button
-              type="button"
-              onClick={handleDownloadTechnicalDescription}
-              className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md"
-            >
-              <FileDown className="w-4 h-4" />
-              Download Technical Description
-            </Button>
-            <p className="text-xs text-muted-foreground max-w-[280px] text-right">
-              Export complete report specification as HTML document with all settings and data
-            </p>
-          </div>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+            Create New Report
+          </h1>
+          <p className="text-muted-foreground">
+            Define your new report specifications through this guided process
+          </p>
         </div>
 
         {/* Main Content */}
