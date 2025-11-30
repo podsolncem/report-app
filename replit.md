@@ -84,9 +84,9 @@ Both subsections support drag-and-drop reordering. The Technical Description HTM
 The "Acceptance Criteria" accordion section allows analysts to specify:
 - **Test Scenarios**: Grid-based cards with type (Positive/Negative/Edge Case), scenario description, and expected result
 - **Success Criteria**: Grid-based cards with criterion text and verification method
-- **Out of Scope**: Textarea for items explicitly excluded from the specification
-- **Assumptions**: Textarea for assumptions made during specification
-All list-based subsections support drag-and-drop reordering. The Technical Description HTML export includes Section 9 (Acceptance Criteria) with tables for test scenarios, success criteria, and scope/assumptions.
+- **Out of Scope**: Card-based list of items explicitly excluded from the specification (numbered, with drag-and-drop reordering)
+- **Assumptions**: Card-based list of assumptions made during specification (numbered, with drag-and-drop reordering)
+All list-based subsections support drag-and-drop reordering. The Technical Description HTML export includes Section 9 (Acceptance Criteria) with tables for test scenarios, success criteria, out of scope items, and assumptions.
 
 **Validation System**
 Comprehensive validation for report configuration with:

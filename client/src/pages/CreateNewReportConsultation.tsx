@@ -139,8 +139,14 @@ export default function CreateNewReportConsultation() {
       criterion: string;
       verificationMethod: string;
     }>,
-    outOfScope: "" as string,
-    assumptions: "" as string,
+    outOfScopeItems: [] as Array<{
+      id: string;
+      item: string;
+    }>,
+    assumptionItems: [] as Array<{
+      id: string;
+      assumption: string;
+    }>,
     
     // Report Format
     reportFormats: ["PDF"] as string[],
@@ -653,6 +659,68 @@ export default function CreateNewReportConsultation() {
       const newIndex = prev.acceptanceCriteria.findIndex((c: any) => c.id === over.id);
       if (oldIndex === -1 || newIndex === -1) return prev;
       return { ...prev, acceptanceCriteria: arrayMove(prev.acceptanceCriteria, oldIndex, newIndex) };
+    });
+  };
+
+  // Out of Scope Items management
+  const addOutOfScopeItem = () => {
+    const newItem = {
+      id: `oos-${Date.now()}`,
+      item: ""
+    };
+    handleInputChange("outOfScopeItems", [...formData.outOfScopeItems, newItem]);
+  };
+
+  const updateOutOfScopeItem = (id: string, value: string) => {
+    const updated = formData.outOfScopeItems.map((i: any) => 
+      i.id === id ? { ...i, item: value } : i
+    );
+    handleInputChange("outOfScopeItems", updated);
+  };
+
+  const removeOutOfScopeItem = (id: string) => {
+    handleInputChange("outOfScopeItems", formData.outOfScopeItems.filter((i: any) => i.id !== id));
+  };
+
+  const handleOutOfScopeDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setFormData(prev => {
+      const oldIndex = prev.outOfScopeItems.findIndex((i: any) => i.id === active.id);
+      const newIndex = prev.outOfScopeItems.findIndex((i: any) => i.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, outOfScopeItems: arrayMove(prev.outOfScopeItems, oldIndex, newIndex) };
+    });
+  };
+
+  // Assumption Items management
+  const addAssumptionItem = () => {
+    const newItem = {
+      id: `asm-${Date.now()}`,
+      assumption: ""
+    };
+    handleInputChange("assumptionItems", [...formData.assumptionItems, newItem]);
+  };
+
+  const updateAssumptionItem = (id: string, value: string) => {
+    const updated = formData.assumptionItems.map((i: any) => 
+      i.id === id ? { ...i, assumption: value } : i
+    );
+    handleInputChange("assumptionItems", updated);
+  };
+
+  const removeAssumptionItem = (id: string) => {
+    handleInputChange("assumptionItems", formData.assumptionItems.filter((i: any) => i.id !== id));
+  };
+
+  const handleAssumptionsDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setFormData(prev => {
+      const oldIndex = prev.assumptionItems.findIndex((i: any) => i.id === active.id);
+      const newIndex = prev.assumptionItems.findIndex((i: any) => i.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, assumptionItems: arrayMove(prev.assumptionItems, oldIndex, newIndex) };
     });
   };
 
@@ -1173,6 +1241,8 @@ export default function CreateNewReportConsultation() {
                 nfrItems={formData.nfrItems}
                 testScenarios={formData.testScenarios}
                 acceptanceCriteria={formData.acceptanceCriteria}
+                outOfScopeItems={formData.outOfScopeItems}
+                assumptionItems={formData.assumptionItems}
               />
               
               {/* Action Buttons */}
@@ -3389,31 +3459,151 @@ export default function CreateNewReportConsultation() {
                   <div className="border-t border-border" />
 
                   {/* Out of Scope and Assumptions */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 border rounded-xl bg-gradient-to-br from-gray-500/5 to-card shadow-sm space-y-3">
-                      <div className="flex items-center gap-2">
-                        <Ban className="w-4 h-4 text-gray-500" />
-                        <label className="text-sm font-semibold text-foreground">Out of Scope</label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Out of Scope */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Ban className="w-4 h-4 text-gray-500" />
+                          <h4 className="text-sm font-semibold text-foreground">Out of Scope</h4>
+                          <span className="text-xs font-normal text-gray-400">({formData.outOfScopeItems.length})</span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={addOutOfScopeItem}
+                          className="h-7 px-2.5 text-xs gap-1"
+                        >
+                          <Plus className="w-3 h-3" />
+                          Add Item
+                        </Button>
                       </div>
-                      <Textarea
-                        placeholder="List items explicitly excluded from this report specification..."
-                        value={formData.outOfScope}
-                        onChange={(e) => handleInputChange("outOfScope", e.target.value)}
-                        className="min-h-[120px] resize-none text-sm"
-                      />
+                      
+                      {formData.outOfScopeItems.length > 0 ? (
+                        <DndContext
+                          sensors={sensors}
+                          collisionDetection={closestCenter}
+                          onDragEnd={handleOutOfScopeDragEnd}
+                        >
+                          <SortableContext
+                            items={formData.outOfScopeItems.map((i: any) => i.id)}
+                            strategy={verticalListSortingStrategy}
+                          >
+                            <div className="space-y-2">
+                              {formData.outOfScopeItems.map((item: any, index: number) => (
+                                <div
+                                  key={item.id}
+                                  className="group relative flex items-start gap-2 p-3 border rounded-lg bg-gradient-to-br from-gray-500/5 to-card hover:shadow-sm transition-all"
+                                >
+                                  <div className="flex items-center gap-2 pt-0.5">
+                                    <GripVertical className="w-4 h-4 text-muted-foreground/50 cursor-grab" />
+                                    <span className="text-xs font-medium text-muted-foreground/70 min-w-[20px]">{index + 1}.</span>
+                                  </div>
+                                  <div className="flex-1">
+                                    <Input
+                                      placeholder="Item excluded from scope..."
+                                      value={item.item}
+                                      onChange={(e) => updateOutOfScopeItem(item.id, e.target.value)}
+                                      className="h-8 text-sm"
+                                    />
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeOutOfScopeItem(item.id)}
+                                    className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          </SortableContext>
+                        </DndContext>
+                      ) : (
+                        <div className="p-6 border-2 border-dashed border-gray-300/50 rounded-xl text-center bg-gray-50/30">
+                          <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-gray-500/10 flex items-center justify-center">
+                            <Ban className="w-5 h-5 text-gray-400" />
+                          </div>
+                          <p className="text-sm font-medium text-muted-foreground">No exclusions defined</p>
+                          <p className="text-xs text-muted-foreground/70 mt-0.5">Click "Add Item" to list out-of-scope items</p>
+                        </div>
+                      )}
                     </div>
-                    
-                    <div className="p-4 border rounded-xl bg-gradient-to-br from-gray-500/5 to-card shadow-sm space-y-3">
-                      <div className="flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-amber-500" />
-                        <label className="text-sm font-semibold text-foreground">Assumptions</label>
+
+                    {/* Assumptions */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-500" />
+                          <h4 className="text-sm font-semibold text-foreground">Assumptions</h4>
+                          <span className="text-xs font-normal text-gray-400">({formData.assumptionItems.length})</span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={addAssumptionItem}
+                          className="h-7 px-2.5 text-xs gap-1"
+                        >
+                          <Plus className="w-3 h-3" />
+                          Add Assumption
+                        </Button>
                       </div>
-                      <Textarea
-                        placeholder="List assumptions made during this specification..."
-                        value={formData.assumptions}
-                        onChange={(e) => handleInputChange("assumptions", e.target.value)}
-                        className="min-h-[120px] resize-none text-sm"
-                      />
+                      
+                      {formData.assumptionItems.length > 0 ? (
+                        <DndContext
+                          sensors={sensors}
+                          collisionDetection={closestCenter}
+                          onDragEnd={handleAssumptionsDragEnd}
+                        >
+                          <SortableContext
+                            items={formData.assumptionItems.map((i: any) => i.id)}
+                            strategy={verticalListSortingStrategy}
+                          >
+                            <div className="space-y-2">
+                              {formData.assumptionItems.map((item: any, index: number) => (
+                                <div
+                                  key={item.id}
+                                  className="group relative flex items-start gap-2 p-3 border rounded-lg bg-gradient-to-br from-amber-500/5 to-card hover:shadow-sm transition-all"
+                                >
+                                  <div className="flex items-center gap-2 pt-0.5">
+                                    <GripVertical className="w-4 h-4 text-muted-foreground/50 cursor-grab" />
+                                    <span className="text-xs font-medium text-muted-foreground/70 min-w-[20px]">{index + 1}.</span>
+                                  </div>
+                                  <div className="flex-1">
+                                    <Input
+                                      placeholder="Assumption made during specification..."
+                                      value={item.assumption}
+                                      onChange={(e) => updateAssumptionItem(item.id, e.target.value)}
+                                      className="h-8 text-sm"
+                                    />
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeAssumptionItem(item.id)}
+                                    className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          </SortableContext>
+                        </DndContext>
+                      ) : (
+                        <div className="p-6 border-2 border-dashed border-amber-300/50 rounded-xl text-center bg-amber-50/20">
+                          <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-amber-500/10 flex items-center justify-center">
+                            <AlertCircle className="w-5 h-5 text-amber-400" />
+                          </div>
+                          <p className="text-sm font-medium text-muted-foreground">No assumptions listed</p>
+                          <p className="text-xs text-muted-foreground/70 mt-0.5">Click "Add Assumption" to document assumptions</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

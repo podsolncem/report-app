@@ -800,17 +800,41 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No acceptance criteria defined</p>
   `}
 
-  <h3>Scope & Assumptions</h3>
-  <div class="section-grid">
-    <div class="info-item" style="grid-column: 1 / -1;">
-      <div class="info-label">Out of Scope</div>
-      <div class="info-value" style="white-space: pre-wrap;">${escapeHtml(formData.outOfScope || 'Not specified')}</div>
-    </div>
-    <div class="info-item" style="grid-column: 1 / -1;">
-      <div class="info-label">Assumptions</div>
-      <div class="info-value" style="white-space: pre-wrap;">${escapeHtml(formData.assumptions || 'Not specified')}</div>
-    </div>
-  </div>
+  <h3>Out of Scope</h3>
+  ${(formData.outOfScopeItems || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Exclusion</th>
+    </tr>
+    ${(formData.outOfScopeItems || []).map((item: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(item.item || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No out-of-scope items defined</p>
+  `}
+
+  <h3>Assumptions</h3>
+  ${(formData.assumptionItems || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Assumption</th>
+    </tr>
+    ${(formData.assumptionItems || []).map((item: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(item.assumption || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No assumptions documented</p>
+  `}
 
   <h2>10. Report Signatures</h2>
   ${signatures.length > 0 ? `

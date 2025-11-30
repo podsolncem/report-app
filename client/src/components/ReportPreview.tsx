@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Calendar, ChevronDown, Filter as FilterIcon, Info, Layers, ArrowUpDown, Database, ShieldAlert, Target, Shield, TestTube, ClipboardCheck } from "lucide-react";
+import { Calendar, ChevronDown, Filter as FilterIcon, Info, Layers, ArrowUpDown, Database, ShieldAlert, Target, Shield, TestTube, ClipboardCheck, Ban, AlertTriangle } from "lucide-react";
 
 interface Column {
   id: string;
@@ -118,6 +118,8 @@ interface ReportPreviewProps {
   nfrItems?: NfrItem[];
   testScenarios?: TestScenario[];
   acceptanceCriteria?: AcceptanceCriterion[];
+  outOfScopeItems?: { id: string; item: string }[];
+  assumptionItems?: { id: string; assumption: string }[];
 }
 
 export default function ReportPreview({
@@ -158,7 +160,9 @@ export default function ReportPreview({
   impactZones = [],
   nfrItems = [],
   testScenarios = [],
-  acceptanceCriteria = []
+  acceptanceCriteria = [],
+  outOfScopeItems = [],
+  assumptionItems = []
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -529,6 +533,20 @@ export default function ReportPreview({
                 <ClipboardCheck className="w-3 h-3 text-green-600 dark:text-green-400" />
                 <span className="text-green-700 dark:text-green-300 font-medium">Acceptance:</span>
                 <span className="text-green-600 dark:text-green-400">{acceptanceCriteria.length} criteria</span>
+              </div>
+            )}
+            {outOfScopeItems.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-gray-500/10 border border-gray-500/30 rounded text-xs">
+                <Ban className="w-3 h-3 text-gray-600 dark:text-gray-400" />
+                <span className="text-gray-700 dark:text-gray-300 font-medium">Out of Scope:</span>
+                <span className="text-gray-600 dark:text-gray-400">{outOfScopeItems.length} items</span>
+              </div>
+            )}
+            {assumptionItems.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-orange-500/10 border border-orange-500/30 rounded text-xs">
+                <AlertTriangle className="w-3 h-3 text-orange-600 dark:text-orange-400" />
+                <span className="text-orange-700 dark:text-orange-300 font-medium">Assumptions:</span>
+                <span className="text-orange-600 dark:text-orange-400">{assumptionItems.length} items</span>
               </div>
             )}
           </div>
