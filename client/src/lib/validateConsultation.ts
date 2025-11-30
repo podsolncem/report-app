@@ -41,6 +41,9 @@ export function validateConsultation(formData: Record<string, any>): ValidationR
   
   // Signatures Validation
   validateSignatures(formData, errors, warnings);
+  
+  // Edge Case Scenarios Validation
+  validateEdgeCaseScenarios(formData, errors, warnings);
 
   return {
     isValid: errors.length === 0,
@@ -489,11 +492,53 @@ function validateSignatures(
   });
 }
 
+function validateEdgeCaseScenarios(
+  formData: Record<string, any>,
+  errors: ValidationError[],
+  warnings: ValidationError[]
+) {
+  const scenarios = formData.edgeCaseScenarios || [];
+  
+  scenarios.forEach((scenario: any, index: number) => {
+    const title = scenario.title?.trim() || "";
+    const impact = scenario.impact?.trim() || "";
+    const mitigation = scenario.mitigation?.trim() || "";
+    
+    if (!title) {
+      errors.push({
+        section: "dataCoverage",
+        field: `scenario-${scenario.id}`,
+        message: `Edge Case ${index + 1}: Title is required`,
+        severity: "error"
+      });
+    }
+    
+    if (title && !impact) {
+      warnings.push({
+        section: "dataCoverage",
+        field: `scenario-${scenario.id}`,
+        message: `Edge Case "${title}": Impact description is recommended`,
+        severity: "warning"
+      });
+    }
+    
+    if (title && !mitigation) {
+      warnings.push({
+        section: "dataCoverage",
+        field: `scenario-${scenario.id}`,
+        message: `Edge Case "${title}": Mitigation strategy is recommended`,
+        severity: "warning"
+      });
+    }
+  });
+}
+
 export function getSectionDisplayName(section: string): string {
   const names: Record<string, string> = {
     "report-definition": "Report Definition",
     "columns": "Columns",
     "filters": "Filters",
+    "dataCoverage": "Data Coverage & Edge Cases",
     "data-processing": "Data Processing",
     "page-template": "Page Template",
     "report-format": "Report Format",
