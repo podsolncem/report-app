@@ -24,6 +24,8 @@ interface ReportFormData {
   groupings?: Array<{ id: string; field: string; showHeader: boolean }>;
   groupTotals?: Array<{ id: string; columnId: string; aggregationType: string }>;
   sortingRules?: Array<{ id: string; field: string; direction: string }>;
+  dataSearchDepth?: string;
+  edgeCaseScenarios?: Array<{ id: string; title: string; impact: string; mitigation: string }>;
   csvDelimiter?: string;
   thousandsSeparator?: string;
   decimalSeparator?: string;
@@ -660,7 +662,43 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No sorting rules defined - default database order will be used</p>
   `}
 
-  <h2>7. Report Signatures</h2>
+  <h2>7. Data Coverage & Edge Cases</h2>
+  
+  <h3>Data Search Depth</h3>
+  <div class="section-grid">
+    <div class="info-item">
+      <div class="info-label">Maximum Data Period</div>
+      <div class="info-value">
+        ${formData.dataSearchDepth === 'oneDay' ? 'One Day' : 
+          formData.dataSearchDepth === 'activeSchema' ? 'Days in Active Schema' : 
+          formData.dataSearchDepth === 'allAvailable' ? 'All Available Data' : 'Days in Active Schema'}
+      </div>
+    </div>
+  </div>
+  
+  <h3>Edge Case Scenarios</h3>
+  ${(formData.edgeCaseScenarios || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Scenario</th>
+      <th>Impact</th>
+      <th>Mitigation</th>
+    </tr>
+    ${(formData.edgeCaseScenarios || []).map((scenario, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(scenario.title || '-')}</td>
+      <td>${escapeHtml(scenario.impact || '-')}</td>
+      <td>${escapeHtml(scenario.mitigation || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No edge case scenarios defined</p>
+  `}
+
+  <h2>8. Report Signatures</h2>
   ${signatures.length > 0 ? `
   <table>
     <tr>
@@ -678,7 +716,7 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No signatures defined</p>
   `}
 
-  <h2>8. Report Footer</h2>
+  <h2>9. Report Footer</h2>
   <div class="section-grid">
     <div class="info-item">
       <div class="info-label">Page Number</div>
@@ -690,7 +728,7 @@ export async function generateTechnicalDescriptionHTML(
     </div>
   </div>
 
-  <h2>9. Report Request Form (Mockup)</h2>
+  <h2>10. Report Request Form (Mockup)</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">This is how the report request form will appear to end users:</p>
   
   ${deliveryChannels.includes('API') ? `
