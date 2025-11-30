@@ -2005,52 +2005,71 @@ export default function CreateNewReportConsultation() {
                     <label className="text-sm font-medium text-foreground block">Number Formatting</label>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground block">Thousands Separator</label>
-                        <Select
-                          value={formData.thousandsSeparator}
-                          onValueChange={handleThousandsSeparatorChange}
-                        >
-                          <SelectTrigger className="h-10">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">None</SelectItem>
-                            <SelectItem value="comma" disabled={formData.decimalSeparator === "comma"}>Comma (,)</SelectItem>
-                            <SelectItem value="space">Space ( )</SelectItem>
-                            <SelectItem value="dot" disabled={formData.decimalSeparator === "dot"}>Dot (.)</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <label className="text-xs font-medium text-muted-foreground block">Thousands Separator</label>
+                        <div className="flex gap-0.5">
+                          {[
+                            { value: "none", label: "None" },
+                            { value: "comma", label: "," },
+                            { value: "space", label: "␣" },
+                            { value: "dot", label: "." }
+                          ].map((opt, idx) => {
+                            const isDisabled = (opt.value === "comma" && formData.decimalSeparator === "comma") || 
+                                               (opt.value === "dot" && formData.decimalSeparator === "dot");
+                            const isFirst = idx === 0;
+                            const isLast = idx === 3;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                disabled={isDisabled}
+                                onClick={() => !isDisabled && handleThousandsSeparatorChange(opt.value)}
+                                className={`flex-1 px-2 py-1.5 text-xs font-medium border transition-all ${isFirst ? 'rounded-l-lg' : ''} ${isLast ? 'rounded-r-lg' : ''} ${formData.thousandsSeparator === opt.value ? 'bg-rose-500 text-white border-rose-500' : 'bg-background border-border hover:border-rose-500/50'} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground block">Decimal Separator</label>
-                        <Select
-                          value={formData.decimalSeparator}
-                          onValueChange={handleDecimalSeparatorChange}
-                        >
-                          <SelectTrigger className="h-10">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="comma" disabled={formData.thousandsSeparator === "comma"}>Comma (,)</SelectItem>
-                            <SelectItem value="dot" disabled={formData.thousandsSeparator === "dot"}>Dot (.)</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <label className="text-xs font-medium text-muted-foreground block">Decimal Separator</label>
+                        <div className="flex gap-0.5">
+                          {[
+                            { value: "comma", label: "Comma (,)" },
+                            { value: "dot", label: "Dot (.)" }
+                          ].map((opt, idx) => {
+                            const isDisabled = (opt.value === "comma" && formData.thousandsSeparator === "comma") || 
+                                               (opt.value === "dot" && formData.thousandsSeparator === "dot");
+                            const isFirst = idx === 0;
+                            const isLast = idx === 1;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                disabled={isDisabled}
+                                onClick={() => !isDisabled && handleDecimalSeparatorChange(opt.value)}
+                                className={`flex-1 px-3 py-1.5 text-xs font-medium border transition-all ${isFirst ? 'rounded-l-lg' : ''} ${isLast ? 'rounded-r-lg' : ''} ${formData.decimalSeparator === opt.value ? 'bg-rose-500 text-white border-rose-500' : 'bg-background border-border hover:border-rose-500/50'} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground block">Decimal Places</label>
-                        <Select
-                          value={formData.decimalPlaces}
-                          onValueChange={(value) => handleInputChange("decimalPlaces", value)}
-                        >
-                          <SelectTrigger className="h-10">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {["0", "1", "2", "3", "4"].map((n) => (
-                              <SelectItem key={n} value={n}>{n}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <label className="text-xs font-medium text-muted-foreground block">Decimal Places</label>
+                        <div className="flex gap-0.5">
+                          {["0", "1", "2", "3", "4"].map((n, idx) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => handleInputChange("decimalPlaces", n)}
+                              className={`flex-1 px-2 py-1.5 text-xs font-medium border transition-all ${idx === 0 ? 'rounded-l-lg' : ''} ${idx === 4 ? 'rounded-r-lg' : ''} ${formData.decimalPlaces === n ? 'bg-rose-500 text-white border-rose-500' : 'bg-background border-border hover:border-rose-500/50'}`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
