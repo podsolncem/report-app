@@ -1670,15 +1670,15 @@ export default function CreateNewReportConsultation() {
               </AccordionTrigger>
               <AccordionContent className="pt-4">
                 <div className="space-y-4">
-                  <div className="flex items-center space-x-2 p-3 bg-purple-500/10 dark:bg-purple-500/20 rounded-lg border border-purple-500/30">
-                    <Checkbox
+                  <div className="flex items-center justify-between p-3 bg-purple-500/10 dark:bg-purple-500/20 rounded-lg border border-purple-500/30">
+                    <Label htmlFor="signaturesOnEachPage" className="font-medium cursor-pointer text-sm">
+                      Place on each page
+                    </Label>
+                    <Switch
                       id="signaturesOnEachPage"
                       checked={formData.signaturesOnEachPage}
                       onCheckedChange={(checked) => handleInputChange("signaturesOnEachPage", checked)}
                     />
-                    <Label htmlFor="signaturesOnEachPage" className="font-normal cursor-pointer text-sm">
-                      Place on each page
-                    </Label>
                   </div>
                   
                   <div className="flex items-center justify-between">
