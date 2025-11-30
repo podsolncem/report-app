@@ -1001,6 +1001,12 @@ export default function CreateNewReportConsultation() {
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.reportFormats.join("/") || "PDF"}, {formData.layout}, {formData.language === "Other" ? formData.specifyLanguage || "Other" : "EN"})
                   </span>
+                  {getSectionErrorCount("report-format").errors > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-red-500" title={`${getSectionErrorCount("report-format").errors} error(s)`} />
+                  )}
+                  {getSectionErrorCount("report-format").errors === 0 && getSectionErrorCount("report-format").warnings > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500" title={`${getSectionErrorCount("report-format").warnings} warning(s)`} />
+                  )}
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
@@ -1254,6 +1260,12 @@ export default function CreateNewReportConsultation() {
                   <span className="text-xs font-normal text-muted-foreground/70 ml-2">
                     ({formData.headerInfo.length} info lines)
                   </span>
+                  {getSectionErrorCount("page-template").errors > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-red-500" title={`${getSectionErrorCount("page-template").errors} error(s)`} />
+                  )}
+                  {getSectionErrorCount("page-template").errors === 0 && getSectionErrorCount("page-template").warnings > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500" title={`${getSectionErrorCount("page-template").warnings} warning(s)`} />
+                  )}
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
