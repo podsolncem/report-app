@@ -18,6 +18,8 @@ import SortableColumnCard from "@/components/SortableColumnCard";
 import SortableFilterCard from "@/components/SortableFilterCard";
 import SortableInfoLineCard from "@/components/SortableInfoLineCard";
 import SortableSignatureCard from "@/components/SortableSignatureCard";
+import SortableOutOfScopeCard from "@/components/SortableOutOfScopeCard";
+import SortableAssumptionCard from "@/components/SortableAssumptionCard";
 import SortableEdgeCaseCard from "@/components/SortableEdgeCaseCard";
 import SortableSortingRuleCard from "@/components/SortableSortingRuleCard";
 import ProgressBar from "@/components/ProgressBar";
@@ -3492,32 +3494,13 @@ export default function CreateNewReportConsultation() {
                           >
                             <div className="space-y-2">
                               {formData.outOfScopeItems.map((item: any, index: number) => (
-                                <div
+                                <SortableOutOfScopeCard
                                   key={item.id}
-                                  className="group relative flex items-start gap-2 p-3 border rounded-lg bg-gradient-to-br from-gray-500/5 to-card hover:shadow-sm transition-all"
-                                >
-                                  <div className="flex items-center gap-2 pt-0.5">
-                                    <GripVertical className="w-4 h-4 text-muted-foreground/50 cursor-grab" />
-                                    <span className="text-xs font-medium text-muted-foreground/70 min-w-[20px]">{index + 1}.</span>
-                                  </div>
-                                  <div className="flex-1">
-                                    <Input
-                                      placeholder="Item excluded from scope..."
-                                      value={item.item}
-                                      onChange={(e) => updateOutOfScopeItem(item.id, e.target.value)}
-                                      className="h-8 text-sm"
-                                    />
-                                  </div>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => removeOutOfScopeItem(item.id)}
-                                    className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-600 hover:bg-red-500/10"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </Button>
-                                </div>
+                                  item={item}
+                                  index={index}
+                                  onUpdate={updateOutOfScopeItem}
+                                  onRemove={removeOutOfScopeItem}
+                                />
                               ))}
                             </div>
                           </SortableContext>
@@ -3565,32 +3548,13 @@ export default function CreateNewReportConsultation() {
                           >
                             <div className="space-y-2">
                               {formData.assumptionItems.map((item: any, index: number) => (
-                                <div
+                                <SortableAssumptionCard
                                   key={item.id}
-                                  className="group relative flex items-start gap-2 p-3 border rounded-lg bg-gradient-to-br from-amber-500/5 to-card hover:shadow-sm transition-all"
-                                >
-                                  <div className="flex items-center gap-2 pt-0.5">
-                                    <GripVertical className="w-4 h-4 text-muted-foreground/50 cursor-grab" />
-                                    <span className="text-xs font-medium text-muted-foreground/70 min-w-[20px]">{index + 1}.</span>
-                                  </div>
-                                  <div className="flex-1">
-                                    <Input
-                                      placeholder="Assumption made during specification..."
-                                      value={item.assumption}
-                                      onChange={(e) => updateAssumptionItem(item.id, e.target.value)}
-                                      className="h-8 text-sm"
-                                    />
-                                  </div>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => removeAssumptionItem(item.id)}
-                                    className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-600 hover:bg-red-500/10"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </Button>
-                                </div>
+                                  item={item}
+                                  index={index}
+                                  onUpdate={updateAssumptionItem}
+                                  onRemove={removeAssumptionItem}
+                                />
                               ))}
                             </div>
                           </SortableContext>
