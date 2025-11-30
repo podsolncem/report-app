@@ -1562,7 +1562,13 @@ export default function CreateNewReportConsultation() {
                 <div className="space-y-6">
                   {/* Data Search Depth */}
                   <div className="space-y-3">
-                    <h4 className="text-sm font-semibold text-foreground">Data Search Depth</h4>
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-foreground">Data Search Depth</h4>
+                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-cyan-500/20 text-cyan-600 dark:text-cyan-400">
+                        {formData.dataSearchDepth === "oneDay" ? "1 Day" : 
+                         formData.dataSearchDepth === "activeSchema" ? "Active Schema" : "All Data"}
+                      </span>
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       Select the maximum period for data retrieval when generating the report.
                     </p>
