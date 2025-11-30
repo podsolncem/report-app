@@ -1169,6 +1169,10 @@ export default function CreateNewReportConsultation() {
                 sortingRules={formData.sortingRules}
                 dataSearchDepth={formData.dataSearchDepth}
                 edgeCaseScenarios={formData.edgeCaseScenarios}
+                impactZones={formData.impactZones}
+                nfrItems={formData.nfrItems}
+                testScenarios={formData.testScenarios}
+                acceptanceCriteria={formData.acceptanceCriteria}
               />
               
               {/* Action Buttons */}

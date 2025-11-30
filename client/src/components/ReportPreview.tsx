@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Calendar, ChevronDown, Filter as FilterIcon, Info, Layers, ArrowUpDown, Database, ShieldAlert } from "lucide-react";
+import { Calendar, ChevronDown, Filter as FilterIcon, Info, Layers, ArrowUpDown, Database, ShieldAlert, Target, Shield, TestTube, ClipboardCheck } from "lucide-react";
 
 interface Column {
   id: string;
@@ -55,6 +55,33 @@ interface EdgeCaseScenario {
   mitigation: string;
 }
 
+interface ImpactZone {
+  id: string;
+  zone: string;
+  name: string;
+  description: string;
+}
+
+interface NfrItem {
+  id: string;
+  category: string;
+  requirement: string;
+  metric: string;
+}
+
+interface TestScenario {
+  id: string;
+  type: string;
+  scenario: string;
+  expectedResult: string;
+}
+
+interface AcceptanceCriterion {
+  id: string;
+  criterion: string;
+  verificationMethod: string;
+}
+
 interface ReportPreviewProps {
   reportName: string;
   columns: Column[];
@@ -87,6 +114,10 @@ interface ReportPreviewProps {
   sortingRules?: SortingRule[];
   dataSearchDepth?: string;
   edgeCaseScenarios?: EdgeCaseScenario[];
+  impactZones?: ImpactZone[];
+  nfrItems?: NfrItem[];
+  testScenarios?: TestScenario[];
+  acceptanceCriteria?: AcceptanceCriterion[];
 }
 
 export default function ReportPreview({
@@ -123,7 +154,11 @@ export default function ReportPreview({
   groupTotals = [],
   sortingRules = [],
   dataSearchDepth = "activeSchema",
-  edgeCaseScenarios = []
+  edgeCaseScenarios = [],
+  impactZones = [],
+  nfrItems = [],
+  testScenarios = [],
+  acceptanceCriteria = []
 }: ReportPreviewProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
@@ -466,6 +501,34 @@ export default function ReportPreview({
                 <ShieldAlert className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                 <span className="text-amber-700 dark:text-amber-300 font-medium">Edge Cases:</span>
                 <span className="text-amber-600 dark:text-amber-400">{edgeCaseScenarios.length} defined</span>
+              </div>
+            )}
+            {impactZones.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded text-xs">
+                <Target className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+                <span className="text-purple-700 dark:text-purple-300 font-medium">Impact Zones:</span>
+                <span className="text-purple-600 dark:text-purple-400">{impactZones.length} defined</span>
+              </div>
+            )}
+            {nfrItems.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-blue-500/10 border border-blue-500/30 rounded text-xs">
+                <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                <span className="text-blue-700 dark:text-blue-300 font-medium">NFRs:</span>
+                <span className="text-blue-600 dark:text-blue-400">{nfrItems.length} defined</span>
+              </div>
+            )}
+            {testScenarios.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded text-xs">
+                <TestTube className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                <span className="text-cyan-700 dark:text-cyan-300 font-medium">Test Scenarios:</span>
+                <span className="text-cyan-600 dark:text-cyan-400">{testScenarios.length} defined</span>
+              </div>
+            )}
+            {acceptanceCriteria.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-green-500/10 border border-green-500/30 rounded text-xs">
+                <ClipboardCheck className="w-3 h-3 text-green-600 dark:text-green-400" />
+                <span className="text-green-700 dark:text-green-300 font-medium">Acceptance:</span>
+                <span className="text-green-600 dark:text-green-400">{acceptanceCriteria.length} criteria</span>
               </div>
             )}
           </div>
