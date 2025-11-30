@@ -67,6 +67,14 @@ Cards highlight when enabled with teal gradient backgrounds and shadow effects.
 **Advanced Table Builder**
 An Excel-like visual grid editor with cell selection, merge/unmerge functionality, background color picking, cell type selection (header/data/total), and inline content editing. It includes row/column add/remove operations and automatic boundary management for merged cells.
 
+**Validation System**
+Comprehensive validation for report configuration with:
+- **Validation Module** (`validateConsultation.ts`): Rules for all sections including Report Definition (title 3-100 chars, category, language), Columns (unique headers, descriptions), Filters (unique names, required fields), Groupings (field existence, duplicates), Sorting Rules (field existence, direction), Group Totals (column references, aggregation types), Number Formatting (separator conflicts), and Signatures (unique labels)
+- **Validate Button**: Located under preview, triggers on-demand validation
+- **Results Panel**: Collapsible panel showing errors/warnings grouped by section
+- **Section Indicators**: Red/amber dots on accordion triggers showing issues per section
+- **Toast Notifications**: Success/error feedback with issue counts
+
 **AI Integration**
 Utilizes OpenAI GPT-5 for intelligent report analysis, automated gap detection, and context-aware question generation.
 
