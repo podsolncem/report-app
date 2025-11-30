@@ -661,6 +661,46 @@ Ask 2 to 5 questions. If the information is sufficient, return an empty array.`
     }
   });
 
+  // AI Text Generation endpoint for column descriptions and other text
+  app.post('/api/ai/generate-text', async (req, res) => {
+    try {
+      const { prompt, maxTokens = 150 } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ error: 'Prompt is required' });
+      }
+      
+      // If OpenAI is not configured, return a fallback response
+      if (!openai) {
+        return res.json({ 
+          text: "AI generation is not available. Please add your OPENAI_API_KEY to enable this feature." 
+        });
+      }
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          {
+            role: "system",
+            content: "You are a technical writer helping to create clear, concise descriptions for report columns and fields. Keep responses brief (1-2 sentences) and professional."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        max_tokens: maxTokens,
+        temperature: 0.7,
+      });
+
+      const text = response.choices[0].message.content?.trim() || '';
+      res.json({ text });
+    } catch (error) {
+      console.error('AI Text Generation error:', error);
+      res.status(500).json({ error: 'Failed to generate text', text: '' });
+    }
+  });
+
   // Modify Report Config endpoint
   app.get('/api/modify-report-config', async (_req, res) => {
     try {
