@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 import { Trash2, GripVertical, Sparkles, Loader2 } from "lucide-react";
 
 interface ColumnData {
@@ -48,6 +49,7 @@ export default function SortableColumnCard({
   const [isGenerating, setIsGenerating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { toast } = useToast();
   
   const {
     attributes,
@@ -73,14 +75,30 @@ export default function SortableColumnCard({
   }, [col.description, isFocused]);
   
   const handleAIGenerate = async () => {
-    if (!onAIGenerate || !col.header.trim()) return;
+    if (!onAIGenerate || !col.header.trim()) {
+      toast({
+        title: "Header required",
+        description: "Please enter a column header before generating a description.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     setIsGenerating(true);
     try {
       const generated = await onAIGenerate(col.id, col.header, col.sample);
       onUpdate(col.id, "description", generated);
+      toast({
+        title: "Description generated",
+        description: "AI has created a description for this column.",
+      });
     } catch (error) {
       console.error("AI generation failed:", error);
+      toast({
+        title: "Generation failed",
+        description: "Could not generate description. Please try again or enter manually.",
+        variant: "destructive",
+      });
     } finally {
       setIsGenerating(false);
     }
