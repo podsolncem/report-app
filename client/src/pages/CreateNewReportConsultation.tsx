@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText } from "lucide-react";
+import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText, CheckCircle2, AlertCircle, AlertTriangle, XCircle } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
@@ -28,6 +28,7 @@ import ReportPreview from "@/components/ReportPreview";
 import { useBundle } from "@/contexts/BundleContext";
 import { useToast } from "@/hooks/use-toast";
 import { generateTechnicalDescriptionHTML, downloadHTML } from "@/lib/generateTechnicalDescription";
+import { validateConsultation, ValidationResult, ValidationError, getSectionDisplayName, groupErrorsBySection } from "@/lib/validateConsultation";
 
 const STEPS = [
   { id: 1, label: "Report Configuration", description: "Define report structure and settings" },
@@ -223,6 +224,49 @@ export default function CreateNewReportConsultation() {
 
   const workplaceOptions = bundle.workplaces?.options || [];
   const logoInputRef = useRef<HTMLInputElement>(null);
+  
+  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
+  const [showValidationPanel, setShowValidationPanel] = useState(false);
+  const [sectionErrors, setSectionErrors] = useState<Map<string, ValidationError[]>>(new Map());
+  
+  const handleValidate = () => {
+    const result = validateConsultation(formData);
+    setValidationResult(result);
+    
+    const allIssues = [...result.errors, ...result.warnings];
+    const grouped = groupErrorsBySection(allIssues);
+    setSectionErrors(grouped);
+    
+    if (result.isValid && result.warnings.length === 0) {
+      toast({
+        title: "All checks passed!",
+        description: "Your report configuration looks good.",
+      });
+      setShowValidationPanel(false);
+    } else {
+      setShowValidationPanel(true);
+      if (result.errors.length > 0) {
+        toast({
+          title: `Found ${result.errors.length} issue${result.errors.length > 1 ? 's' : ''}`,
+          description: result.warnings.length > 0 ? `Plus ${result.warnings.length} warning${result.warnings.length > 1 ? 's' : ''}` : "Please review and fix the errors.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: `${result.warnings.length} warning${result.warnings.length > 1 ? 's' : ''} found`,
+          description: "Review the suggestions to improve your report.",
+        });
+      }
+    }
+  };
+  
+  const getSectionErrorCount = (section: string) => {
+    const errors = sectionErrors.get(section) || [];
+    return {
+      errors: errors.filter(e => e.severity === "error").length,
+      warnings: errors.filter(e => e.severity === "warning").length
+    };
+  };
 
   const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -854,8 +898,82 @@ export default function CreateNewReportConsultation() {
                 sortingRules={formData.sortingRules}
               />
               
-              {/* Download Technical Description */}
-              <div className="mt-4 flex flex-col items-center gap-2">
+              {/* Action Buttons */}
+              <div className="mt-4 flex flex-col gap-3">
+                {/* Validate Button */}
+                <Button
+                  type="button"
+                  onClick={handleValidate}
+                  variant="outline"
+                  className="w-full gap-2 border-amber-300 text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  Validate Report Setup
+                </Button>
+                
+                {/* Validation Results Panel */}
+                {showValidationPanel && validationResult && (
+                  <div className="bg-white border rounded-lg shadow-sm overflow-hidden">
+                    <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border-b">
+                      <div className="flex items-center gap-2">
+                        {validationResult.errors.length > 0 ? (
+                          <XCircle className="w-4 h-4 text-red-500" />
+                        ) : validationResult.warnings.length > 0 ? (
+                          <AlertTriangle className="w-4 h-4 text-amber-500" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4 text-green-500" />
+                        )}
+                        <span className="text-xs font-medium">
+                          {validationResult.errors.length > 0 
+                            ? `${validationResult.errors.length} Error${validationResult.errors.length > 1 ? 's' : ''}`
+                            : validationResult.warnings.length > 0 
+                              ? `${validationResult.warnings.length} Warning${validationResult.warnings.length > 1 ? 's' : ''}`
+                              : 'All Checks Passed'}
+                        </span>
+                      </div>
+                      <button 
+                        onClick={() => setShowValidationPanel(false)}
+                        className="text-gray-400 hover:text-gray-600"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    
+                    <div className="max-h-64 overflow-y-auto">
+                      {[...sectionErrors.entries()].map(([section, issues]) => (
+                        <div key={section} className="border-b last:border-b-0">
+                          <div className="px-3 py-2 bg-gray-50/50 flex items-center gap-2">
+                            <span className="text-xs font-medium text-gray-600">
+                              {getSectionDisplayName(section)}
+                            </span>
+                            <span className="text-xs text-gray-400">
+                              ({issues.length})
+                            </span>
+                          </div>
+                          <div className="px-3 py-2 space-y-1.5">
+                            {issues.map((issue, idx) => (
+                              <div 
+                                key={idx}
+                                className={`flex items-start gap-2 text-xs ${
+                                  issue.severity === "error" ? "text-red-600" : "text-amber-600"
+                                }`}
+                              >
+                                {issue.severity === "error" ? (
+                                  <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                                ) : (
+                                  <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                                )}
+                                <span>{issue.message}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Download Button */}
                 <Button
                   type="button"
                   onClick={handleDownloadTechnicalDescription}
