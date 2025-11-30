@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText, CheckCircle2, AlertCircle, AlertTriangle, XCircle, Database, ShieldAlert } from "lucide-react";
+import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText, CheckCircle2, AlertCircle, AlertTriangle, XCircle, Database, ShieldAlert, Target, Shield, TestTube, ClipboardCheck, Ban, GripVertical } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
@@ -112,6 +112,35 @@ export default function CreateNewReportConsultation() {
     // Page Template specifics for first/last pages
     firstPageNotes: "",
     lastPageNotes: "",
+    
+    // Impact & NFRs
+    impactZones: [] as Array<{
+      id: string;
+      zone: string; // module, system, userGroup
+      name: string;
+      description: string;
+    }>,
+    nfrItems: [] as Array<{
+      id: string;
+      category: string; // performance, security, reliability, usability
+      requirement: string;
+      metric: string;
+    }>,
+    
+    // Acceptance Criteria
+    testScenarios: [] as Array<{
+      id: string;
+      type: string; // positive, negative, edge
+      scenario: string;
+      expectedResult: string;
+    }>,
+    acceptanceCriteria: [] as Array<{
+      id: string;
+      criterion: string;
+      verificationMethod: string;
+    }>,
+    outOfScope: "" as string,
+    assumptions: "" as string,
     
     // Report Format
     reportFormats: ["PDF"] as string[],
@@ -494,6 +523,137 @@ export default function CreateNewReportConsultation() {
       };
       handleInputChange("edgeCaseScenarios", [...formData.edgeCaseScenarios, newScenario]);
     }
+  };
+
+  // Impact Zones management
+  const addImpactZone = () => {
+    const newZone = {
+      id: `zone-${Date.now()}`,
+      zone: "module",
+      name: "",
+      description: ""
+    };
+    handleInputChange("impactZones", [...formData.impactZones, newZone]);
+  };
+
+  const updateImpactZone = (id: string, field: string, value: string) => {
+    const updated = formData.impactZones.map((z: any) => 
+      z.id === id ? { ...z, [field]: value } : z
+    );
+    handleInputChange("impactZones", updated);
+  };
+
+  const removeImpactZone = (id: string) => {
+    handleInputChange("impactZones", formData.impactZones.filter((z: any) => z.id !== id));
+  };
+
+  const handleImpactZoneDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setFormData(prev => {
+      const oldIndex = prev.impactZones.findIndex((z: any) => z.id === active.id);
+      const newIndex = prev.impactZones.findIndex((z: any) => z.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, impactZones: arrayMove(prev.impactZones, oldIndex, newIndex) };
+    });
+  };
+
+  // NFR Items management
+  const addNfrItem = () => {
+    const newNfr = {
+      id: `nfr-${Date.now()}`,
+      category: "performance",
+      requirement: "",
+      metric: ""
+    };
+    handleInputChange("nfrItems", [...formData.nfrItems, newNfr]);
+  };
+
+  const updateNfrItem = (id: string, field: string, value: string) => {
+    const updated = formData.nfrItems.map((n: any) => 
+      n.id === id ? { ...n, [field]: value } : n
+    );
+    handleInputChange("nfrItems", updated);
+  };
+
+  const removeNfrItem = (id: string) => {
+    handleInputChange("nfrItems", formData.nfrItems.filter((n: any) => n.id !== id));
+  };
+
+  const handleNfrDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setFormData(prev => {
+      const oldIndex = prev.nfrItems.findIndex((n: any) => n.id === active.id);
+      const newIndex = prev.nfrItems.findIndex((n: any) => n.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, nfrItems: arrayMove(prev.nfrItems, oldIndex, newIndex) };
+    });
+  };
+
+  // Test Scenarios management
+  const addTestScenario = () => {
+    const newScenario = {
+      id: `test-${Date.now()}`,
+      type: "positive",
+      scenario: "",
+      expectedResult: ""
+    };
+    handleInputChange("testScenarios", [...formData.testScenarios, newScenario]);
+  };
+
+  const updateTestScenario = (id: string, field: string, value: string) => {
+    const updated = formData.testScenarios.map((t: any) => 
+      t.id === id ? { ...t, [field]: value } : t
+    );
+    handleInputChange("testScenarios", updated);
+  };
+
+  const removeTestScenario = (id: string) => {
+    handleInputChange("testScenarios", formData.testScenarios.filter((t: any) => t.id !== id));
+  };
+
+  const handleTestScenarioDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setFormData(prev => {
+      const oldIndex = prev.testScenarios.findIndex((t: any) => t.id === active.id);
+      const newIndex = prev.testScenarios.findIndex((t: any) => t.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, testScenarios: arrayMove(prev.testScenarios, oldIndex, newIndex) };
+    });
+  };
+
+  // Acceptance Criteria management
+  const addAcceptanceCriterion = () => {
+    const newCriterion = {
+      id: `ac-${Date.now()}`,
+      criterion: "",
+      verificationMethod: ""
+    };
+    handleInputChange("acceptanceCriteria", [...formData.acceptanceCriteria, newCriterion]);
+  };
+
+  const updateAcceptanceCriterion = (id: string, field: string, value: string) => {
+    const updated = formData.acceptanceCriteria.map((c: any) => 
+      c.id === id ? { ...c, [field]: value } : c
+    );
+    handleInputChange("acceptanceCriteria", updated);
+  };
+
+  const removeAcceptanceCriterion = (id: string) => {
+    handleInputChange("acceptanceCriteria", formData.acceptanceCriteria.filter((c: any) => c.id !== id));
+  };
+
+  const handleAcceptanceCriteriaDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setFormData(prev => {
+      const oldIndex = prev.acceptanceCriteria.findIndex((c: any) => c.id === active.id);
+      const newIndex = prev.acceptanceCriteria.findIndex((c: any) => c.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return { ...prev, acceptanceCriteria: arrayMove(prev.acceptanceCriteria, oldIndex, newIndex) };
+    });
   };
 
   // Column management functions
@@ -2723,6 +2883,539 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+
+            {/* Divider before Analysis sections */}
+            <div className="py-4">
+              <div className="border-t-2 border-dashed border-muted-foreground/30" />
+              <p className="text-xs text-muted-foreground/70 text-center mt-2 italic">Analysis & Requirements</p>
+            </div>
+
+            {/* Impact and NFRs Section */}
+            <AccordionItem value="impact-nfrs">
+              <AccordionTrigger className="text-sm font-semibold">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-purple-500" />
+                  Impact and NFRs
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                    ({formData.impactZones.length} zones, {formData.nfrItems.length} NFRs)
+                  </span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-6">
+                  {/* Impact Zones */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Target className="w-4 h-4 text-purple-500" />
+                        <h4 className="text-sm font-semibold text-foreground">
+                          Impact Zones
+                          <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                            ({formData.impactZones.length} zones)
+                          </span>
+                        </h4>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={addImpactZone}
+                        className="bg-purple-500 hover:bg-purple-600"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Zone
+                      </Button>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">
+                      Define which modules, systems, or user groups will be affected by this report.
+                    </p>
+
+                    {formData.impactZones.length > 0 ? (
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleImpactZoneDragEnd}
+                      >
+                        <SortableContext
+                          items={formData.impactZones.map((z: any) => z.id)}
+                          strategy={rectSortingStrategy}
+                        >
+                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            {formData.impactZones.map((zone: any, index: number) => (
+                              <div
+                                key={zone.id}
+                                className="p-4 border rounded-xl bg-gradient-to-br from-purple-500/5 to-card shadow-sm space-y-3"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-7 h-7 rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-400 text-sm font-bold flex items-center justify-center">
+                                      {index + 1}
+                                    </span>
+                                    <span className="text-sm font-semibold text-foreground truncate max-w-[100px]">
+                                      {zone.name || "Untitled"}
+                                    </span>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeImpactZone(zone.id)}
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Type</label>
+                                  <Select
+                                    value={zone.zone}
+                                    onValueChange={(value) => updateImpactZone(zone.id, "zone", value)}
+                                  >
+                                    <SelectTrigger className="h-9">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="module">Module</SelectItem>
+                                      <SelectItem value="system">System</SelectItem>
+                                      <SelectItem value="userGroup">User Group</SelectItem>
+                                      <SelectItem value="process">Process</SelectItem>
+                                      <SelectItem value="integration">Integration</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Name</label>
+                                  <Input
+                                    placeholder="e.g., Reports Module"
+                                    value={zone.name}
+                                    onChange={(e) => updateImpactZone(zone.id, "name", e.target.value)}
+                                    className="h-9"
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Description</label>
+                                  <Textarea
+                                    placeholder="How this zone is affected..."
+                                    value={zone.description}
+                                    onChange={(e) => updateImpactZone(zone.id, "description", e.target.value)}
+                                    className="min-h-[60px] resize-none text-sm"
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </SortableContext>
+                      </DndContext>
+                    ) : (
+                      <div className="p-8 border-2 border-dashed border-purple-500/30 rounded-xl text-center bg-purple-500/5">
+                        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-500/20 flex items-center justify-center">
+                          <Target className="w-6 h-6 text-purple-400" />
+                        </div>
+                        <p className="text-sm font-medium text-muted-foreground">No impact zones defined</p>
+                        <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Zone" to specify affected areas</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Divider */}
+                  <div className="border-t border-border" />
+
+                  {/* Non-Functional Requirements */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Shield className="w-4 h-4 text-blue-500" />
+                        <h4 className="text-sm font-semibold text-foreground">
+                          Non-Functional Requirements
+                          <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                            ({formData.nfrItems.length} items)
+                          </span>
+                        </h4>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={addNfrItem}
+                        className="bg-blue-500 hover:bg-blue-600"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add NFR
+                      </Button>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">
+                      Specify performance, security, reliability, and usability requirements.
+                    </p>
+
+                    {formData.nfrItems.length > 0 ? (
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleNfrDragEnd}
+                      >
+                        <SortableContext
+                          items={formData.nfrItems.map((n: any) => n.id)}
+                          strategy={rectSortingStrategy}
+                        >
+                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            {formData.nfrItems.map((nfr: any, index: number) => (
+                              <div
+                                key={nfr.id}
+                                className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/5 to-card shadow-sm space-y-3"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-7 h-7 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-bold flex items-center justify-center">
+                                      {index + 1}
+                                    </span>
+                                    <span className="text-sm font-semibold text-foreground truncate max-w-[100px]">
+                                      {nfr.category.charAt(0).toUpperCase() + nfr.category.slice(1)}
+                                    </span>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeNfrItem(nfr.id)}
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Category</label>
+                                  <Select
+                                    value={nfr.category}
+                                    onValueChange={(value) => updateNfrItem(nfr.id, "category", value)}
+                                  >
+                                    <SelectTrigger className="h-9">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="performance">Performance</SelectItem>
+                                      <SelectItem value="security">Security</SelectItem>
+                                      <SelectItem value="reliability">Reliability</SelectItem>
+                                      <SelectItem value="usability">Usability</SelectItem>
+                                      <SelectItem value="scalability">Scalability</SelectItem>
+                                      <SelectItem value="maintainability">Maintainability</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Requirement</label>
+                                  <Textarea
+                                    placeholder="Describe the requirement..."
+                                    value={nfr.requirement}
+                                    onChange={(e) => updateNfrItem(nfr.id, "requirement", e.target.value)}
+                                    className="min-h-[60px] resize-none text-sm"
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Metric / Target</label>
+                                  <Input
+                                    placeholder="e.g., Response time < 2s"
+                                    value={nfr.metric}
+                                    onChange={(e) => updateNfrItem(nfr.id, "metric", e.target.value)}
+                                    className="h-9"
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </SortableContext>
+                      </DndContext>
+                    ) : (
+                      <div className="p-8 border-2 border-dashed border-blue-500/30 rounded-xl text-center bg-blue-500/5">
+                        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-blue-500/20 flex items-center justify-center">
+                          <Shield className="w-6 h-6 text-blue-400" />
+                        </div>
+                        <p className="text-sm font-medium text-muted-foreground">No NFRs defined</p>
+                        <p className="text-xs text-muted-foreground/70 mt-1">Click "Add NFR" to specify non-functional requirements</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Acceptance Criteria Section */}
+            <AccordionItem value="acceptance">
+              <AccordionTrigger className="text-sm font-semibold">
+                <div className="flex items-center gap-2">
+                  <ClipboardCheck className="w-4 h-4 text-green-500" />
+                  Acceptance Criteria
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                    ({formData.testScenarios.length} tests, {formData.acceptanceCriteria.length} criteria)
+                  </span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-6">
+                  {/* Test Scenarios */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <TestTube className="w-4 h-4 text-cyan-500" />
+                        <h4 className="text-sm font-semibold text-foreground">
+                          Test Scenarios
+                          <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                            ({formData.testScenarios.length} scenarios)
+                          </span>
+                        </h4>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={addTestScenario}
+                        className="bg-cyan-500 hover:bg-cyan-600"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Test
+                      </Button>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">
+                      Define positive, negative, and edge case test scenarios.
+                    </p>
+
+                    {formData.testScenarios.length > 0 ? (
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleTestScenarioDragEnd}
+                      >
+                        <SortableContext
+                          items={formData.testScenarios.map((t: any) => t.id)}
+                          strategy={rectSortingStrategy}
+                        >
+                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            {formData.testScenarios.map((test: any, index: number) => (
+                              <div
+                                key={test.id}
+                                className="p-4 border rounded-xl bg-gradient-to-br from-cyan-500/5 to-card shadow-sm space-y-3"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className={`w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center ${
+                                      test.type === 'positive' ? 'bg-green-500/20 text-green-600' :
+                                      test.type === 'negative' ? 'bg-red-500/20 text-red-600' :
+                                      'bg-amber-500/20 text-amber-600'
+                                    }`}>
+                                      {index + 1}
+                                    </span>
+                                    <span className="text-sm font-semibold text-foreground truncate max-w-[100px]">
+                                      {test.type.charAt(0).toUpperCase() + test.type.slice(1)}
+                                    </span>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeTestScenario(test.id)}
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Type</label>
+                                  <Select
+                                    value={test.type}
+                                    onValueChange={(value) => updateTestScenario(test.id, "type", value)}
+                                  >
+                                    <SelectTrigger className="h-9">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="positive">Positive</SelectItem>
+                                      <SelectItem value="negative">Negative</SelectItem>
+                                      <SelectItem value="edge">Edge Case</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Scenario</label>
+                                  <Textarea
+                                    placeholder="Describe the test scenario..."
+                                    value={test.scenario}
+                                    onChange={(e) => updateTestScenario(test.id, "scenario", e.target.value)}
+                                    className="min-h-[60px] resize-none text-sm"
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Expected Result</label>
+                                  <Textarea
+                                    placeholder="Expected outcome..."
+                                    value={test.expectedResult}
+                                    onChange={(e) => updateTestScenario(test.id, "expectedResult", e.target.value)}
+                                    className="min-h-[60px] resize-none text-sm"
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </SortableContext>
+                      </DndContext>
+                    ) : (
+                      <div className="p-8 border-2 border-dashed border-cyan-500/30 rounded-xl text-center bg-cyan-500/5">
+                        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                          <TestTube className="w-6 h-6 text-cyan-400" />
+                        </div>
+                        <p className="text-sm font-medium text-muted-foreground">No test scenarios defined</p>
+                        <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Test" to create test cases</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Divider */}
+                  <div className="border-t border-border" />
+
+                  {/* Acceptance Criteria */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-500" />
+                        <h4 className="text-sm font-semibold text-foreground">
+                          Success Criteria
+                          <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                            ({formData.acceptanceCriteria.length} criteria)
+                          </span>
+                        </h4>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={addAcceptanceCriterion}
+                        className="bg-green-500 hover:bg-green-600"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Criterion
+                      </Button>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">
+                      Define criteria and verification methods for successful implementation.
+                    </p>
+
+                    {formData.acceptanceCriteria.length > 0 ? (
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleAcceptanceCriteriaDragEnd}
+                      >
+                        <SortableContext
+                          items={formData.acceptanceCriteria.map((c: any) => c.id)}
+                          strategy={rectSortingStrategy}
+                        >
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {formData.acceptanceCriteria.map((criterion: any, index: number) => (
+                              <div
+                                key={criterion.id}
+                                className="p-4 border rounded-xl bg-gradient-to-br from-green-500/5 to-card shadow-sm space-y-3"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-7 h-7 rounded-full bg-green-500/20 text-green-600 dark:text-green-400 text-sm font-bold flex items-center justify-center">
+                                      {index + 1}
+                                    </span>
+                                    <span className="text-sm font-semibold text-foreground truncate max-w-[150px]">
+                                      {criterion.criterion ? criterion.criterion.substring(0, 20) + (criterion.criterion.length > 20 ? "..." : "") : "Untitled"}
+                                    </span>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeAcceptanceCriterion(criterion.id)}
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Criterion</label>
+                                  <Textarea
+                                    placeholder="What must be true for acceptance..."
+                                    value={criterion.criterion}
+                                    onChange={(e) => updateAcceptanceCriterion(criterion.id, "criterion", e.target.value)}
+                                    className="min-h-[60px] resize-none text-sm"
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Verification Method</label>
+                                  <Textarea
+                                    placeholder="How to verify this criterion..."
+                                    value={criterion.verificationMethod}
+                                    onChange={(e) => updateAcceptanceCriterion(criterion.id, "verificationMethod", e.target.value)}
+                                    className="min-h-[60px] resize-none text-sm"
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </SortableContext>
+                      </DndContext>
+                    ) : (
+                      <div className="p-8 border-2 border-dashed border-green-500/30 rounded-xl text-center bg-green-500/5">
+                        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-green-500/20 flex items-center justify-center">
+                          <CheckCircle2 className="w-6 h-6 text-green-400" />
+                        </div>
+                        <p className="text-sm font-medium text-muted-foreground">No acceptance criteria defined</p>
+                        <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Criterion" to define success criteria</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Divider */}
+                  <div className="border-t border-border" />
+
+                  {/* Out of Scope and Assumptions */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 border rounded-xl bg-gradient-to-br from-gray-500/5 to-card shadow-sm space-y-3">
+                      <div className="flex items-center gap-2">
+                        <Ban className="w-4 h-4 text-gray-500" />
+                        <label className="text-sm font-semibold text-foreground">Out of Scope</label>
+                      </div>
+                      <Textarea
+                        placeholder="List items explicitly excluded from this report specification..."
+                        value={formData.outOfScope}
+                        onChange={(e) => handleInputChange("outOfScope", e.target.value)}
+                        className="min-h-[120px] resize-none text-sm"
+                      />
+                    </div>
+                    
+                    <div className="p-4 border rounded-xl bg-gradient-to-br from-gray-500/5 to-card shadow-sm space-y-3">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-amber-500" />
+                        <label className="text-sm font-semibold text-foreground">Assumptions</label>
+                      </div>
+                      <Textarea
+                        placeholder="List assumptions made during this specification..."
+                        value={formData.assumptions}
+                        onChange={(e) => handleInputChange("assumptions", e.target.value)}
+                        className="min-h-[120px] resize-none text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
               </Accordion>
             </div>
           </div>
