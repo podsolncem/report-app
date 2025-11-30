@@ -1653,7 +1653,7 @@ export default function CreateNewReportConsultation() {
 
                     {/* Scenarios List */}
                     {formData.edgeCaseScenarios.length > 0 ? (
-                      <div className="space-y-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                         {formData.edgeCaseScenarios.map((scenario: any, index: number) => (
                           <div
                             key={scenario.id}
@@ -1661,11 +1661,11 @@ export default function CreateNewReportConsultation() {
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <span className="w-6 h-6 rounded-full bg-orange-500/20 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center justify-center">
+                                <span className="w-7 h-7 rounded-full bg-orange-500/20 text-orange-600 dark:text-orange-400 text-sm font-bold flex items-center justify-center">
                                   {index + 1}
                                 </span>
-                                <span className="text-sm font-medium text-foreground">
-                                  {scenario.title || "Untitled Scenario"}
+                                <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
+                                  {scenario.title || "Untitled"}
                                 </span>
                               </div>
                               <Button
@@ -1679,40 +1679,40 @@ export default function CreateNewReportConsultation() {
                               </Button>
                             </div>
                             
-                            <div className="grid grid-cols-1 gap-3">
-                              <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-                                  Scenario Title
-                                </label>
-                                <Input
-                                  placeholder="e.g., No data matching filters"
-                                  value={scenario.title}
-                                  onChange={(e) => updateEdgeCaseScenario(scenario.id, "title", e.target.value)}
-                                  className="h-9"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-                                  Impact / What happens
-                                </label>
-                                <Textarea
-                                  placeholder="Describe what happens in this scenario..."
-                                  value={scenario.impact}
-                                  onChange={(e) => updateEdgeCaseScenario(scenario.id, "impact", e.target.value)}
-                                  className="min-h-[60px] resize-none"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-                                  Mitigation / How to handle
-                                </label>
-                                <Textarea
-                                  placeholder="Describe how to handle this scenario..."
-                                  value={scenario.mitigation}
-                                  onChange={(e) => updateEdgeCaseScenario(scenario.id, "mitigation", e.target.value)}
-                                  className="min-h-[60px] resize-none"
-                                />
-                              </div>
+                            <div>
+                              <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
+                                Title
+                              </label>
+                              <Input
+                                placeholder="e.g., No data matching filters"
+                                value={scenario.title}
+                                onChange={(e) => updateEdgeCaseScenario(scenario.id, "title", e.target.value)}
+                                className="h-9"
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
+                                Impact
+                              </label>
+                              <Textarea
+                                placeholder="What happens in this scenario..."
+                                value={scenario.impact}
+                                onChange={(e) => updateEdgeCaseScenario(scenario.id, "impact", e.target.value)}
+                                className="min-h-[60px] resize-none text-sm"
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
+                                Mitigation
+                              </label>
+                              <Textarea
+                                placeholder="How to handle this scenario..."
+                                value={scenario.mitigation}
+                                onChange={(e) => updateEdgeCaseScenario(scenario.id, "mitigation", e.target.value)}
+                                className="min-h-[60px] resize-none text-sm"
+                              />
                             </div>
                           </div>
                         ))}
