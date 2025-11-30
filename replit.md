@@ -50,13 +50,20 @@ Core data models include:
 **Interactive Components**
 The application features interactive components such as `ChoiceButton` for selections, `WorkstationSelector` for multi-select, `LayoutEditor` and `ElementEditor` for report structure, and an `AdvancedTableBuilder` for visual table editing with merge/unmerge and styling capabilities. `AIQuestionAnswer` facilitates AI-powered gap analysis, and `ReportMockup` provides a visual preview.
 
+**Data Coverage & Edge Cases Section**
+The "Data Coverage & Edge Cases" accordion section allows configuration of:
+- **Data Search Depth**: Segmented toggle with three options (One Day / Days in Active Schema / All Available Data)
+- **Edge Case Scenarios**: List of scenarios with title, impact, and mitigation fields
+- **Quick-Add Templates**: Pre-defined scenarios for common edge cases (long period requests, no data found, row limits exceeded, timeout scenarios)
+The preview displays data depth and edge case count as colored badges, and the Technical Description HTML export includes Section 7 with data coverage details.
+
 **Data Processing Section**
 The "Data Processing" accordion section in the Create New Report flow allows configuration of:
 - **Report Totals**: Toggle totals row with Switch component, placement options (Bottom/Per page/Both) shown inline
 - **Groupings**: Define fields/formulas for data grouping with optional group headers (displayed with → hierarchy in preview)
 - **Group Totals**: Configure per-group aggregations (Sum, Average, Min, Max, Count) for specific columns
 - **Sorting Rules**: Define sort order with field names and direction (ASC/DESC)
-The preview displays grouping, totals, and sorting indicators as colored badges, and the Technical Description HTML export includes a dedicated Section 6 with tables for all data processing configurations.
+The preview displays grouping, totals, and sorting indicators as colored badges, and the Technical Description HTML export includes Section 6 with tables for all data processing configurations.
 
 **Report Footer Section**
 Modern side-by-side card layout with Switch toggles for:
@@ -69,7 +76,7 @@ An Excel-like visual grid editor with cell selection, merge/unmerge functionalit
 
 **Validation System**
 Comprehensive validation for report configuration with:
-- **Validation Module** (`validateConsultation.ts`): Rules for all sections including Report Definition (title 3-100 chars, category, language), Columns (unique headers, descriptions), Filters (unique names, required fields), Groupings (field existence, duplicates), Sorting Rules (field existence, direction), Group Totals (column references, aggregation types), Number Formatting (separator conflicts), and Signatures (unique labels)
+- **Validation Module** (`validateConsultation.ts`): Rules for all sections including Report Definition (title 3-100 chars, category, language), Columns (unique headers, descriptions), Filters (unique names, required fields), Edge Case Scenarios (required title, recommended impact/mitigation), Groupings (field existence, duplicates), Sorting Rules (field existence, direction), Group Totals (column references, aggregation types), Number Formatting (separator conflicts), and Signatures (unique labels)
 - **Validate Button**: Located under preview, triggers on-demand validation
 - **Results Panel**: Collapsible panel showing errors/warnings grouped by section
 - **Section Indicators**: Red/amber dots on accordion triggers showing issues per section
