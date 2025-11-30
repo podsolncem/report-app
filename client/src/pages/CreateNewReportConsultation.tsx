@@ -852,94 +852,155 @@ export default function CreateNewReportConsultation() {
                 groupTotals={formData.groupTotals}
                 sortingRules={formData.sortingRules}
               />
-              
-              {/* Format, Delivery, Language & Settings Accordion */}
-              <Accordion type="multiple" defaultValue={[]} className="w-full mt-4">
-                {/* Report Format */}
-                <AccordionItem value="previewFormat">
-                  <AccordionTrigger className="text-sm font-semibold">
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-violet-500" />
-                      Report Format
-                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">
-                        ({formData.reportFormats.join(", ") || "None"})
-                      </span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-4">
-                    <div className="flex gap-2 mb-3">
-                      {["PDF", "Excel", "CSV"].map((format) => {
-                        const isDisabled = isCSVOnly && format !== "CSV";
-                        return (
-                          <div key={format} className={isDisabled ? "opacity-40 cursor-not-allowed" : ""}>
-                            <ChoiceButton
-                              label={format}
-                              selected={formData.reportFormats.includes(format)}
-                              onClick={() => !isDisabled && handleFormatToggle(format)}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {formData.reportFormats.includes("CSV") && (
-                      <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/30 dark:bg-amber-500/20 rounded-lg">
-                        <label className="text-sm font-medium text-muted-foreground block mb-2">
-                          CSV Delimiter
-                        </label>
-                        <RadioGroup
-                          value={formData.csvDelimiter}
-                          onValueChange={(value) => handleInputChange("csvDelimiter", value)}
-                          className="flex gap-4"
-                        >
-                          <div className="flex items-center space-x-1.5">
-                            <RadioGroupItem value="comma" id="delimiterComma" className="w-3.5 h-3.5" />
-                            <Label htmlFor="delimiterComma" className="font-normal cursor-pointer text-sm">
-                              Comma (,)
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-1.5">
-                            <RadioGroupItem value="tab" id="delimiterTab" className="w-3.5 h-3.5" />
-                            <Label htmlFor="delimiterTab" className="font-normal cursor-pointer text-sm">
-                              Tab
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-1.5">
-                            <RadioGroupItem value="semicolon" id="delimiterSemicolon" className="w-3.5 h-3.5" />
-                            <Label htmlFor="delimiterSemicolon" className="font-normal cursor-pointer text-sm">
-                              Semicolon (;)
-                            </Label>
-                          </div>
-                        </RadioGroup>
-                        {isCSVOnly && (
-                          <p className="text-xs text-amber-700 mt-2 italic">
-                            CSV-only mode: Preview shows columns only
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
+            </div>
 
-                {/* Delivery Channels */}
-                <AccordionItem value="previewDelivery">
-                  <AccordionTrigger className="text-sm font-semibold">
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-green-500" />
-                      Delivery Channels
-                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">
-                        ({formData.deliveryChannels.length} selected)
-                      </span>
+            {/* Right side - Unified Accordion */}
+            <div>
+              <Accordion type="multiple" defaultValue={["overview"]} className="w-full">
+            
+            {/* Report Overview Section - Format, Delivery, Language, Settings */}
+            <AccordionItem value="overview">
+              <AccordionTrigger className="text-sm font-semibold">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-indigo-500" />
+                  Report Overview
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                    ({formData.reportFormats.join("/") || "PDF"}, {formData.layout}, {formData.language === "Other" ? formData.specifyLanguage || "Other" : "EN"})
+                  </span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-4">
+                  {/* Format & Language Row */}
+                  <div className="grid grid-cols-2 gap-4">
+                    {/* Report Format */}
+                    <div className="p-3 border rounded-xl bg-gradient-to-br from-violet-500/10 to-card dark:from-violet-500/20">
+                      <label className="text-xs font-medium text-muted-foreground block mb-2">Output Format</label>
+                      <div className="flex gap-1">
+                        {["PDF", "Excel", "CSV"].map((format, idx) => {
+                          const isDisabled = isCSVOnly && format !== "CSV";
+                          const isFirst = idx === 0;
+                          const isLast = idx === 2;
+                          return (
+                            <button
+                              key={format}
+                              type="button"
+                              disabled={isDisabled}
+                              onClick={() => !isDisabled && handleFormatToggle(format)}
+                              className={`flex-1 px-2 py-1.5 text-xs font-medium border transition-all ${isFirst ? 'rounded-l-lg' : ''} ${isLast ? 'rounded-r-lg' : ''} ${formData.reportFormats.includes(format) ? 'bg-violet-500 text-white border-violet-500' : 'bg-background border-border hover:border-violet-500/50'} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+                            >
+                              {format}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {formData.reportFormats.includes("CSV") && (
+                        <div className="mt-2 flex gap-1">
+                          {["comma", "semicolon", "tab"].map((delim, idx) => (
+                            <button
+                              key={delim}
+                              type="button"
+                              onClick={() => handleInputChange("csvDelimiter", delim)}
+                              className={`flex-1 px-2 py-1 text-xs rounded-md border transition-all ${formData.csvDelimiter === delim ? 'bg-amber-500 text-white border-amber-500' : 'bg-background border-border hover:border-amber-500/50'}`}
+                            >
+                              {delim === "comma" ? "," : delim === "semicolon" ? ";" : "Tab"}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-4">
-                    <div className="grid grid-cols-2 gap-2">
-                      {workplaceOptions.map((channel) => (
-                        <ChoiceButton
-                          key={channel}
-                          label={channel}
-                          selected={formData.deliveryChannels.includes(channel)}
-                          onClick={() => handleDeliveryChannelToggle(channel)}
+
+                    {/* Language */}
+                    <div className="p-3 border rounded-xl bg-gradient-to-br from-sky-500/10 to-card dark:from-sky-500/20">
+                      <label className="text-xs font-medium text-muted-foreground block mb-2">Language</label>
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleLanguageChange("English")}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.language === "English" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
+                        >
+                          English
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleLanguageChange("Other")}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.language === "Other" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
+                        >
+                          Other
+                        </button>
+                      </div>
+                      {formData.language === "Other" && (
+                        <Input
+                          placeholder="Specify language"
+                          value={formData.specifyLanguage}
+                          onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
+                          className="h-7 text-xs mt-2"
                         />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Layout & Page Format Row */}
+                  <div className="grid grid-cols-2 gap-4">
+                    {/* Layout */}
+                    <div className="p-3 border rounded-xl bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
+                      <label className="text-xs font-medium text-muted-foreground block mb-2">Page Layout</label>
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleInputChange("layout", "Portrait")}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.layout === "Portrait" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                        >
+                          Portrait
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleInputChange("layout", "Landscape")}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.layout === "Landscape" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                        >
+                          Landscape
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Page Format */}
+                    <div className="p-3 border rounded-xl bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
+                      <label className="text-xs font-medium text-muted-foreground block mb-2">Page Size</label>
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleInputChange("pageFormat", "A4")}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.pageFormat === "A4" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                        >
+                          A4
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleInputChange("pageFormat", "A3")}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.pageFormat === "A3" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                        >
+                          A3
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Delivery Channels */}
+                  <div className="p-3 border rounded-xl bg-gradient-to-br from-green-500/10 to-card dark:from-green-500/20">
+                    <label className="text-xs font-medium text-muted-foreground block mb-2">
+                      Delivery Channels
+                      <span className="ml-2 text-muted-foreground/70">({formData.deliveryChannels.length} selected)</span>
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {workplaceOptions.map((channel) => (
+                        <button
+                          key={channel}
+                          type="button"
+                          onClick={() => handleDeliveryChannelToggle(channel)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${formData.deliveryChannels.includes(channel) ? 'bg-green-500 text-white border-green-500' : 'bg-background border-border hover:border-green-500/50'}`}
+                        >
+                          {channel}
+                        </button>
                       ))}
                     </div>
                     {workplaceOptions.length === 0 && (
@@ -947,107 +1008,10 @@ export default function CreateNewReportConsultation() {
                         No workplaces defined in bundle
                       </p>
                     )}
-                  </AccordionContent>
-                </AccordionItem>
-
-                {/* Report Language */}
-                <AccordionItem value="previewLanguage">
-                  <AccordionTrigger className="text-sm font-semibold">
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-sky-500" />
-                      Report Language
-                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.language === "Other" ? formData.specifyLanguage || "Other" : "English"})</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-4">
-                    <div className="space-y-3">
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleLanguageChange("English")}
-                          className={`flex-1 px-4 py-2 text-sm font-medium rounded-l-lg border transition-all ${formData.language === "English" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
-                        >
-                          English
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleLanguageChange("Other")}
-                          className={`flex-1 px-4 py-2 text-sm font-medium rounded-r-lg border transition-all ${formData.language === "Other" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
-                        >
-                          Other
-                        </button>
-                      </div>
-                      {formData.language === "Other" && (
-                        <Input
-                          id="specifyLanguage2"
-                          placeholder="Specify language *"
-                          value={formData.specifyLanguage}
-                          onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
-                          className="h-9"
-                        />
-                      )}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-
-                {/* Report Settings */}
-                <AccordionItem value="previewSettings">
-                  <AccordionTrigger className="text-sm font-semibold">
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-slate-500" />
-                      Report Settings
-                      <span className="text-xs font-normal text-muted-foreground/70 ml-2">({formData.layout}, {formData.pageFormat})</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-4">
-                    <div className="flex gap-6">
-                      <div className="flex-1">
-                        <span className="text-xs font-medium text-muted-foreground block mb-2">Layout</span>
-                        <div className="flex gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleInputChange("layout", "Portrait")}
-                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-l-lg border transition-all ${formData.layout === "Portrait" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                          >
-                            Portrait
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleInputChange("layout", "Landscape")}
-                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-r-lg border transition-all ${formData.layout === "Landscape" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                          >
-                            Landscape
-                          </button>
-                        </div>
-                      </div>
-                      <div className="flex-1">
-                        <span className="text-xs font-medium text-muted-foreground block mb-2">Format</span>
-                        <div className="flex gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleInputChange("pageFormat", "A4")}
-                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-l-lg border transition-all ${formData.pageFormat === "A4" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                          >
-                            A4
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleInputChange("pageFormat", "A3")}
-                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-r-lg border transition-all ${formData.pageFormat === "A3" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                          >
-                            A3
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </div>
-
-            {/* Right side - Accordion */}
-            <div>
-              <Accordion type="multiple" defaultValue={[]} className="w-full">
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
             
             {/* Report Definition Section */}
             <AccordionItem value="identity">
