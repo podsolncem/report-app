@@ -1878,26 +1878,33 @@ export default function CreateNewReportConsultation() {
                 <div className="space-y-4">
                   {/* Font Family */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-rose-500/10 to-card dark:from-rose-500/20 shadow-sm space-y-3">
-                    <label className="text-sm font-medium text-foreground block">Font Family</label>
-                    <RadioGroup
-                      value={formData.fontFamily}
-                      onValueChange={(value) => handleInputChange("fontFamily", value)}
-                    >
-                      <div className="flex items-center space-x-6">
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="Arial" id="fontArial" />
-                          <Label htmlFor="fontArial" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Arial' }}>Arial</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="Times New Roman" id="fontTimes" />
-                          <Label htmlFor="fontTimes" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Times New Roman' }}>Times New Roman</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="Courier New" id="fontCourier" />
-                          <Label htmlFor="fontCourier" className="font-normal text-sm cursor-pointer" style={{ fontFamily: 'Courier New' }}>Courier New</Label>
-                        </div>
-                      </div>
-                    </RadioGroup>
+                    <label className="text-xs font-medium text-muted-foreground block">Font Family</label>
+                    <div className="flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleInputChange("fontFamily", "Arial")}
+                        className={`flex-1 px-3 py-2 text-sm font-medium rounded-l-lg border transition-all ${formData.fontFamily === "Arial" ? 'bg-rose-500 text-white border-rose-500' : 'bg-background border-border hover:border-rose-500/50'}`}
+                        style={{ fontFamily: 'Arial' }}
+                      >
+                        Arial
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleInputChange("fontFamily", "Times New Roman")}
+                        className={`flex-1 px-3 py-2 text-sm font-medium border transition-all ${formData.fontFamily === "Times New Roman" ? 'bg-rose-500 text-white border-rose-500' : 'bg-background border-border hover:border-rose-500/50'}`}
+                        style={{ fontFamily: 'Times New Roman' }}
+                      >
+                        Times New Roman
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleInputChange("fontFamily", "Courier New")}
+                        className={`flex-1 px-3 py-2 text-sm font-medium rounded-r-lg border transition-all ${formData.fontFamily === "Courier New" ? 'bg-rose-500 text-white border-rose-500' : 'bg-background border-border hover:border-rose-500/50'}`}
+                        style={{ fontFamily: 'Courier New' }}
+                      >
+                        Courier New
+                      </button>
+                    </div>
                   </div>
 
                   {/* Font Sizes */}
