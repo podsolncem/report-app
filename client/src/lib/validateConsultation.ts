@@ -44,6 +44,18 @@ export function validateConsultation(formData: Record<string, any>): ValidationR
   
   // Edge Case Scenarios Validation
   validateEdgeCaseScenarios(formData, errors, warnings);
+  
+  // Impact Zones Validation
+  validateImpactZones(formData, errors, warnings);
+  
+  // NFR Items Validation
+  validateNfrItems(formData, errors, warnings);
+  
+  // Test Scenarios Validation
+  validateTestScenarios(formData, errors, warnings);
+  
+  // Acceptance Criteria Validation
+  validateAcceptanceCriteria(formData, errors, warnings);
 
   return {
     isValid: errors.length === 0,
@@ -533,6 +545,132 @@ function validateEdgeCaseScenarios(
   });
 }
 
+function validateImpactZones(
+  formData: Record<string, any>,
+  errors: ValidationError[],
+  warnings: ValidationError[]
+) {
+  const zones = formData.impactZones || [];
+  
+  zones.forEach((zone: any, index: number) => {
+    const name = zone.name?.trim() || "";
+    const description = zone.description?.trim() || "";
+    
+    if (!name) {
+      errors.push({
+        section: "impact-nfrs",
+        field: `impact-zone-${zone.id}`,
+        message: `Impact Zone ${index + 1}: Name is required`,
+        severity: "error"
+      });
+    }
+    
+    if (name && !description) {
+      warnings.push({
+        section: "impact-nfrs",
+        field: `impact-zone-${zone.id}`,
+        message: `Impact Zone "${name}": Description is recommended`,
+        severity: "warning"
+      });
+    }
+  });
+}
+
+function validateNfrItems(
+  formData: Record<string, any>,
+  errors: ValidationError[],
+  warnings: ValidationError[]
+) {
+  const nfrs = formData.nfrItems || [];
+  
+  nfrs.forEach((nfr: any, index: number) => {
+    const requirement = nfr.requirement?.trim() || "";
+    const metric = nfr.metric?.trim() || "";
+    const category = nfr.category || "";
+    
+    if (!requirement) {
+      errors.push({
+        section: "impact-nfrs",
+        field: `nfr-${nfr.id}`,
+        message: `NFR ${index + 1} (${category}): Requirement description is required`,
+        severity: "error"
+      });
+    }
+    
+    if (requirement && !metric) {
+      warnings.push({
+        section: "impact-nfrs",
+        field: `nfr-${nfr.id}`,
+        message: `NFR "${category}": Metric/target is recommended for measurability`,
+        severity: "warning"
+      });
+    }
+  });
+}
+
+function validateTestScenarios(
+  formData: Record<string, any>,
+  errors: ValidationError[],
+  warnings: ValidationError[]
+) {
+  const tests = formData.testScenarios || [];
+  
+  tests.forEach((test: any, index: number) => {
+    const scenario = test.scenario?.trim() || "";
+    const expectedResult = test.expectedResult?.trim() || "";
+    const type = test.type || "positive";
+    
+    if (!scenario) {
+      errors.push({
+        section: "acceptance",
+        field: `test-${test.id}`,
+        message: `Test Scenario ${index + 1} (${type}): Scenario description is required`,
+        severity: "error"
+      });
+    }
+    
+    if (scenario && !expectedResult) {
+      warnings.push({
+        section: "acceptance",
+        field: `test-${test.id}`,
+        message: `Test Scenario "${type}": Expected result is recommended`,
+        severity: "warning"
+      });
+    }
+  });
+}
+
+function validateAcceptanceCriteria(
+  formData: Record<string, any>,
+  errors: ValidationError[],
+  warnings: ValidationError[]
+) {
+  const criteria = formData.acceptanceCriteria || [];
+  
+  criteria.forEach((criterion: any, index: number) => {
+    const criterionText = criterion.criterion?.trim() || "";
+    const verificationMethod = criterion.verificationMethod?.trim() || "";
+    
+    if (!criterionText) {
+      errors.push({
+        section: "acceptance",
+        field: `criterion-${criterion.id}`,
+        message: `Acceptance Criterion ${index + 1}: Criterion text is required`,
+        severity: "error"
+      });
+    }
+    
+    if (criterionText && !verificationMethod) {
+      warnings.push({
+        section: "acceptance",
+        field: `criterion-${criterion.id}`,
+        message: `Criterion "${criterionText.substring(0, 20)}...": Verification method is recommended`,
+        severity: "warning"
+      });
+    }
+  });
+}
+
 export function getSectionDisplayName(section: string): string {
   const names: Record<string, string> = {
     "report-definition": "Report Definition",
@@ -542,7 +680,9 @@ export function getSectionDisplayName(section: string): string {
     "data-processing": "Data Processing",
     "page-template": "Page Template",
     "report-format": "Report Format",
-    "signatures": "Signatures"
+    "signatures": "Signatures",
+    "impact-nfrs": "Impact and NFRs",
+    "acceptance": "Acceptance Criteria"
   };
   return names[section] || section;
 }

@@ -74,9 +74,23 @@ Cards highlight when enabled with teal gradient backgrounds and shadow effects.
 **Advanced Table Builder**
 An Excel-like visual grid editor with cell selection, merge/unmerge functionality, background color picking, cell type selection (header/data/total), and inline content editing. It includes row/column add/remove operations and automatic boundary management for merged cells.
 
+**Impact and NFRs Section**
+The "Impact and NFRs" accordion section (under Analysis & Requirements divider) allows analysts to define:
+- **Impact Zones**: Grid-based cards with type (Module/System/User Group/Process/Integration), name, and description
+- **Non-Functional Requirements**: Grid-based cards with category (Performance/Security/Reliability/Usability/Scalability/Maintainability), requirement description, and metric/target
+Both subsections support drag-and-drop reordering. The Technical Description HTML export includes Section 8 (Impact Analysis) with tables for impact zones and NFRs.
+
+**Acceptance Criteria Section**
+The "Acceptance Criteria" accordion section allows analysts to specify:
+- **Test Scenarios**: Grid-based cards with type (Positive/Negative/Edge Case), scenario description, and expected result
+- **Success Criteria**: Grid-based cards with criterion text and verification method
+- **Out of Scope**: Textarea for items explicitly excluded from the specification
+- **Assumptions**: Textarea for assumptions made during specification
+All list-based subsections support drag-and-drop reordering. The Technical Description HTML export includes Section 9 (Acceptance Criteria) with tables for test scenarios, success criteria, and scope/assumptions.
+
 **Validation System**
 Comprehensive validation for report configuration with:
-- **Validation Module** (`validateConsultation.ts`): Rules for all sections including Report Definition (title 3-100 chars, category, language), Columns (unique headers, descriptions), Filters (unique names, required fields), Edge Case Scenarios (required title, recommended impact/mitigation), Groupings (field existence, duplicates), Sorting Rules (field existence, direction), Group Totals (column references, aggregation types), Number Formatting (separator conflicts), and Signatures (unique labels)
+- **Validation Module** (`validateConsultation.ts`): Rules for all sections including Report Definition (title 3-100 chars, category, language), Columns (unique headers, descriptions), Filters (unique names, required fields), Edge Case Scenarios (required title, recommended impact/mitigation), Groupings (field existence, duplicates), Sorting Rules (field existence, direction), Group Totals (column references, aggregation types), Number Formatting (separator conflicts), Signatures (unique labels), Impact Zones (required name, recommended description), NFRs (required requirement, recommended metric), Test Scenarios (required scenario, recommended expected result), and Acceptance Criteria (required criterion, recommended verification method)
 - **Validate Button**: Located under preview, triggers on-demand validation
 - **Results Panel**: Collapsible panel showing errors/warnings grouped by section
 - **Section Indicators**: Red/amber dots on accordion triggers showing issues per section
