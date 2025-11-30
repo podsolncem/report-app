@@ -871,7 +871,7 @@ export default function CreateNewReportConsultation() {
 
             {/* Right side - Unified Accordion */}
             <div>
-              <Accordion type="multiple" defaultValue={["overview"]} className="w-full">
+              <Accordion type="multiple" defaultValue={[]} className="w-full">
             
             {/* Report Overview Section - Format, Delivery, Language, Settings */}
             <AccordionItem value="overview">
