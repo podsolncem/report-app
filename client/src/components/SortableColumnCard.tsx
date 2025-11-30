@@ -1,10 +1,12 @@
+import { useState, useRef, useEffect } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, GripVertical } from "lucide-react";
+import { Trash2, GripVertical, Sparkles, Loader2 } from "lucide-react";
 
 interface ColumnData {
   id: string;
@@ -27,6 +29,7 @@ interface SortableColumnCardProps {
   onRemove: (id: string) => void;
   onToggleChildColumn: (parentId: string, childId: string) => void;
   onMergeChange: (colId: string, isChecked: boolean, colHeader: string) => void;
+  onAIGenerate?: (id: string, header: string, sample: string) => Promise<string>;
 }
 
 export default function SortableColumnCard({
@@ -40,7 +43,12 @@ export default function SortableColumnCard({
   onRemove,
   onToggleChildColumn,
   onMergeChange,
+  onAIGenerate,
 }: SortableColumnCardProps) {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  
   const {
     attributes,
     listeners,
@@ -55,6 +63,27 @@ export default function SortableColumnCard({
     transition,
     opacity: isDragging ? 0.5 : 1,
     zIndex: isDragging ? 1000 : ('auto' as any),
+  };
+  
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${Math.max(60, textareaRef.current.scrollHeight)}px`;
+    }
+  }, [col.description, isFocused]);
+  
+  const handleAIGenerate = async () => {
+    if (!onAIGenerate || !col.header.trim()) return;
+    
+    setIsGenerating(true);
+    try {
+      const generated = await onAIGenerate(col.id, col.header, col.sample);
+      onUpdate(col.id, "description", generated);
+    } catch (error) {
+      console.error("AI generation failed:", error);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -114,14 +143,37 @@ export default function SortableColumnCard({
         />
       </div>
 
-      {/* Description */}
+      {/* Description with AI Helper */}
       <div>
-        <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Description</label>
-        <Input
-          placeholder="What data this column shows"
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-sm font-medium text-muted-foreground">Description</label>
+          {onAIGenerate && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleAIGenerate}
+              disabled={isGenerating || !col.header.trim()}
+              className="h-6 px-2 text-xs gap-1 text-indigo-500 hover:text-indigo-600 hover:bg-indigo-500/10"
+            >
+              {isGenerating ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <Sparkles className="w-3 h-3" />
+              )}
+              {isGenerating ? "Generating..." : "AI Improve"}
+            </Button>
+          )}
+        </div>
+        <Textarea
+          ref={textareaRef}
+          placeholder="Describe what data this column shows, its source, format, and any special notes..."
           value={col.description}
           onChange={(e) => onUpdate(col.id, "description", e.target.value)}
-          className="h-9"
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          className="min-h-[60px] resize-none text-sm transition-all duration-200"
+          style={{ height: isFocused ? "auto" : "60px" }}
         />
       </div>
 
