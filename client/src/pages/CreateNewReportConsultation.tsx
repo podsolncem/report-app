@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
+import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
@@ -44,6 +44,7 @@ export default function CreateNewReportConsultation() {
     // Report Identity
     reportName: "",
     reportDescription: "",
+    reportCategory: "Other",
     
     // Filters
     filters: [] as Array<{
@@ -1040,30 +1041,81 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4">
-                <div className="space-y-4">
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/10 to-card dark:from-blue-500/20 shadow-sm space-y-3">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
+                <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/10 to-card dark:from-blue-500/20 shadow-sm space-y-4">
+                  {/* Two-Column Layout: Title + Category */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground block">
                         Report Title <span className="text-red-500">*</span>
                       </label>
-                      <Input
-                        placeholder="Enter the report title"
-                        value={formData.reportName}
-                        onChange={(e) => handleInputChange("reportName", e.target.value)}
-                        className="h-9"
-                      />
+                      <div className="relative">
+                        <Input
+                          placeholder="Enter report title"
+                          value={formData.reportName}
+                          onChange={(e) => handleInputChange("reportName", e.target.value)}
+                          className="h-9 pl-8"
+                        />
+                        <FileText className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground block">
+                        Report Category
+                      </label>
+                      <div className="flex gap-0.5">
+                        {["Financial", "HR", "Operations", "Other"].map((cat, idx) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => handleInputChange("reportCategory", cat)}
+                            className={`flex-1 px-2 py-1.5 text-xs font-medium border transition-all ${idx === 0 ? 'rounded-l-lg' : ''} ${idx === 3 ? 'rounded-r-lg' : ''} ${formData.reportCategory === cat ? 'bg-blue-500 text-white border-blue-500' : 'bg-background border-border hover:border-blue-500/50'}`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Description with Character Counter + AI Button */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-medium text-muted-foreground">
                         Report Description
                       </label>
-                      <Textarea
-                        placeholder="Describe the purpose and content of this report..."
-                        value={formData.reportDescription || ""}
-                        onChange={(e) => handleInputChange("reportDescription", e.target.value)}
-                        className="min-h-[80px] resize-none"
-                      />
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (formData.reportName) {
+                              const aiDescription = `This report provides a comprehensive overview of ${formData.reportName.toLowerCase()}. It includes detailed data analysis, key metrics, and actionable insights for stakeholders.`;
+                              handleInputChange("reportDescription", aiDescription);
+                            }
+                          }}
+                          disabled={!formData.reportName}
+                          className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          AI Generate
+                        </button>
+                        <span className={`text-xs ${(formData.reportDescription?.length || 0) > 450 ? 'text-amber-500' : 'text-muted-foreground/50'}`}>
+                          {formData.reportDescription?.length || 0}/500
+                        </span>
+                      </div>
                     </div>
+                    <Textarea
+                      placeholder="Describe the purpose, content, and intended audience of this report..."
+                      value={formData.reportDescription || ""}
+                      onChange={(e) => {
+                        if (e.target.value.length <= 500) {
+                          handleInputChange("reportDescription", e.target.value);
+                        }
+                      }}
+                      className="min-h-[60px] resize-none transition-all focus:min-h-[100px]"
+                      style={{
+                        height: formData.reportDescription ? Math.max(60, Math.min(150, 60 + (formData.reportDescription.split('\n').length - 1) * 20 + (formData.reportDescription.length / 50) * 5)) : 60
+                      }}
+                    />
                   </div>
                 </div>
               </AccordionContent>
