@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText, CheckCircle2, AlertCircle, AlertTriangle, XCircle } from "lucide-react";
+import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText, CheckCircle2, AlertCircle, AlertTriangle, XCircle, Database, ShieldAlert } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
@@ -90,6 +90,15 @@ export default function CreateNewReportConsultation() {
       id: string;
       field: string;
       direction: string; // asc, desc
+    }>,
+    
+    // Data Coverage & Edge Cases
+    dataSearchDepth: "activeSchema" as string, // oneDay, activeSchema, allAvailable
+    edgeCaseScenarios: [] as Array<{
+      id: string;
+      title: string;
+      impact: string;
+      mitigation: string;
     }>,
     
     // Signatures
@@ -410,6 +419,62 @@ export default function CreateNewReportConsultation() {
         filters: arrayMove(prev.filters, oldIndex, newIndex)
       };
     });
+  };
+
+  // Edge Case Scenario management functions
+  const addEdgeCaseScenario = () => {
+    const newScenario = {
+      id: `edge-${Date.now()}`,
+      title: "",
+      impact: "",
+      mitigation: ""
+    };
+    handleInputChange("edgeCaseScenarios", [...formData.edgeCaseScenarios, newScenario]);
+  };
+
+  const updateEdgeCaseScenario = (id: string, field: string, value: string) => {
+    const updated = formData.edgeCaseScenarios.map((s: any) => 
+      s.id === id ? { ...s, [field]: value } : s
+    );
+    handleInputChange("edgeCaseScenarios", updated);
+  };
+
+  const removeEdgeCaseScenario = (id: string) => {
+    handleInputChange("edgeCaseScenarios", formData.edgeCaseScenarios.filter((s: any) => s.id !== id));
+  };
+
+  const addEdgeCaseTemplate = (templateType: string) => {
+    const templates: Record<string, { title: string; impact: string; mitigation: string }> = {
+      "noData": {
+        title: "No data matching filters",
+        impact: "Report generates with empty data section",
+        mitigation: "Display 'No data found' message with applied filter values"
+      },
+      "longPeriod": {
+        title: "Long data period request",
+        impact: "Report generation may take significant time or timeout",
+        mitigation: "Implement pagination or limit maximum date range"
+      },
+      "largeDataset": {
+        title: "Dataset exceeds row limit",
+        impact: "Report may be truncated or fail to generate",
+        mitigation: "Show warning and truncate to maximum rows with notification"
+      },
+      "timeout": {
+        title: "Generation timeout",
+        impact: "Report fails to complete within allowed time",
+        mitigation: "Queue for background processing and notify user when ready"
+      }
+    };
+    
+    const template = templates[templateType];
+    if (template) {
+      const newScenario = {
+        id: `edge-${Date.now()}`,
+        ...template
+      };
+      handleInputChange("edgeCaseScenarios", [...formData.edgeCaseScenarios, newScenario]);
+    }
   };
 
   // Column management functions
@@ -1457,6 +1522,211 @@ export default function CreateNewReportConsultation() {
                       <p className="text-xs text-muted-foreground/70 mt-1">Click "Add Filter" to define report parameters</p>
                     </div>
                   )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Data Coverage & Edge Cases Section */}
+            <AccordionItem value="dataCoverage">
+              <AccordionTrigger className="text-sm font-semibold">
+                <div className="flex items-center gap-2">
+                  <Database className="w-4 h-4 text-cyan-500" />
+                  Data Coverage & Edge Cases
+                  <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                    ({formData.edgeCaseScenarios.length} scenarios)
+                  </span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="space-y-6">
+                  {/* Data Search Depth */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Database className="w-4 h-4 text-cyan-500" />
+                      <h4 className="text-sm font-semibold text-foreground">Data Search Depth</h4>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Select the maximum period for data retrieval when generating the report.
+                    </p>
+                    <div className="flex rounded-lg border bg-muted/30 p-1 w-fit">
+                      <button
+                        type="button"
+                        onClick={() => handleInputChange("dataSearchDepth", "oneDay")}
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                          formData.dataSearchDepth === "oneDay"
+                            ? "bg-cyan-500 text-white shadow-sm"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        One Day
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleInputChange("dataSearchDepth", "activeSchema")}
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                          formData.dataSearchDepth === "activeSchema"
+                            ? "bg-cyan-500 text-white shadow-sm"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        Days in Active Schema
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleInputChange("dataSearchDepth", "allAvailable")}
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                          formData.dataSearchDepth === "allAvailable"
+                            ? "bg-cyan-500 text-white shadow-sm"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        All Available Data
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Divider */}
+                  <div className="border-t border-border" />
+
+                  {/* Edge Case Scenarios */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <ShieldAlert className="w-4 h-4 text-orange-500" />
+                        <h4 className="text-sm font-semibold text-foreground">
+                          Edge Case Scenarios
+                          <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                            ({formData.edgeCaseScenarios.length} scenarios)
+                          </span>
+                        </h4>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={addEdgeCaseScenario}
+                        className="bg-orange-500 hover:bg-orange-600"
+                      >
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Scenario
+                      </Button>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">
+                      Define edge cases and boundary scenarios for report generation (e.g., no data, large datasets, timeouts).
+                    </p>
+
+                    {/* Quick Add Templates */}
+                    <div className="flex flex-wrap gap-2">
+                      <span className="text-xs text-muted-foreground">Quick add:</span>
+                      <button
+                        type="button"
+                        onClick={() => addEdgeCaseTemplate("noData")}
+                        className="text-xs px-2 py-1 rounded-full bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        + No data
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addEdgeCaseTemplate("longPeriod")}
+                        className="text-xs px-2 py-1 rounded-full bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        + Long period
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addEdgeCaseTemplate("largeDataset")}
+                        className="text-xs px-2 py-1 rounded-full bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        + Large dataset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addEdgeCaseTemplate("timeout")}
+                        className="text-xs px-2 py-1 rounded-full bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        + Timeout
+                      </button>
+                    </div>
+
+                    {/* Scenarios List */}
+                    {formData.edgeCaseScenarios.length > 0 ? (
+                      <div className="space-y-3">
+                        {formData.edgeCaseScenarios.map((scenario: any, index: number) => (
+                          <div
+                            key={scenario.id}
+                            className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/5 to-card shadow-sm space-y-3"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className="w-6 h-6 rounded-full bg-orange-500/20 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center justify-center">
+                                  {index + 1}
+                                </span>
+                                <span className="text-sm font-medium text-foreground">
+                                  {scenario.title || "Untitled Scenario"}
+                                </span>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeEdgeCaseScenario(scenario.id)}
+                                className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 gap-3">
+                              <div>
+                                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                                  Scenario Title
+                                </label>
+                                <Input
+                                  placeholder="e.g., No data matching filters"
+                                  value={scenario.title}
+                                  onChange={(e) => updateEdgeCaseScenario(scenario.id, "title", e.target.value)}
+                                  className="h-9"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                                  Impact / What happens
+                                </label>
+                                <Textarea
+                                  placeholder="Describe what happens in this scenario..."
+                                  value={scenario.impact}
+                                  onChange={(e) => updateEdgeCaseScenario(scenario.id, "impact", e.target.value)}
+                                  className="min-h-[60px] resize-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                                  Mitigation / How to handle
+                                </label>
+                                <Textarea
+                                  placeholder="Describe how to handle this scenario..."
+                                  value={scenario.mitigation}
+                                  onChange={(e) => updateEdgeCaseScenario(scenario.id, "mitigation", e.target.value)}
+                                  className="min-h-[60px] resize-none"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="p-8 border-2 border-dashed border-orange-500/30 rounded-xl text-center bg-orange-500/5 dark:bg-orange-500/10">
+                        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-orange-500/20 flex items-center justify-center">
+                          <ShieldAlert className="w-6 h-6 text-orange-400" />
+                        </div>
+                        <p className="text-sm font-medium text-muted-foreground">No edge case scenarios defined</p>
+                        <p className="text-xs text-muted-foreground/70 mt-1">
+                          Click "Add Scenario" or use quick templates above
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>
