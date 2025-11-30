@@ -1063,7 +1063,7 @@ export default function CreateNewReportConsultation() {
                         Report Category
                       </label>
                       <div className="flex gap-0.5">
-                        {["Financial", "HR", "Operations", "Other"].map((cat, idx) => (
+                        {["Financial", "Regulations", "Operations", "Other"].map((cat, idx) => (
                           <button
                             key={cat}
                             type="button"
