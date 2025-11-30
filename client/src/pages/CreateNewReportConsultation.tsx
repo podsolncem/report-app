@@ -18,6 +18,7 @@ import SortableColumnCard from "@/components/SortableColumnCard";
 import SortableFilterCard from "@/components/SortableFilterCard";
 import SortableInfoLineCard from "@/components/SortableInfoLineCard";
 import SortableSignatureCard from "@/components/SortableSignatureCard";
+import SortableEdgeCaseCard from "@/components/SortableEdgeCaseCard";
 import SortableSortingRuleCard from "@/components/SortableSortingRuleCard";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
@@ -441,6 +442,24 @@ export default function CreateNewReportConsultation() {
 
   const removeEdgeCaseScenario = (id: string) => {
     handleInputChange("edgeCaseScenarios", formData.edgeCaseScenarios.filter((s: any) => s.id !== id));
+  };
+
+  const handleEdgeCaseDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    
+    if (!over || active.id === over.id) return;
+
+    setFormData(prev => {
+      const oldIndex = prev.edgeCaseScenarios.findIndex((s: any) => s.id === active.id);
+      const newIndex = prev.edgeCaseScenarios.findIndex((s: any) => s.id === over.id);
+      
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      
+      return {
+        ...prev,
+        edgeCaseScenarios: arrayMove(prev.edgeCaseScenarios, oldIndex, newIndex)
+      };
+    });
   };
 
   const addEdgeCaseTemplate = (templateType: string) => {
@@ -1653,70 +1672,28 @@ export default function CreateNewReportConsultation() {
 
                     {/* Scenarios List */}
                     {formData.edgeCaseScenarios.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                        {formData.edgeCaseScenarios.map((scenario: any, index: number) => (
-                          <div
-                            key={scenario.id}
-                            className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/5 to-card shadow-sm space-y-3"
-                          >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="w-7 h-7 rounded-full bg-orange-500/20 text-orange-600 dark:text-orange-400 text-sm font-bold flex items-center justify-center">
-                                  {index + 1}
-                                </span>
-                                <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">
-                                  {scenario.title || "Untitled"}
-                                </span>
-                              </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => removeEdgeCaseScenario(scenario.id)}
-                                className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-7 w-7 p-0"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                            
-                            <div>
-                              <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
-                                Title
-                              </label>
-                              <Input
-                                placeholder="e.g., No data matching filters"
-                                value={scenario.title}
-                                onChange={(e) => updateEdgeCaseScenario(scenario.id, "title", e.target.value)}
-                                className="h-9"
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleEdgeCaseDragEnd}
+                      >
+                        <SortableContext
+                          items={formData.edgeCaseScenarios.map((s: any) => s.id)}
+                          strategy={rectSortingStrategy}
+                        >
+                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            {formData.edgeCaseScenarios.map((scenario: any, index: number) => (
+                              <SortableEdgeCaseCard
+                                key={scenario.id}
+                                scenario={scenario}
+                                index={index}
+                                onUpdate={updateEdgeCaseScenario}
+                                onRemove={removeEdgeCaseScenario}
                               />
-                            </div>
-                            
-                            <div>
-                              <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
-                                Impact
-                              </label>
-                              <Textarea
-                                placeholder="What happens in this scenario..."
-                                value={scenario.impact}
-                                onChange={(e) => updateEdgeCaseScenario(scenario.id, "impact", e.target.value)}
-                                className="min-h-[60px] resize-none text-sm"
-                              />
-                            </div>
-                            
-                            <div>
-                              <label className="text-sm font-medium text-muted-foreground mb-1.5 block">
-                                Mitigation
-                              </label>
-                              <Textarea
-                                placeholder="How to handle this scenario..."
-                                value={scenario.mitigation}
-                                onChange={(e) => updateEdgeCaseScenario(scenario.id, "mitigation", e.target.value)}
-                                className="min-h-[60px] resize-none text-sm"
-                              />
-                            </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
+                        </SortableContext>
+                      </DndContext>
                     ) : (
                       <div className="p-8 border-2 border-dashed border-orange-500/30 rounded-xl text-center bg-orange-500/5 dark:bg-orange-500/10">
                         <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-orange-500/20 flex items-center justify-center">
