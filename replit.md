@@ -52,10 +52,17 @@ The application features interactive components such as `ChoiceButton` for selec
 
 **Data Processing Section**
 The "Data Processing" accordion section in the Create New Report flow allows configuration of:
+- **Report Totals**: Toggle totals row with Switch component, placement options (Bottom/Per page/Both) shown inline
 - **Groupings**: Define fields/formulas for data grouping with optional group headers (displayed with → hierarchy in preview)
 - **Group Totals**: Configure per-group aggregations (Sum, Average, Min, Max, Count) for specific columns
 - **Sorting Rules**: Define sort order with field names and direction (ASC/DESC)
-The preview displays grouping and sorting indicators as colored badges, and the Technical Description HTML export includes a dedicated Section 6 with tables for all data processing configurations.
+The preview displays grouping, totals, and sorting indicators as colored badges, and the Technical Description HTML export includes a dedicated Section 6 with tables for all data processing configurations.
+
+**Report Footer Section**
+Modern side-by-side card layout with Switch toggles for:
+- **Page Number**: Toggle with format (Page N of M / Page N) and alignment buttons (Left/Center/Right icons)
+- **Timestamp**: Toggle with live preview of timestamp format
+Cards highlight when enabled with teal gradient backgrounds and shadow effects.
 
 **Advanced Table Builder**
 An Excel-like visual grid editor with cell selection, merge/unmerge functionality, background color picking, cell type selection (header/data/total), and inline content editing. It includes row/column add/remove operations and automatic boundary management for merged cells.
