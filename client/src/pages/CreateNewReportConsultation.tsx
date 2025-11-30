@@ -960,35 +960,33 @@ export default function CreateNewReportConsultation() {
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="pt-4">
-                    <RadioGroup
-                      value={formData.language}
-                      onValueChange={handleLanguageChange}
-                      className="flex gap-4"
-                    >
-                      <div className="flex items-center space-x-1.5">
-                        <RadioGroupItem value="English" id="languageEnglish2" className="w-3.5 h-3.5" />
-                        <Label htmlFor="languageEnglish2" className="font-normal cursor-pointer text-sm">
+                    <div className="space-y-3">
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleLanguageChange("English")}
+                          className={`flex-1 px-4 py-2 text-sm font-medium rounded-l-lg border transition-all ${formData.language === "English" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
+                        >
                           English
-                        </Label>
-                      </div>
-                      <div className="flex items-center space-x-1.5">
-                        <RadioGroupItem value="Other" id="languageOther2" className="w-3.5 h-3.5" />
-                        <Label htmlFor="languageOther2" className="font-normal cursor-pointer text-sm">
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleLanguageChange("Other")}
+                          className={`flex-1 px-4 py-2 text-sm font-medium rounded-r-lg border transition-all ${formData.language === "Other" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
+                        >
                           Other
-                        </Label>
+                        </button>
                       </div>
-                    </RadioGroup>
-                    {formData.language === "Other" && (
-                      <div className="mt-2">
+                      {formData.language === "Other" && (
                         <Input
                           id="specifyLanguage2"
                           placeholder="Specify language *"
                           value={formData.specifyLanguage}
                           onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
-                          className="h-7 text-xs"
+                          className="h-9"
                         />
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </AccordionContent>
                 </AccordionItem>
 
@@ -1003,39 +1001,43 @@ export default function CreateNewReportConsultation() {
                   </AccordionTrigger>
                   <AccordionContent className="pt-4">
                     <div className="flex gap-6">
-                      <div>
-                        <span className="text-sm font-medium text-muted-foreground block mb-1">Layout</span>
-                        <RadioGroup
-                          value={formData.layout}
-                          onValueChange={(value) => handleInputChange("layout", value)}
-                          className="flex gap-3"
-                        >
-                          <div className="flex items-center space-x-1">
-                            <RadioGroupItem value="Portrait" id="layoutPortrait2" className="w-3.5 h-3.5" />
-                            <Label htmlFor="layoutPortrait2" className="font-normal cursor-pointer text-sm">Portrait</Label>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <RadioGroupItem value="Landscape" id="layoutLandscape2" className="w-3.5 h-3.5" />
-                            <Label htmlFor="layoutLandscape2" className="font-normal cursor-pointer text-sm">Landscape</Label>
-                          </div>
-                        </RadioGroup>
+                      <div className="flex-1">
+                        <span className="text-xs font-medium text-muted-foreground block mb-2">Layout</span>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("layout", "Portrait")}
+                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-l-lg border transition-all ${formData.layout === "Portrait" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            Portrait
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("layout", "Landscape")}
+                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-r-lg border transition-all ${formData.layout === "Landscape" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            Landscape
+                          </button>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-sm font-medium text-muted-foreground block mb-1">Format</span>
-                        <RadioGroup
-                          value={formData.pageFormat}
-                          onValueChange={(value) => handleInputChange("pageFormat", value)}
-                          className="flex gap-3"
-                        >
-                          <div className="flex items-center space-x-1">
-                            <RadioGroupItem value="A4" id="formatA42" className="w-3.5 h-3.5" />
-                            <Label htmlFor="formatA42" className="font-normal cursor-pointer text-sm">A4</Label>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <RadioGroupItem value="A3" id="formatA32" className="w-3.5 h-3.5" />
-                            <Label htmlFor="formatA32" className="font-normal cursor-pointer text-sm">A3</Label>
-                          </div>
-                        </RadioGroup>
+                      <div className="flex-1">
+                        <span className="text-xs font-medium text-muted-foreground block mb-2">Format</span>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("pageFormat", "A4")}
+                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-l-lg border transition-all ${formData.pageFormat === "A4" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            A4
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("pageFormat", "A3")}
+                            className={`flex-1 px-3 py-2 text-sm font-medium rounded-r-lg border transition-all ${formData.pageFormat === "A3" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            A3
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </AccordionContent>
