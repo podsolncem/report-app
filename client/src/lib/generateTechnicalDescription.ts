@@ -267,6 +267,18 @@ export async function generateTechnicalDescriptionHTML(
       background: #fff8e6;
       color: #b86e00;
     }
+    .badge-danger {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .badge-purple {
+      background: #f3e8ff;
+      color: #7c3aed;
+    }
+    .badge-info {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
     .preview-box {
       border: 2px solid #5CD892;
       border-radius: 8px;
@@ -698,7 +710,109 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No edge case scenarios defined</p>
   `}
 
-  <h2>8. Report Signatures</h2>
+  <h2>8. Impact Analysis</h2>
+  
+  <h3>Impact Zones</h3>
+  ${(formData.impactZones || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Type</th>
+      <th>Name</th>
+      <th>Description</th>
+    </tr>
+    ${(formData.impactZones || []).map((zone: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><span class="badge badge-purple">${escapeHtml((zone.zone || 'module').charAt(0).toUpperCase() + (zone.zone || 'module').slice(1))}</span></td>
+      <td>${escapeHtml(zone.name || '-')}</td>
+      <td>${escapeHtml(zone.description || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No impact zones defined</p>
+  `}
+
+  <h3>Non-Functional Requirements</h3>
+  ${(formData.nfrItems || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Category</th>
+      <th>Requirement</th>
+      <th>Metric / Target</th>
+    </tr>
+    ${(formData.nfrItems || []).map((nfr: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><span class="badge badge-info">${escapeHtml((nfr.category || 'performance').charAt(0).toUpperCase() + (nfr.category || 'performance').slice(1))}</span></td>
+      <td>${escapeHtml(nfr.requirement || '-')}</td>
+      <td>${escapeHtml(nfr.metric || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No non-functional requirements defined</p>
+  `}
+
+  <h2>9. Acceptance Criteria</h2>
+  
+  <h3>Test Scenarios</h3>
+  ${(formData.testScenarios || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Type</th>
+      <th>Scenario</th>
+      <th>Expected Result</th>
+    </tr>
+    ${(formData.testScenarios || []).map((test: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><span class="badge ${test.type === 'positive' ? 'badge-success' : test.type === 'negative' ? 'badge-danger' : 'badge-warning'}">${escapeHtml((test.type || 'positive').charAt(0).toUpperCase() + (test.type || 'positive').slice(1))}</span></td>
+      <td>${escapeHtml(test.scenario || '-')}</td>
+      <td>${escapeHtml(test.expectedResult || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No test scenarios defined</p>
+  `}
+
+  <h3>Success Criteria</h3>
+  ${(formData.acceptanceCriteria || []).length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Criterion</th>
+      <th>Verification Method</th>
+    </tr>
+    ${(formData.acceptanceCriteria || []).map((criterion: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(criterion.criterion || '-')}</td>
+      <td>${escapeHtml(criterion.verificationMethod || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No acceptance criteria defined</p>
+  `}
+
+  <h3>Scope & Assumptions</h3>
+  <div class="section-grid">
+    <div class="info-item" style="grid-column: 1 / -1;">
+      <div class="info-label">Out of Scope</div>
+      <div class="info-value" style="white-space: pre-wrap;">${escapeHtml(formData.outOfScope || 'Not specified')}</div>
+    </div>
+    <div class="info-item" style="grid-column: 1 / -1;">
+      <div class="info-label">Assumptions</div>
+      <div class="info-value" style="white-space: pre-wrap;">${escapeHtml(formData.assumptions || 'Not specified')}</div>
+    </div>
+  </div>
+
+  <h2>10. Report Signatures</h2>
   ${signatures.length > 0 ? `
   <table>
     <tr>
@@ -716,7 +830,7 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No signatures defined</p>
   `}
 
-  <h2>9. Report Footer</h2>
+  <h2>11. Report Footer</h2>
   <div class="section-grid">
     <div class="info-item">
       <div class="info-label">Page Number</div>
@@ -728,7 +842,7 @@ export async function generateTechnicalDescriptionHTML(
     </div>
   </div>
 
-  <h2>10. Report Request Form (Mockup)</h2>
+  <h2>12. Report Request Form (Mockup)</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">This is how the report request form will appear to end users:</p>
   
   ${deliveryChannels.includes('API') ? `
@@ -808,7 +922,7 @@ export async function generateTechnicalDescriptionHTML(
   </div>
   `}
 
-  <h2>10. Report Template Preview</h2>
+  <h2>13. Report Template Preview</h2>
   <div class="preview-box">
     ${isCSVOnly ? `
     <div class="csv-note" style="margin-bottom: 16px;">
@@ -911,7 +1025,7 @@ export async function generateTechnicalDescriptionHTML(
   </div>
 
   ${formData.firstPageNotes || formData.lastPageNotes ? `
-  <h2>11. Page Notes</h2>
+  <h2>14. Page Notes</h2>
   ${formData.firstPageNotes ? `
   <h3>First Page Notes</h3>
   <p>${escapeHtml(formData.firstPageNotes)}</p>
@@ -923,12 +1037,12 @@ export async function generateTechnicalDescriptionHTML(
   ` : ''}
 
   ${formData.layoutDescription ? `
-  <h2>12. Layout Description</h2>
+  <h2>15. Layout Description</h2>
   <p>${escapeHtml(formData.layoutDescription)}</p>
   ` : ''}
 
   ${embeddedDocuments.length > 0 ? `
-  <h2>13. Supportive Documentation</h2>
+  <h2>16. Supportive Documentation</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">Click on a file to download it:</p>
   <div style="display: grid; gap: 8px;">
     ${embeddedDocuments.map(doc => `
@@ -952,7 +1066,7 @@ export async function generateTechnicalDescriptionHTML(
   ` : ''}
 
   ${formData.contactName || formData.contactEmail || formData.contactPhone ? `
-  <h2>14. Contact Information</h2>
+  <h2>17. Contact Information</h2>
   <div class="section-grid">
     ${formData.contactName ? `
     <div class="info-item">
@@ -975,7 +1089,7 @@ export async function generateTechnicalDescriptionHTML(
   </div>
   ` : ''}
 
-  <h2>15. Form Data Export (JSON)</h2>
+  <h2>18. Form Data Export (JSON)</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 16px;">
     This JSON contains all form data and can be imported back into the Report Consultation tool to continue editing.
   </p>
