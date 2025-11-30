@@ -300,7 +300,7 @@ export default function ReportPreview({
             <span>{orientation || 'Portrait'}</span>
           </div>
         </div>
-        <div className={`bg-white dark:bg-zinc-900 border-2 border-primary/30 rounded-lg shadow-lg overflow-hidden ${orientation?.toLowerCase() === 'landscape' ? 'aspect-[1.414/1]' : ''}`} style={{ fontFamily }}>
+        <div className={`bg-white dark:bg-zinc-900 border-2 border-primary/30 rounded-lg shadow-lg ${orientation?.toLowerCase() === 'landscape' ? 'aspect-[1.414/1]' : ''}`} style={{ fontFamily }}>
       <div style={{ 
         paddingTop: `${parseInt(marginTop) * 1.5}px`,
         paddingLeft: `${parseInt(marginLeft) * 1.5}px`,
