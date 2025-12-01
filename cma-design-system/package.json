@@ -1,0 +1,37 @@
+{
+  "name": "@cma/design-system",
+  "version": "1.0.0",
+  "description": "CMA Design System - Reusable design tokens, CSS variables, and Tailwind preset",
+  "main": "js/tokens.ts",
+  "types": "js/tokens.ts",
+  "exports": {
+    ".": {
+      "import": "./js/tokens.ts",
+      "require": "./js/tokens.ts"
+    },
+    "./css/variables.css": "./css/variables.css",
+    "./css/utilities.css": "./css/utilities.css",
+    "./tailwind/preset": "./tailwind/preset.js",
+    "./tokens": "./tokens/tokens.json"
+  },
+  "files": [
+    "css",
+    "js",
+    "tailwind",
+    "tokens"
+  ],
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "tailwind",
+    "css-variables",
+    "cma"
+  ],
+  "author": "CMA",
+  "license": "MIT",
+  "peerDependencies": {
+    "tailwindcss": ">=3.0.0",
+    "tailwindcss-animate": ">=1.0.0",
+    "@tailwindcss/typography": ">=0.5.0"
+  }
+}
