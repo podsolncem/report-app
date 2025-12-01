@@ -7,7 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, GripVertical, Sparkles, Loader2 } from "lucide-react";
+import { Trash2, GripVertical, Wand2 } from "lucide-react";
+import { generateColumnDescription } from "@/lib/columnDescriptionGenerator";
 
 interface ColumnData {
   id: string;
@@ -30,7 +31,6 @@ interface SortableColumnCardProps {
   onRemove: (id: string) => void;
   onToggleChildColumn: (parentId: string, childId: string) => void;
   onMergeChange: (colId: string, isChecked: boolean, colHeader: string) => void;
-  onAIGenerate?: (id: string, header: string, sample: string) => Promise<string>;
 }
 
 export default function SortableColumnCard({
@@ -44,9 +44,7 @@ export default function SortableColumnCard({
   onRemove,
   onToggleChildColumn,
   onMergeChange,
-  onAIGenerate,
 }: SortableColumnCardProps) {
-  const [isGenerating, setIsGenerating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
@@ -74,8 +72,8 @@ export default function SortableColumnCard({
     }
   }, [col.description, isFocused]);
   
-  const handleAIGenerate = async () => {
-    if (!onAIGenerate || !col.header.trim()) {
+  const handleAutoGenerate = () => {
+    if (!col.header.trim()) {
       toast({
         title: "Header required",
         description: "Please enter a column header before generating a description.",
@@ -84,24 +82,12 @@ export default function SortableColumnCard({
       return;
     }
     
-    setIsGenerating(true);
-    try {
-      const generated = await onAIGenerate(col.id, col.header, col.sample);
-      onUpdate(col.id, "description", generated);
-      toast({
-        title: "Description generated",
-        description: "AI has created a description for this column.",
-      });
-    } catch (error) {
-      console.error("AI generation failed:", error);
-      toast({
-        title: "Generation failed",
-        description: "Could not generate description. Please try again or enter manually.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
+    const generated = generateColumnDescription(col.header, col.sample);
+    onUpdate(col.id, "description", generated);
+    toast({
+      title: "Description generated",
+      description: "Template-based description has been created.",
+    });
   };
 
   return (
@@ -161,27 +147,21 @@ export default function SortableColumnCard({
         />
       </div>
 
-      {/* Description with AI Helper */}
+      {/* Description with Auto-Generate Helper */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-sm font-medium text-muted-foreground">Description</label>
-          {onAIGenerate && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleAIGenerate}
-              disabled={isGenerating || !col.header.trim()}
-              className="h-6 px-2 text-xs gap-1 text-indigo-500 hover:text-indigo-600 hover:bg-indigo-500/10"
-            >
-              {isGenerating ? (
-                <Loader2 className="w-3 h-3 animate-spin" />
-              ) : (
-                <Sparkles className="w-3 h-3" />
-              )}
-              {isGenerating ? "Generating..." : "AI Improve"}
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleAutoGenerate}
+            disabled={!col.header.trim()}
+            className="h-6 px-2 text-xs gap-1 text-indigo-500 hover:text-indigo-600 hover:bg-indigo-500/10"
+          >
+            <Wand2 className="w-3 h-3" />
+            Auto-fill
+          </Button>
         </div>
         <Textarea
           ref={textareaRef}

@@ -750,33 +750,6 @@ export default function CreateNewReportConsultation() {
     );
     handleInputChange("columns", updated);
   };
-  
-  const generateColumnDescription = async (id: string, header: string, sample: string): Promise<string> => {
-    const reportContext = formData.reportName || "a business report";
-    const existingDesc = formData.columns.find((c: any) => c.id === id)?.description || "";
-    
-    const prompt = existingDesc 
-      ? `Improve this column description for a "${header}" column (sample value: "${sample || 'N/A'}") in ${reportContext}. Current description: "${existingDesc}". Make it clearer and more professional in 1-2 sentences.`
-      : `Write a brief professional description (1-2 sentences) for a "${header}" column in ${reportContext}. Sample value: "${sample || 'N/A'}". Explain what data this column contains and its purpose.`;
-    
-    try {
-      const response = await fetch('/api/ai/generate-text', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, maxTokens: 100 })
-      });
-      
-      if (!response.ok) {
-        throw new Error('AI generation failed');
-      }
-      
-      const data = await response.json();
-      return data.text || existingDesc || `Column containing ${header.toLowerCase()} data`;
-    } catch (error) {
-      console.error('AI generation error:', error);
-      return existingDesc || `Column containing ${header.toLowerCase()} values from the ${sample ? 'format: ' + sample : 'data source'}`;
-    }
-  };
 
   const toggleChildColumn = (parentId: string, childId: string) => {
     const parent = formData.columns.find((col: any) => col.id === parentId);
@@ -2019,7 +1992,6 @@ export default function CreateNewReportConsultation() {
                                 onRemove={removeColumn}
                                 onToggleChildColumn={toggleChildColumn}
                                 onMergeChange={handleMergeChange}
-                                onAIGenerate={generateColumnDescription}
                               />
                             );
                           })}
