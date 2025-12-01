@@ -211,16 +211,16 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
         />
       </WizardSection>
 
-      {/* Excel Template */}
+      {/* Supportive Documents */}
       <WizardSection
-        title="Excel Template (Optional)"
-        description="Upload an Excel file as a layout reference"
+        title="Supportive Documents"
+        description="Upload reference files for layout or design"
         variant="card"
       >
         <input
           ref={templateInputRef}
           type="file"
-          accept=".xlsx,.xls"
+          accept=".xlsx,.xls,.pdf,.doc,.docx,.png,.jpg,.jpeg"
           onChange={handleTemplateUpload}
           className="hidden"
         />
@@ -249,9 +249,9 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
             onClick={() => templateInputRef.current?.click()}
             className="p-6 border-2 border-dashed rounded-lg text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
           >
-            <FileSpreadsheet className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-sm font-medium">Click to upload Excel template</p>
-            <p className="text-xs text-muted-foreground">.xlsx or .xls (max 10MB)</p>
+            <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+            <p className="text-sm font-medium">Click to upload documents</p>
+            <p className="text-xs text-muted-foreground">Excel, PDF, Word, Images (max 10MB)</p>
           </div>
         )}
       </WizardSection>
