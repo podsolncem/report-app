@@ -228,19 +228,6 @@ export default function BasicInfoStep({ formData, bundleData, onInputChange }: B
           </div>
         )}
       </WizardSection>
-
-      <WizardSection 
-        title="Appearance Notes (Optional)" 
-        description="Any additional styling or branding requirements"
-        variant="card"
-      >
-        <Textarea
-          placeholder="e.g., Use corporate blue color scheme, include company tagline in header..."
-          value={formData.appearanceNotes}
-          onChange={(e) => onInputChange("appearanceNotes", e.target.value)}
-          className="min-h-[80px] resize-none"
-        />
-      </WizardSection>
     </WizardStepContent>
   );
 }
