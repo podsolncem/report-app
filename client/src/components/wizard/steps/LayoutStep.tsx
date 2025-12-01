@@ -121,24 +121,27 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-muted/10 rounded-lg">
               <div className="space-y-2">
                 <Label className="text-sm">Format</Label>
-                <RadioGroup
-                  value={formData.pageNumberFormat}
-                  onValueChange={(v) => onInputChange("pageNumberFormat", v)}
-                  className="flex gap-2"
-                >
-                  <div className={`px-3 py-2 rounded border text-sm cursor-pointer ${
-                    formData.pageNumberFormat === "pageNofM" ? "border-primary bg-primary/10" : "hover:bg-muted"
-                  }`}>
-                    <RadioGroupItem value="pageNofM" className="sr-only" />
-                    <label className="cursor-pointer">Page N of M</label>
-                  </div>
-                  <div className={`px-3 py-2 rounded border text-sm cursor-pointer ${
-                    formData.pageNumberFormat === "pageN" ? "border-primary bg-primary/10" : "hover:bg-muted"
-                  }`}>
-                    <RadioGroupItem value="pageN" className="sr-only" />
-                    <label className="cursor-pointer">Page N</label>
-                  </div>
-                </RadioGroup>
+                <div className="flex gap-1">
+                  {[
+                    { value: "pageNofM", label: "Page N of M" },
+                    { value: "pageN", label: "Page N" },
+                  ].map(({ value, label }, idx, arr) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => onInputChange("pageNumberFormat", value)}
+                      className={`px-3 py-2 text-sm border transition-all ${
+                        idx === 0 ? "rounded-l-lg" : ""
+                      } ${idx === arr.length - 1 ? "rounded-r-lg" : ""} ${
+                        formData.pageNumberFormat === value
+                          ? "border-primary bg-primary/10 text-primary font-medium"
+                          : "hover:bg-muted"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="space-y-2">
