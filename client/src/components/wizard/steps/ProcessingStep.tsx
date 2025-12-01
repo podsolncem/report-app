@@ -219,7 +219,12 @@ export default function ProcessingStep({ formData, onInputChange }: ProcessingSt
   };
 
   const addGroupTotal = () => {
-    const newTotal = { id: `gtot-${Date.now()}`, column: "", aggregation: "sum" };
+    const firstColumn = formData.columns?.[0];
+    const newTotal = { 
+      id: `gtot-${Date.now()}`, 
+      columnId: firstColumn?.id || "", 
+      aggregationType: "sum" 
+    };
     onInputChange("groupTotals", [...formData.groupTotals, newTotal]);
   };
 
@@ -343,13 +348,13 @@ export default function ProcessingStep({ formData, onInputChange }: ProcessingSt
                   <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-600 text-xs font-semibold flex items-center justify-center">
                     {idx + 1}
                   </span>
-                  <Select value={t.column} onValueChange={(v) => updateGroupTotal(t.id, "column", v)}>
+                  <Select value={t.columnId} onValueChange={(v) => updateGroupTotal(t.id, "columnId", v)}>
                     <SelectTrigger className="flex-1 h-8">
                       <SelectValue placeholder="Select column" />
                     </SelectTrigger>
                     <SelectContent>
                       {formData.columns.map((col: any) => (
-                        <SelectItem key={col.id} value={col.header || col.id}>
+                        <SelectItem key={col.id} value={col.id}>
                           {col.header || "Untitled"}
                         </SelectItem>
                       ))}
@@ -360,11 +365,11 @@ export default function ProcessingStep({ formData, onInputChange }: ProcessingSt
                       <button
                         key={agg}
                         type="button"
-                        onClick={() => updateGroupTotal(t.id, "aggregation", agg)}
+                        onClick={() => updateGroupTotal(t.id, "aggregationType", agg)}
                         className={`px-2 py-1.5 text-xs font-medium border transition-all ${
                           agg === "sum" ? "rounded-l-lg" : ""
                         } ${agg === "count" ? "rounded-r-lg" : ""} ${
-                          t.aggregation === agg 
+                          t.aggregationType === agg 
                             ? "bg-emerald-500 text-white border-emerald-500" 
                             : "bg-background border-border hover:border-emerald-500/50"
                         }`}

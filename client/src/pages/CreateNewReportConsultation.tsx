@@ -2217,9 +2217,10 @@ export default function CreateNewReportConsultation() {
                         variant="default"
                         size="sm"
                         onClick={() => {
+                          const firstColumn = formData.columns[0];
                           const newTotal = {
                             id: `gtotal-${Date.now()}`,
-                            columnId: "",
+                            columnId: firstColumn?.id || "",
                             aggregationType: "sum"
                           };
                           handleInputChange("groupTotals", [...formData.groupTotals, newTotal]);
