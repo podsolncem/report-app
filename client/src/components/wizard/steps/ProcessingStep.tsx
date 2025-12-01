@@ -86,7 +86,7 @@ function SortableGroupingItem({ item, index, onUpdate, onRemove, columns, isAuto
   );
 }
 
-function SortableSortingItem({ item, index, onUpdate, onRemove }: any) {
+function SortableSortingItem({ item, index, onUpdate, onRemove, columns }: any) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
 
   const style = {
@@ -103,12 +103,18 @@ function SortableSortingItem({ item, index, onUpdate, onRemove }: any) {
       <span className="w-6 h-6 rounded-full bg-blue-500/20 text-blue-600 text-xs font-semibold flex items-center justify-center">
         {index + 1}
       </span>
-      <Input
-        placeholder="Field name"
-        value={item.field}
-        onChange={(e) => onUpdate(item.id, "field", e.target.value)}
-        className="flex-1 h-8"
-      />
+      <Select value={item.field} onValueChange={(v) => onUpdate(item.id, "field", v)}>
+        <SelectTrigger className="flex-1 h-8">
+          <SelectValue placeholder="Select column" />
+        </SelectTrigger>
+        <SelectContent>
+          {columns.map((col: any) => (
+            <SelectItem key={col.id} value={col.header || col.id}>
+              {col.header || "Untitled"}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <Select value={item.direction} onValueChange={(v) => onUpdate(item.id, "direction", v)}>
         <SelectTrigger className="w-24 h-8">
           <SelectValue />
@@ -394,7 +400,7 @@ export default function ProcessingStep({ formData, onInputChange }: ProcessingSt
             <SortableContext items={formData.sortingRules.map((r: any) => r.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-2">
                 {formData.sortingRules.map((r: any, idx: number) => (
-                  <SortableSortingItem key={r.id} item={r} index={idx} onUpdate={updateSortingRule} onRemove={removeSortingRule} />
+                  <SortableSortingItem key={r.id} item={r} index={idx} onUpdate={updateSortingRule} onRemove={removeSortingRule} columns={formData.columns} />
                 ))}
               </div>
             </SortableContext>
