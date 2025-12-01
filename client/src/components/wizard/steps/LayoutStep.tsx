@@ -256,19 +256,6 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
         )}
       </WizardSection>
 
-      {/* Layout Notes */}
-      <WizardSection
-        title="Layout Notes"
-        description="Additional layout requirements or instructions"
-        variant="card"
-      >
-        <Textarea
-          placeholder="Describe any specific layout requirements, styling preferences, or reference documents..."
-          value={formData.layoutDescription}
-          onChange={(e) => onInputChange("layoutDescription", e.target.value)}
-          className="min-h-[100px] resize-none"
-        />
-      </WizardSection>
     </WizardStepContent>
   );
 }
