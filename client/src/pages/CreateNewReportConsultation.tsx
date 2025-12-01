@@ -32,6 +32,8 @@ import StepIndicator from "@/components/StepIndicator";
 import ChoiceButton from "@/components/ChoiceButton";
 import FileUpload from "@/components/FileUpload";
 import ReportPreview from "@/components/ReportPreview";
+import ViewModeToggle, { type ViewMode } from "@/components/ViewModeToggle";
+import WizardContainer from "@/components/wizard/WizardContainer";
 import { useBundle } from "@/contexts/BundleContext";
 import { useToast } from "@/hooks/use-toast";
 import { generateTechnicalDescriptionHTML, downloadHTML } from "@/lib/generateTechnicalDescription";
@@ -46,6 +48,7 @@ export default function CreateNewReportConsultation() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { bundle } = useBundle();
+  const [viewMode, setViewMode] = useState<ViewMode>("wizard");
   const [currentStep, setCurrentStep] = useState(0);
   const [highestCompletedStep, setHighestCompletedStep] = useState(-1);
   const [formData, setFormData] = useState<Record<string, any>>({
@@ -3442,20 +3445,69 @@ export default function CreateNewReportConsultation() {
 
   const progress = ((currentStep + 1) / STEPS.length) * 100;
 
+  const handleExportFromWizard = async () => {
+    const html = await generateTechnicalDescriptionHTML(formData);
+    downloadHTML(html, `${formData.reportName || 'report'}_specification.html`);
+    toast({
+      title: "Specification Downloaded",
+      description: "Your technical description has been generated and downloaded.",
+    });
+  };
+
+  const handleBundleUploadForWizard = (data: any) => {
+    // Bundle is managed by BundleContext but we can use its data
+    // For wizard, we pass the bundle directly
+  };
+
+  if (viewMode === "wizard") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-emerald-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800">
+        {/* Header with mode toggle */}
+        <div className="sticky top-0 z-20 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+          <div className="w-full px-6 py-4 flex items-center justify-between">
+            <div>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                Create New Report
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Step-by-step guided process
+              </p>
+            </div>
+            <ViewModeToggle mode={viewMode} onModeChange={setViewMode} />
+          </div>
+        </div>
+
+        {/* Wizard Content */}
+        <div className="h-[calc(100vh-80px)]">
+          <WizardContainer
+            formData={formData}
+            bundleData={bundle}
+            onInputChange={handleInputChange}
+            onBundleUpload={handleBundleUploadForWizard}
+            onExport={handleExportFromWizard}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-emerald-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 pb-24">
       <div className="w-full px-6 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-            Create New Report
-          </h1>
-          <p className="text-muted-foreground">
-            Define your new report specifications through this guided process
-          </p>
+        {/* Header with mode toggle */}
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+              Create New Report
+            </h1>
+            <p className="text-muted-foreground">
+              Define your new report specifications through this guided process
+            </p>
+          </div>
+          <ViewModeToggle mode={viewMode} onModeChange={setViewMode} />
         </div>
 
-        {/* Main Content */}
+        {/* Main Content (Expert Mode - Accordion) */}
         <AnimatePresence mode="wait">
           <div className="mt-8">
             {renderCurrentStep()}

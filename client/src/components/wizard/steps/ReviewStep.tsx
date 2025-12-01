@@ -19,7 +19,7 @@ export default function ReviewStep({ formData, bundleData, onValidate, onExport,
   const [isExporting, setIsExporting] = useState(false);
 
   const handleValidate = () => {
-    const result = validateConsultation(formData, bundleData);
+    const result = validateConsultation(formData);
     setValidationResult(result);
     
     if (result.isValid) {
