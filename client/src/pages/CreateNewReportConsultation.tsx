@@ -2245,7 +2245,7 @@ export default function CreateNewReportConsultation() {
                                 handleInputChange("groupTotals", updated);
                               }}
                             >
-                              <SelectTrigger className="w-[180px] h-9">
+                              <SelectTrigger className="flex-1 h-9">
                                 <SelectValue placeholder="Select column" />
                               </SelectTrigger>
                               <SelectContent>
@@ -2254,26 +2254,36 @@ export default function CreateNewReportConsultation() {
                                 ))}
                               </SelectContent>
                             </Select>
-                            <Select
-                              value={gt.aggregationType}
-                              onValueChange={(value) => {
-                                const updated = formData.groupTotals.map((t: any) =>
-                                  t.id === gt.id ? { ...t, aggregationType: value } : t
-                                );
-                                handleInputChange("groupTotals", updated);
-                              }}
-                            >
-                              <SelectTrigger className="w-[120px] h-9">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="sum">Sum</SelectItem>
-                                <SelectItem value="avg">Average</SelectItem>
-                                <SelectItem value="min">Min</SelectItem>
-                                <SelectItem value="max">Max</SelectItem>
-                                <SelectItem value="count">Count</SelectItem>
-                              </SelectContent>
-                            </Select>
+                            <div className="flex gap-0.5">
+                              {[
+                                { value: "sum", label: "Σ", title: "Sum" },
+                                { value: "avg", label: "x̄", title: "Average" },
+                                { value: "min", label: "↓", title: "Min" },
+                                { value: "max", label: "↑", title: "Max" },
+                                { value: "count", label: "#", title: "Count" }
+                              ].map((agg, idx, arr) => (
+                                <button
+                                  key={agg.value}
+                                  type="button"
+                                  title={agg.title}
+                                  onClick={() => {
+                                    const updated = formData.groupTotals.map((t: any) =>
+                                      t.id === gt.id ? { ...t, aggregationType: agg.value } : t
+                                    );
+                                    handleInputChange("groupTotals", updated);
+                                  }}
+                                  className={`px-2.5 py-1.5 text-sm font-medium border transition-all ${
+                                    idx === 0 ? "rounded-l-lg" : ""
+                                  } ${idx === arr.length - 1 ? "rounded-r-lg" : ""} ${
+                                    gt.aggregationType === agg.value 
+                                      ? "bg-amber-500 text-white border-amber-500" 
+                                      : "bg-background border-border hover:border-amber-500/50"
+                                  }`}
+                                >
+                                  {agg.label}
+                                </button>
+                              ))}
+                            </div>
                             <Button
                               type="button"
                               variant="ghost"
@@ -2281,7 +2291,7 @@ export default function CreateNewReportConsultation() {
                               onClick={() => {
                                 handleInputChange("groupTotals", formData.groupTotals.filter((t: any) => t.id !== gt.id));
                               }}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-8 w-8 p-0 ml-auto"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-8 w-8 p-0"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>

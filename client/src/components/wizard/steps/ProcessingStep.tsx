@@ -355,18 +355,24 @@ export default function ProcessingStep({ formData, onInputChange }: ProcessingSt
                       ))}
                     </SelectContent>
                   </Select>
-                  <Select value={t.aggregation} onValueChange={(v) => updateGroupTotal(t.id, "aggregation", v)}>
-                    <SelectTrigger className="w-28 h-8">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="sum">Sum</SelectItem>
-                      <SelectItem value="avg">Average</SelectItem>
-                      <SelectItem value="min">Min</SelectItem>
-                      <SelectItem value="max">Max</SelectItem>
-                      <SelectItem value="count">Count</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="flex gap-0.5">
+                    {["sum", "avg", "min", "max", "count"].map((agg) => (
+                      <button
+                        key={agg}
+                        type="button"
+                        onClick={() => updateGroupTotal(t.id, "aggregation", agg)}
+                        className={`px-2 py-1.5 text-xs font-medium border transition-all ${
+                          agg === "sum" ? "rounded-l-lg" : ""
+                        } ${agg === "count" ? "rounded-r-lg" : ""} ${
+                          t.aggregation === agg 
+                            ? "bg-emerald-500 text-white border-emerald-500" 
+                            : "bg-background border-border hover:border-emerald-500/50"
+                        }`}
+                      >
+                        {agg === "sum" ? "Σ" : agg === "avg" ? "x̄" : agg === "min" ? "↓" : agg === "max" ? "↑" : "#"}
+                      </button>
+                    ))}
+                  </div>
                   <Button type="button" variant="ghost" size="sm" onClick={() => removeGroupTotal(t.id)} className="text-red-500 h-8 w-8 p-0">
                     <Trash2 className="w-4 h-4" />
                   </Button>
