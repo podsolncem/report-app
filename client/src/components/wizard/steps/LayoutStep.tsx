@@ -18,7 +18,7 @@ interface LayoutStepProps {
     showFooterTimestamp: boolean;
     footerText: string;
     layoutDescription: string;
-    excelTemplateFile: File | null;
+    supportiveDocuments: File[];
   };
   onInputChange: (field: string, value: any) => void;
 }
@@ -27,19 +27,33 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
   const templateInputRef = useRef<HTMLInputElement>(null);
 
   const handleTemplateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
 
     const validExtensions = /\.(xlsx?|xml|pdf|docx?|txt|csv)$/i;
-    if (!file.name.match(validExtensions)) {
-      return;
+    const validFiles: File[] = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!file.name.match(validExtensions)) continue;
+      if (file.size > 10 * 1024 * 1024) continue;
+      validFiles.push(file);
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      return;
+    if (validFiles.length > 0) {
+      const currentFiles = formData.supportiveDocuments || [];
+      onInputChange("supportiveDocuments", [...currentFiles, ...validFiles]);
     }
+    
+    // Reset input for re-upload
+    if (templateInputRef.current) {
+      templateInputRef.current.value = "";
+    }
+  };
 
-    onInputChange("excelTemplateFile", file);
+  const removeDocument = (index: number) => {
+    const newFiles = (formData.supportiveDocuments || []).filter((_: File, i: number) => i !== index);
+    onInputChange("supportiveDocuments", newFiles);
   };
 
   return (
@@ -224,37 +238,44 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
           accept=".xlsx,.xls,.xml,.pdf,.doc,.docx,.txt,.csv"
           onChange={handleTemplateUpload}
           className="hidden"
+          multiple
         />
 
-        {formData.excelTemplateFile ? (
-          <div className="flex items-center gap-4 p-4 border rounded-lg bg-muted/30">
-            <FileSpreadsheet className="w-8 h-8 text-green-600" />
-            <div className="flex-1">
-              <p className="text-sm font-medium">{formData.excelTemplateFile.name}</p>
-              <p className="text-xs text-muted-foreground">
-                {(formData.excelTemplateFile.size / 1024).toFixed(1)} KB
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onInputChange("excelTemplateFile", null)}
-              className="text-red-500"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
-        ) : (
-          <div
-            onClick={() => templateInputRef.current?.click()}
-            className="p-6 border-2 border-dashed rounded-lg text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
-          >
-            <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-sm font-medium">Click to upload files</p>
-            <p className="text-xs text-muted-foreground">Excel, Word, XML, PDF, TXT, CSV (max 10MB each)</p>
+        {/* List of uploaded files */}
+        {formData.supportiveDocuments && formData.supportiveDocuments.length > 0 && (
+          <div className="space-y-2 mb-4">
+            {formData.supportiveDocuments.map((file: File, index: number) => (
+              <div key={index} className="flex items-center gap-3 p-3 border rounded-lg bg-muted/30">
+                <FileSpreadsheet className="w-6 h-6 text-green-600 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{file.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {(file.size / 1024).toFixed(1)} KB
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeDocument(index)}
+                  className="text-red-500 hover:text-red-700 hover:bg-red-500/10 h-8 w-8 p-0 flex-shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
           </div>
         )}
+
+        {/* Upload area */}
+        <div
+          onClick={() => templateInputRef.current?.click()}
+          className="p-6 border-2 border-dashed rounded-lg text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
+        >
+          <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+          <p className="text-sm font-medium">Click to upload files</p>
+          <p className="text-xs text-muted-foreground">Excel, Word, XML, PDF, TXT, CSV (max 10MB each)</p>
+        </div>
       </WizardSection>
 
     </WizardStepContent>
