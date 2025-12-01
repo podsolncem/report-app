@@ -12,6 +12,7 @@ interface WizardContainerProps {
   onBundleUpload: (data: any) => void;
   onExport?: () => void;
   onPreview?: () => void;
+  onSwitchToExpertMode?: () => void;
 }
 
 const WIZARD_STEPS: WizardStep[] = [
@@ -73,6 +74,7 @@ export default function WizardContainer({
   onBundleUpload,
   onExport,
   onPreview,
+  onSwitchToExpertMode,
 }: WizardContainerProps) {
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(0);
@@ -165,20 +167,15 @@ export default function WizardContainer({
   }, [highestCompletedStep]);
 
   const handleComplete = useCallback(() => {
-    const result = validateConsultation(formData);
-    if (!result.isValid && result.errors.length > 0) {
+    // Switch to Expert mode with filled fields
+    if (onSwitchToExpertMode) {
       toast({
-        title: "Validation Errors",
-        description: `Please fix ${result.errors.length} error(s) before exporting.`,
-        variant: "destructive",
+        title: "Wizard Complete",
+        description: "Switching to Expert mode for final review and export.",
       });
-      return;
+      onSwitchToExpertMode();
     }
-    
-    if (onExport) {
-      onExport();
-    }
-  }, [formData, onExport, toast]);
+  }, [onSwitchToExpertMode, toast]);
 
   const handleSaveDraft = useCallback(() => {
     toast({
@@ -239,6 +236,7 @@ export default function WizardContainer({
             bundleData={bundleData}
             onExport={onExport}
             onPreview={onPreview}
+            onComplete={handleComplete}
           />
         );
       default:

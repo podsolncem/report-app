@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, AlertCircle, AlertTriangle, FileDown, Eye, Loader2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, AlertTriangle, FileDown, Eye, Loader2, ArrowRight } from "lucide-react";
 import { WizardStepContent, WizardSection, WizardHint } from "../WizardStepContent";
 import { validateConsultation, type ValidationResult } from "@/lib/validateConsultation";
 import { useToast } from "@/hooks/use-toast";
@@ -11,9 +11,10 @@ interface ReviewStepProps {
   onValidate?: () => ValidationResult;
   onExport?: () => void;
   onPreview?: () => void;
+  onComplete?: () => void;
 }
 
-export default function ReviewStep({ formData, bundleData, onValidate, onExport, onPreview }: ReviewStepProps) {
+export default function ReviewStep({ formData, bundleData, onValidate, onExport, onPreview, onComplete }: ReviewStepProps) {
   const { toast } = useToast();
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -174,6 +175,34 @@ export default function ReviewStep({ formData, bundleData, onValidate, onExport,
             )}
           </div>
         )}
+      </WizardSection>
+
+      {/* Complete & Switch to Expert */}
+      <WizardSection
+        title="Complete"
+        description="Switch to Expert mode for final adjustments and export"
+        variant="card"
+      >
+        <div className="p-4 rounded-lg border border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-800">
+          <div className="flex items-start gap-4">
+            <div className="flex-1">
+              <h4 className="text-sm font-medium text-emerald-800 dark:text-emerald-200 mb-1">
+                Ready for Expert Mode
+              </h4>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                All your wizard entries will be preserved. Expert mode gives you full control over all settings and allows you to export the technical description.
+              </p>
+            </div>
+            <Button 
+              type="button" 
+              onClick={onComplete}
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
+              Complete
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
       </WizardSection>
 
       {/* Export */}

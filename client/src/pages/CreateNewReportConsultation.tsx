@@ -3524,6 +3524,7 @@ export default function CreateNewReportConsultation() {
             onInputChange={handleInputChange}
             onBundleUpload={handleBundleUploadForWizard}
             onExport={handleExportFromWizard}
+            onSwitchToExpertMode={() => setViewMode("expert")}
           />
         </div>
       </div>
