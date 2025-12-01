@@ -5,13 +5,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Upload, X, ImagePlus } from "lucide-react";
+import { Upload, X, ImagePlus, FileText, Sparkles } from "lucide-react";
 import { WizardStepContent, WizardSection, WizardFieldGroup, WizardHint } from "../WizardStepContent";
 
 interface BasicInfoStepProps {
   formData: {
     reportName: string;
     reportDescription: string;
+    reportCategory: string;
     languageOption: string;
     specifiedLanguage: string;
     deliveryChannels: string[];
@@ -68,40 +69,90 @@ export default function BasicInfoStep({ formData, bundleData, onInputChange }: B
       </WizardHint>
 
       <WizardSection 
-        title="Report Identity" 
-        description="How the report will be identified in the system"
+        title="Report Definition" 
+        description="Core information about the report"
         variant="card"
       >
-        <WizardFieldGroup>
-          <div className="space-y-2">
-            <Label htmlFor="reportName" className="text-sm font-medium">
-              Report Name <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="reportName"
-              placeholder="e.g., Monthly Transaction Summary"
-              value={formData.reportName}
-              onChange={(e) => onInputChange("reportName", e.target.value)}
-              className="h-10"
-            />
-            <p className="text-xs text-muted-foreground">
-              Choose a clear, descriptive name (3-100 characters)
-            </p>
+        <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/10 to-card dark:from-blue-500/20 shadow-sm space-y-4">
+          {/* Two-Column Layout: Title + Category */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground block">
+                Report Title <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <Input
+                  placeholder="Enter report title"
+                  value={formData.reportName}
+                  onChange={(e) => onInputChange("reportName", e.target.value)}
+                  className="h-9 pl-8"
+                />
+                <FileText className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground block">
+                Report Category
+              </label>
+              <div className="flex gap-0.5">
+                {["Financial", "Regulations", "Operations", "Other"].map((cat, idx, arr) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => onInputChange("reportCategory", cat)}
+                    className={`flex-1 px-2 py-1.5 text-xs font-medium border transition-all ${
+                      idx === 0 ? "rounded-l-lg" : ""
+                    } ${idx === arr.length - 1 ? "rounded-r-lg" : ""} ${
+                      formData.reportCategory === cat 
+                        ? "bg-blue-500 text-white border-blue-500" 
+                        : "bg-background border-border hover:border-blue-500/50"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="reportDescription" className="text-sm font-medium">
-              Description
-            </Label>
+          
+          {/* Description with Character Counter + AI Button */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-medium text-muted-foreground">
+                Report Description
+              </label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (formData.reportName) {
+                      const aiDescription = `This report provides a comprehensive overview of ${formData.reportName.toLowerCase()}. It includes detailed data analysis, key metrics, and actionable insights for stakeholders.`;
+                      onInputChange("reportDescription", aiDescription);
+                    }
+                  }}
+                  disabled={!formData.reportName}
+                  className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  AI Generate
+                </button>
+                <span className={`text-xs ${(formData.reportDescription?.length || 0) > 450 ? 'text-amber-500' : 'text-muted-foreground/50'}`}>
+                  {formData.reportDescription?.length || 0}/500
+                </span>
+              </div>
+            </div>
             <Textarea
-              id="reportDescription"
-              placeholder="Describe what this report shows and who uses it..."
-              value={formData.reportDescription}
-              onChange={(e) => onInputChange("reportDescription", e.target.value)}
-              className="min-h-[80px] resize-none"
+              placeholder="Describe the purpose, content, and intended audience of this report..."
+              value={formData.reportDescription || ""}
+              onChange={(e) => {
+                if (e.target.value.length <= 500) {
+                  onInputChange("reportDescription", e.target.value);
+                }
+              }}
+              className="min-h-[60px] resize-none transition-all focus:min-h-[100px]"
             />
           </div>
-        </WizardFieldGroup>
+        </div>
       </WizardSection>
 
       <WizardSection 
