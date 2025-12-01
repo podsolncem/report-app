@@ -30,7 +30,8 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.name.match(/\.xlsx?$/)) {
+    const validExtensions = /\.(xlsx?|xml|pdf|docx?|txt|csv)$/i;
+    if (!file.name.match(validExtensions)) {
       return;
     }
 
@@ -211,16 +212,16 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
         />
       </WizardSection>
 
-      {/* Supportive Documents */}
+      {/* Supportive Documentation */}
       <WizardSection
-        title="Supportive Documents"
-        description="Upload reference files for layout or design"
+        title="Supportive Documentation"
+        description="Upload any supporting documents such as Excel templates, Word documents, XML files, PDFs, or text files."
         variant="card"
       >
         <input
           ref={templateInputRef}
           type="file"
-          accept=".xlsx,.xls,.pdf,.doc,.docx,.png,.jpg,.jpeg"
+          accept=".xlsx,.xls,.xml,.pdf,.doc,.docx,.txt,.csv"
           onChange={handleTemplateUpload}
           className="hidden"
         />
@@ -250,8 +251,8 @@ export default function LayoutStep({ formData, onInputChange }: LayoutStepProps)
             className="p-6 border-2 border-dashed rounded-lg text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
           >
             <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-sm font-medium">Click to upload documents</p>
-            <p className="text-xs text-muted-foreground">Excel, PDF, Word, Images (max 10MB)</p>
+            <p className="text-sm font-medium">Click to upload files</p>
+            <p className="text-xs text-muted-foreground">Excel, Word, XML, PDF, TXT, CSV (max 10MB each)</p>
           </div>
         )}
       </WizardSection>
