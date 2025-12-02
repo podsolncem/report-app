@@ -47,7 +47,7 @@ const STEPS = [
 export default function CreateNewReportConsultation() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const { bundle } = useBundle();
+  const { bundle, setBundle } = useBundle();
   const [viewMode, setViewMode] = useState<ViewMode>("wizard");
   const [currentStep, setCurrentStep] = useState(0);
   const [highestCompletedStep, setHighestCompletedStep] = useState(-1);
@@ -3494,8 +3494,8 @@ export default function CreateNewReportConsultation() {
   };
 
   const handleBundleUploadForWizard = (data: any) => {
-    // Bundle is managed by BundleContext but we can use its data
-    // For wizard, we pass the bundle directly
+    // Save the bundle to context so it's available in both modes
+    setBundle(data);
   };
 
   if (viewMode === "wizard") {
