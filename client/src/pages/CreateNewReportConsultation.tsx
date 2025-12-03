@@ -48,7 +48,7 @@ export default function CreateNewReportConsultation() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { bundle, setBundle } = useBundle();
-  const [viewMode, setViewMode] = useState<ViewMode>("wizard");
+  const [viewMode, setViewMode] = useState<ViewMode>("expert");
   const [currentStep, setCurrentStep] = useState(0);
   const [highestCompletedStep, setHighestCompletedStep] = useState(-1);
   const [formData, setFormData] = useState<Record<string, any>>({
