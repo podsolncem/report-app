@@ -216,7 +216,7 @@ function FieldRow({
   );
 }
 
-function JsonPreview({ schema }: { schema: JsonField[] }) {
+export function JsonPreview({ schema }: { schema: JsonField[] }) {
   const generateSampleValue = (field: JsonField): any => {
     switch (field.type) {
       case "string":
@@ -376,16 +376,6 @@ export default function JsonSchemaBuilder({ schema, onChange, columns }: JsonSch
           </div>
         )}
       </div>
-
-      {schema.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-slate-500" />
-            <span className="text-sm font-medium text-muted-foreground">Preview</span>
-          </div>
-          <JsonPreview schema={schema} />
-        </div>
-      )}
     </div>
   );
 }

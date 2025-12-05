@@ -28,7 +28,7 @@ import SortableEdgeCaseCard from "@/components/SortableEdgeCaseCard";
 import SortableSortingRuleCard from "@/components/SortableSortingRuleCard";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
-import JsonSchemaBuilder from "@/components/JsonSchemaBuilder";
+import JsonSchemaBuilder, { JsonPreview } from "@/components/JsonSchemaBuilder";
 import StepIndicator from "@/components/StepIndicator";
 import ChoiceButton from "@/components/ChoiceButton";
 import FileUpload from "@/components/FileUpload";
@@ -1229,45 +1229,60 @@ export default function CreateNewReportConsultation() {
                   Fill Sample Data
                 </Button>
               </div>
-              <ReportPreview
-                reportName={formData.reportName}
-                columns={formData.columns}
-                filters={formData.filters}
-                hasTotals={formData.hasTotals}
-                logoFile={formData.logoFile}
-                orientation={formData.orientation}
-                headerInfo={formData.headerInfo}
-                signatures={formData.signatures}
-                isCSVOnly={isCSVOnly}
-                showPageNumber={formData.showPageNumber}
-                pageNumberFormat={formData.pageNumberFormat}
-                pageNumberAlignment={formData.pageNumberAlignment}
-                showTimestamp={formData.showTimestamp}
-                csvDelimiter={formData.csvDelimiter}
-                thousandsSeparator={formData.thousandsSeparator}
-                decimalSeparator={formData.decimalSeparator}
-                timestampFormat={formData.timestampFormat}
-                fontFamily={formData.fontFamily}
-                fontSizeTitle={formData.fontSizeTitle}
-                fontSizeColumns={formData.fontSizeColumns}
-                fontSizeDetails={formData.fontSizeDetails}
-                deliveryChannels={formData.deliveryChannels}
-                marginTop={formData.marginTop}
-                marginLeft={formData.marginLeft}
-                marginRight={formData.marginRight}
-                marginBottom={formData.marginBottom}
-                groupings={formData.groupings}
-                groupTotals={formData.groupTotals}
-                sortingRules={formData.sortingRules}
-                dataSearchDepth={formData.dataSearchDepth}
-                edgeCaseScenarios={formData.edgeCaseScenarios}
-                impactZones={formData.impactZones}
-                nfrItems={formData.nfrItems}
-                testScenarios={formData.testScenarios}
-                acceptanceCriteria={formData.acceptanceCriteria}
-                outOfScopeItems={formData.outOfScopeItems}
-                assumptionItems={formData.assumptionItems}
-              />
+              {isJSONOnly ? (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-orange-600">
+                    <Braces className="w-4 h-4" />
+                    JSON Response Preview
+                  </div>
+                  <JsonPreview schema={formData.jsonSchema} />
+                  {formData.jsonSchema.length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-4">
+                      Define fields in the JSON Response Structure section to see the preview
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <ReportPreview
+                  reportName={formData.reportName}
+                  columns={formData.columns}
+                  filters={formData.filters}
+                  hasTotals={formData.hasTotals}
+                  logoFile={formData.logoFile}
+                  orientation={formData.orientation}
+                  headerInfo={formData.headerInfo}
+                  signatures={formData.signatures}
+                  isCSVOnly={isCSVOnly}
+                  showPageNumber={formData.showPageNumber}
+                  pageNumberFormat={formData.pageNumberFormat}
+                  pageNumberAlignment={formData.pageNumberAlignment}
+                  showTimestamp={formData.showTimestamp}
+                  csvDelimiter={formData.csvDelimiter}
+                  thousandsSeparator={formData.thousandsSeparator}
+                  decimalSeparator={formData.decimalSeparator}
+                  timestampFormat={formData.timestampFormat}
+                  fontFamily={formData.fontFamily}
+                  fontSizeTitle={formData.fontSizeTitle}
+                  fontSizeColumns={formData.fontSizeColumns}
+                  fontSizeDetails={formData.fontSizeDetails}
+                  deliveryChannels={formData.deliveryChannels}
+                  marginTop={formData.marginTop}
+                  marginLeft={formData.marginLeft}
+                  marginRight={formData.marginRight}
+                  marginBottom={formData.marginBottom}
+                  groupings={formData.groupings}
+                  groupTotals={formData.groupTotals}
+                  sortingRules={formData.sortingRules}
+                  dataSearchDepth={formData.dataSearchDepth}
+                  edgeCaseScenarios={formData.edgeCaseScenarios}
+                  impactZones={formData.impactZones}
+                  nfrItems={formData.nfrItems}
+                  testScenarios={formData.testScenarios}
+                  acceptanceCriteria={formData.acceptanceCriteria}
+                  outOfScopeItems={formData.outOfScopeItems}
+                  assumptionItems={formData.assumptionItems}
+                />
+              )}
               
               {/* Action Buttons */}
               <div className="mt-4 flex flex-col gap-3">
