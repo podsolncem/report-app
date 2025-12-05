@@ -28,7 +28,7 @@ import SortableEdgeCaseCard from "@/components/SortableEdgeCaseCard";
 import SortableSortingRuleCard from "@/components/SortableSortingRuleCard";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
-import JsonSchemaBuilder, { JsonPreview } from "@/components/JsonSchemaBuilder";
+import JsonSchemaBuilder, { JsonPreview, JsonRequestBuilder, JsonRequestPreview } from "@/components/JsonSchemaBuilder";
 import StepIndicator from "@/components/StepIndicator";
 import ChoiceButton from "@/components/ChoiceButton";
 import FileUpload from "@/components/FileUpload";
@@ -171,6 +171,16 @@ export default function CreateNewReportConsultation() {
       sample?: string;
       sourceColumn?: string;
       children?: Array<any>;
+    }>,
+    
+    // JSON Request Structure
+    jsonReportType: "F_RP_YOUR_REPORT_NAME_JSON" as string,
+    jsonRequestParams: [] as Array<{
+      id: string;
+      name: string;
+      type: "string" | "number" | "boolean" | "date";
+      sample?: string;
+      description?: string;
     }>,
     
     // Report Language
@@ -1231,17 +1241,32 @@ export default function CreateNewReportConsultation() {
                 </Button>
               </div>
               {isJSONOnly ? (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-medium text-orange-600">
-                    <Braces className="w-4 h-4" />
-                    JSON Response Preview
+                <div className="space-y-4">
+                  {/* JSON Request Preview */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-sm font-medium text-blue-600">
+                      <Braces className="w-4 h-4" />
+                      JSON Request
+                    </div>
+                    <JsonRequestPreview 
+                      reportType={formData.jsonReportType} 
+                      params={formData.jsonRequestParams} 
+                    />
                   </div>
-                  <JsonPreview schema={formData.jsonSchema} />
-                  {formData.jsonSchema.length === 0 && (
-                    <p className="text-xs text-muted-foreground text-center py-4">
-                      Define fields in the JSON Response Structure section to see the preview
-                    </p>
-                  )}
+                  
+                  {/* JSON Response Preview */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-sm font-medium text-orange-600">
+                      <Braces className="w-4 h-4" />
+                      JSON Response
+                    </div>
+                    <JsonPreview schema={formData.jsonSchema} />
+                    {formData.jsonSchema.length === 0 && (
+                      <p className="text-xs text-muted-foreground text-center py-4">
+                        Define fields in the JSON Response Structure section to see the preview
+                      </p>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <ReportPreview
@@ -1571,13 +1596,24 @@ export default function CreateNewReportConsultation() {
                 <AccordionTrigger className="text-sm font-semibold">
                   <div className="flex items-center gap-2">
                     <Braces className="w-4 h-4 text-orange-500" />
-                    JSON Response Structure
+                    JSON API Structure
                     <span className="text-xs font-normal text-muted-foreground/70 ml-2">
-                      ({formData.jsonSchema.length} field{formData.jsonSchema.length !== 1 ? 's' : ''})
+                      (Request: {formData.jsonRequestParams.length} params, Response: {formData.jsonSchema.length} fields)
                     </span>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="pt-4">
+                <AccordionContent className="pt-4 space-y-4">
+                  {/* JSON Request Structure */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/10 to-card dark:from-blue-500/20 shadow-sm">
+                    <JsonRequestBuilder
+                      reportType={formData.jsonReportType}
+                      params={formData.jsonRequestParams}
+                      onReportTypeChange={(value) => handleInputChange("jsonReportType", value)}
+                      onParamsChange={(params) => handleInputChange("jsonRequestParams", params)}
+                    />
+                  </div>
+                  
+                  {/* JSON Response Structure */}
                   <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/10 to-card dark:from-orange-500/20 shadow-sm space-y-4">
                     <p className="text-xs text-muted-foreground">
                       Define the structure of the JSON response. Add fields, nested objects, and arrays to match your API requirements.

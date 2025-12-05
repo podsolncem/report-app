@@ -343,6 +343,230 @@ export function JsonPreview({ schema }: { schema: JsonField[] }) {
   );
 }
 
+interface JsonRequestParam {
+  id: string;
+  name: string;
+  type: "string" | "number" | "boolean" | "date";
+  sample?: string;
+  description?: string;
+}
+
+interface JsonRequestBuilderProps {
+  reportType: string;
+  params: JsonRequestParam[];
+  onReportTypeChange: (value: string) => void;
+  onParamsChange: (params: JsonRequestParam[]) => void;
+}
+
+export function JsonRequestBuilder({ reportType, params, onReportTypeChange, onParamsChange }: JsonRequestBuilderProps) {
+  const addParam = () => {
+    const newParam: JsonRequestParam = {
+      id: generateId(),
+      name: "",
+      type: "string",
+    };
+    onParamsChange([...params, newParam]);
+  };
+
+  const updateParam = (index: number, param: JsonRequestParam) => {
+    const newParams = [...params];
+    newParams[index] = param;
+    onParamsChange(newParams);
+  };
+
+  const deleteParam = (index: number) => {
+    onParamsChange(params.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <Code2 className="w-4 h-4 text-blue-500" />
+        <span className="text-sm font-medium">JSON Request Structure</span>
+      </div>
+      
+      {/* Report Type */}
+      <div className="p-3 border rounded-lg bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800">
+        <label className="text-xs font-medium text-blue-700 dark:text-blue-300 block mb-1.5">
+          Report Type <span className="text-red-500">*</span>
+        </label>
+        <Input
+          value={reportType}
+          onChange={(e) => onReportTypeChange(e.target.value)}
+          placeholder="F_RP_YOUR_REPORT_NAME_JSON"
+          className="h-8 text-xs font-mono bg-white dark:bg-slate-900"
+        />
+        <p className="text-xs text-blue-600/70 dark:text-blue-400/70 mt-1">
+          Example: F_RP_EXCHANGE_RATES_JSON
+        </p>
+      </div>
+
+      {/* Report Params */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-medium text-muted-foreground">
+            Report Parameters ({params.length})
+          </label>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={addParam}
+            className="h-7 text-xs gap-1"
+          >
+            <Plus className="w-3 h-3" />
+            Add Param
+          </Button>
+        </div>
+        
+        <div className="border rounded-lg p-3 bg-muted/30 min-h-[80px]">
+          {params.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-4 text-muted-foreground">
+              <p className="text-xs">No parameters defined yet</p>
+              <p className="text-xs opacity-70">Click "Add Param" to add request parameters</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {params.map((param, index) => (
+                <div key={param.id} className="flex items-center gap-2 group">
+                  <GripVertical className="w-3.5 h-3.5 text-muted-foreground/40 cursor-grab" />
+                  
+                  <span className={`p-1 rounded ${TYPE_COLORS[param.type]}`}>
+                    {TYPE_ICONS[param.type]}
+                  </span>
+                  
+                  <Input
+                    value={param.name}
+                    onChange={(e) => updateParam(index, { ...param, name: e.target.value })}
+                    placeholder="p_param_name"
+                    className="h-7 text-xs w-36 font-mono"
+                  />
+                  
+                  <Select
+                    value={param.type}
+                    onValueChange={(value: JsonRequestParam["type"]) => updateParam(index, { ...param, type: value })}
+                  >
+                    <SelectTrigger className="h-7 w-24 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="string">String</SelectItem>
+                      <SelectItem value="number">Number</SelectItem>
+                      <SelectItem value="boolean">Boolean</SelectItem>
+                      <SelectItem value="date">Date</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  
+                  <Input
+                    value={param.sample || ""}
+                    onChange={(e) => updateParam(index, { ...param, sample: e.target.value })}
+                    placeholder="Sample value"
+                    className="h-7 text-xs w-32 font-mono bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800"
+                  />
+                  
+                  <Input
+                    value={param.description || ""}
+                    onChange={(e) => updateParam(index, { ...param, description: e.target.value })}
+                    placeholder="Description"
+                    className="h-7 text-xs flex-1"
+                  />
+                  
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => deleteParam(index)}
+                    className="h-7 px-2 text-red-500 hover:text-red-600 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function JsonRequestPreview({ reportType, params }: { reportType: string; params: JsonRequestParam[] }) {
+  const generateParamValue = (param: JsonRequestParam): any => {
+    if (param.sample && param.sample.trim()) {
+      const sample = param.sample.trim();
+      switch (param.type) {
+        case "number":
+          const num = parseFloat(sample);
+          return isNaN(num) ? 0 : num;
+        case "boolean":
+          return sample.toLowerCase() === "true";
+        default:
+          return sample;
+      }
+    }
+    
+    switch (param.type) {
+      case "string":
+        return param.name ? `sample_${param.name}` : "sample";
+      case "number":
+        return 123;
+      case "boolean":
+        return true;
+      case "date":
+        return "2025-01-15";
+      default:
+        return null;
+    }
+  };
+
+  const generatePreview = () => {
+    const lines: string[] = ["{"];
+    
+    // reportType
+    lines.push(`  "reportType": "${reportType}",`);
+    
+    // reportParams
+    lines.push(`  "reportParams": {`);
+    
+    params.forEach((param, idx) => {
+      if (!param.name) return;
+      
+      const isLast = idx === params.filter(p => p.name).length - 1;
+      const comma = isLast ? "" : ",";
+      
+      if (param.description && param.description.trim()) {
+        lines.push(`    // ${param.description}`);
+      }
+      
+      const value = generateParamValue(param);
+      const formattedValue = typeof value === "string" ? `"${value}"` : value;
+      lines.push(`    "${param.name}": ${formattedValue}${comma}`);
+    });
+    
+    lines.push(`  }`);
+    lines.push("}");
+    
+    return lines.join("\n");
+  };
+
+  const previewString = generatePreview();
+
+  return (
+    <div className="bg-slate-900 rounded-lg p-4 font-mono text-xs overflow-auto max-h-64">
+      <pre className="text-slate-100">
+        <code dangerouslySetInnerHTML={{ 
+          __html: previewString
+            .replace(/\/\/ .+/g, (match) => `<span class="text-slate-500 italic">${match}</span>`)
+            .replace(/"([^"]+)":/g, '<span class="text-cyan-400">"$1"</span>:')
+            .replace(/: "([^"]+)"/g, ': <span class="text-green-400">"$1"</span>')
+            .replace(/: (\d+)/g, ': <span class="text-amber-400">$1</span>')
+            .replace(/: (true|false)/g, ': <span class="text-purple-400">$1</span>')
+        }} />
+      </pre>
+    </div>
+  );
+}
+
 export default function JsonSchemaBuilder({ schema, onChange, columns }: JsonSchemaBuilderProps) {
   const addField = (type: JsonField["type"] = "string") => {
     const newField: JsonField = {
