@@ -161,6 +161,16 @@ export default function CreateNewReportConsultation() {
     reportFormats: ["PDF"] as string[],
     csvDelimiter: "comma" as string,
     
+    // JSON Schema (for JSON output format)
+    jsonSchema: [] as Array<{
+      id: string;
+      name: string;
+      type: "string" | "number" | "boolean" | "date" | "object" | "array";
+      description?: string;
+      sourceColumn?: string;
+      children?: Array<any>;
+    }>,
+    
     // Report Language
     language: "English",
     specifyLanguage: "",
@@ -375,6 +385,21 @@ export default function CreateNewReportConsultation() {
   const handleFormatToggle = (format: string) => {
     const current = formData.reportFormats || [];
     
+    // JSON is exclusive - when selected, only JSON; when deselected, clear all
+    if (format === "JSON") {
+      if (current.includes("JSON")) {
+        handleInputChange("reportFormats", []);
+        // Clear JSON-specific settings
+        handleInputChange("jsonSchema", []);
+      } else {
+        handleInputChange("reportFormats", ["JSON"]);
+        // Auto-set delivery channel to API for JSON
+        handleInputChange("deliveryChannels", ["API"]);
+      }
+      return;
+    }
+    
+    // CSV is exclusive
     if (format === "CSV") {
       if (current.includes("CSV")) {
         handleInputChange("reportFormats", []);
@@ -382,7 +407,8 @@ export default function CreateNewReportConsultation() {
         handleInputChange("reportFormats", ["CSV"]);
       }
     } else {
-      if (current.includes("CSV")) {
+      // PDF/Excel - can't select if JSON or CSV is active
+      if (current.includes("CSV") || current.includes("JSON")) {
         return;
       }
       const updated = current.includes(format)
@@ -393,6 +419,7 @@ export default function CreateNewReportConsultation() {
   };
 
   const isCSVOnly = formData.reportFormats.includes("CSV");
+  const isJSONOnly = formData.reportFormats.includes("JSON");
 
   const handleLanguageChange = (language: string) => {
     handleInputChange("language", language);
@@ -1346,17 +1373,20 @@ export default function CreateNewReportConsultation() {
                     <div className="p-3 border rounded-xl bg-gradient-to-br from-violet-500/10 to-card dark:from-violet-500/20">
                       <label className="text-xs font-medium text-muted-foreground block mb-2">Output Format</label>
                       <div className="flex gap-1">
-                        {["PDF", "Excel", "CSV"].map((format, idx) => {
-                          const isDisabled = isCSVOnly && format !== "CSV";
+                        {["PDF", "Excel", "CSV", "JSON"].map((format, idx) => {
+                          const isExclusive = isCSVOnly || isJSONOnly;
+                          const isDisabled = isExclusive && !formData.reportFormats.includes(format);
                           const isFirst = idx === 0;
-                          const isLast = idx === 2;
+                          const isLast = idx === 3;
+                          const isSelected = formData.reportFormats.includes(format);
+                          const isJSON = format === "JSON";
                           return (
                             <button
                               key={format}
                               type="button"
                               disabled={isDisabled}
                               onClick={() => !isDisabled && handleFormatToggle(format)}
-                              className={`flex-1 px-2 py-1.5 text-xs font-medium border transition-all ${isFirst ? 'rounded-l-lg' : ''} ${isLast ? 'rounded-r-lg' : ''} ${formData.reportFormats.includes(format) ? 'bg-violet-500 text-white border-violet-500' : 'bg-background border-border hover:border-violet-500/50'} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+                              className={`flex-1 px-2 py-1.5 text-xs font-medium border transition-all ${isFirst ? 'rounded-l-lg' : ''} ${isLast ? 'rounded-r-lg' : ''} ${isSelected ? (isJSON ? 'bg-orange-500 text-white border-orange-500' : 'bg-violet-500 text-white border-violet-500') : 'bg-background border-border hover:border-violet-500/50'} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}
                             >
                               {format}
                             </button>
@@ -1376,6 +1406,12 @@ export default function CreateNewReportConsultation() {
                             </button>
                           ))}
                         </div>
+                      )}
+                      {isJSONOnly && (
+                        <p className="mt-2 text-xs text-orange-600 dark:text-orange-400 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                          API-only format. Delivery channel locked to API.
+                        </p>
                       )}
                     </div>
 
@@ -1455,24 +1491,36 @@ export default function CreateNewReportConsultation() {
                   </div>
 
                   {/* Delivery Channels */}
-                  <div className="p-3 border rounded-xl bg-gradient-to-br from-green-500/10 to-card dark:from-green-500/20">
+                  <div className={`p-3 border rounded-xl bg-gradient-to-br ${isJSONOnly ? 'from-orange-500/10 to-card dark:from-orange-500/20' : 'from-green-500/10 to-card dark:from-green-500/20'}`}>
                     <label className="text-xs font-medium text-muted-foreground block mb-2">
                       Delivery Channels
                       <span className="ml-2 text-muted-foreground/70">({formData.deliveryChannels.length} selected)</span>
+                      {isJSONOnly && <span className="ml-2 text-orange-500">(locked to API)</span>}
                     </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {workplaceOptions.map((channel) => (
-                        <button
-                          key={channel}
-                          type="button"
-                          onClick={() => handleDeliveryChannelToggle(channel)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${formData.deliveryChannels.includes(channel) ? 'bg-green-500 text-white border-green-500' : 'bg-background border-border hover:border-green-500/50'}`}
-                        >
-                          {channel}
-                        </button>
-                      ))}
-                    </div>
-                    {workplaceOptions.length === 0 && (
+                    {isJSONOnly ? (
+                      <div className="flex gap-1.5">
+                        <span className="px-3 py-1.5 text-xs font-medium rounded-lg bg-orange-500 text-white border border-orange-500">
+                          API
+                        </span>
+                        <span className="text-xs text-muted-foreground italic self-center">
+                          JSON format requires API delivery channel
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {workplaceOptions.map((channel) => (
+                          <button
+                            key={channel}
+                            type="button"
+                            onClick={() => handleDeliveryChannelToggle(channel)}
+                            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${formData.deliveryChannels.includes(channel) ? 'bg-green-500 text-white border-green-500' : 'bg-background border-border hover:border-green-500/50'}`}
+                          >
+                            {channel}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {!isJSONOnly && workplaceOptions.length === 0 && (
                       <p className="text-xs text-amber-500 dark:text-amber-400 italic">
                         No workplaces defined in bundle
                       </p>

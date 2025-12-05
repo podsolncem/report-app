@@ -1,0 +1,391 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { 
+  Plus, 
+  Trash2, 
+  ChevronDown, 
+  ChevronRight, 
+  Type, 
+  Hash, 
+  ToggleLeft, 
+  Calendar, 
+  Braces, 
+  List,
+  GripVertical,
+  Code2
+} from "lucide-react";
+
+interface JsonField {
+  id: string;
+  name: string;
+  type: "string" | "number" | "boolean" | "date" | "object" | "array";
+  description?: string;
+  sourceColumn?: string;
+  children?: JsonField[];
+}
+
+interface JsonSchemaBuilderProps {
+  schema: JsonField[];
+  onChange: (schema: JsonField[]) => void;
+  columns?: Array<{ id: string; header: string }>;
+}
+
+const TYPE_ICONS = {
+  string: <Type className="w-3.5 h-3.5" />,
+  number: <Hash className="w-3.5 h-3.5" />,
+  boolean: <ToggleLeft className="w-3.5 h-3.5" />,
+  date: <Calendar className="w-3.5 h-3.5" />,
+  object: <Braces className="w-3.5 h-3.5" />,
+  array: <List className="w-3.5 h-3.5" />,
+};
+
+const TYPE_COLORS = {
+  string: "text-green-600 bg-green-500/10",
+  number: "text-blue-600 bg-blue-500/10",
+  boolean: "text-purple-600 bg-purple-500/10",
+  date: "text-amber-600 bg-amber-500/10",
+  object: "text-orange-600 bg-orange-500/10",
+  array: "text-cyan-600 bg-cyan-500/10",
+};
+
+const generateId = () => `field-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+function FieldRow({ 
+  field, 
+  depth = 0, 
+  onUpdate, 
+  onDelete, 
+  onAddChild,
+  columns 
+}: { 
+  field: JsonField; 
+  depth?: number; 
+  onUpdate: (field: JsonField) => void;
+  onDelete: () => void;
+  onAddChild?: () => void;
+  columns?: Array<{ id: string; header: string }>;
+}) {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const hasChildren = field.type === "object" || field.type === "array";
+  const canHaveChildren = hasChildren;
+
+  return (
+    <div className={`${depth > 0 ? 'ml-6 border-l-2 border-dashed border-muted-foreground/20 pl-4' : ''}`}>
+      <div className="flex items-center gap-2 py-1.5 group">
+        <GripVertical className="w-3.5 h-3.5 text-muted-foreground/40 cursor-grab" />
+        
+        {canHaveChildren ? (
+          <button 
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="p-0.5 hover:bg-muted rounded"
+          >
+            {isExpanded ? (
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+            )}
+          </button>
+        ) : (
+          <span className="w-4" />
+        )}
+
+        <span className={`p-1 rounded ${TYPE_COLORS[field.type]}`}>
+          {TYPE_ICONS[field.type]}
+        </span>
+
+        <Input
+          value={field.name}
+          onChange={(e) => onUpdate({ ...field, name: e.target.value })}
+          placeholder="Field name"
+          className="h-7 text-xs w-32 font-mono"
+        />
+
+        <Select
+          value={field.type}
+          onValueChange={(value: JsonField["type"]) => {
+            const newField = { ...field, type: value };
+            if (value === "object" || value === "array") {
+              newField.children = field.children || [];
+            } else {
+              delete newField.children;
+            }
+            onUpdate(newField);
+          }}
+        >
+          <SelectTrigger className="h-7 w-24 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="string">String</SelectItem>
+            <SelectItem value="number">Number</SelectItem>
+            <SelectItem value="boolean">Boolean</SelectItem>
+            <SelectItem value="date">Date</SelectItem>
+            <SelectItem value="object">Object</SelectItem>
+            <SelectItem value="array">Array</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {columns && columns.length > 0 && field.type !== "object" && field.type !== "array" && (
+          <Select
+            value={field.sourceColumn || ""}
+            onValueChange={(value) => onUpdate({ ...field, sourceColumn: value || undefined })}
+          >
+            <SelectTrigger className="h-7 w-36 text-xs">
+              <SelectValue placeholder="Map to column..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">No mapping</SelectItem>
+              {columns.map((col) => (
+                <SelectItem key={col.id} value={col.id}>
+                  {col.header}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+
+        <Input
+          value={field.description || ""}
+          onChange={(e) => onUpdate({ ...field, description: e.target.value })}
+          placeholder="Description (optional)"
+          className="h-7 text-xs flex-1"
+        />
+
+        {canHaveChildren && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onAddChild}
+            className="h-7 px-2 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <Plus className="w-3 h-3 mr-1" />
+            Add
+          </Button>
+        )}
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onDelete}
+          className="h-7 px-2 text-red-500 hover:text-red-600 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity"
+        >
+          <Trash2 className="w-3 h-3" />
+        </Button>
+      </div>
+
+      {canHaveChildren && isExpanded && field.children && (
+        <div className="mt-1">
+          {field.children.map((child, idx) => (
+            <FieldRow
+              key={child.id}
+              field={child}
+              depth={depth + 1}
+              columns={columns}
+              onUpdate={(updated) => {
+                const newChildren = [...field.children!];
+                newChildren[idx] = updated;
+                onUpdate({ ...field, children: newChildren });
+              }}
+              onDelete={() => {
+                const newChildren = field.children!.filter((_, i) => i !== idx);
+                onUpdate({ ...field, children: newChildren });
+              }}
+              onAddChild={() => {
+                const newChild: JsonField = {
+                  id: generateId(),
+                  name: "",
+                  type: "string",
+                };
+                onUpdate({ ...field, children: [...(field.children || []), newChild] });
+              }}
+            />
+          ))}
+          {field.children.length === 0 && (
+            <div className="ml-6 py-2 text-xs text-muted-foreground italic border-l-2 border-dashed border-muted-foreground/20 pl-4">
+              No child fields. Click "Add" to add fields to this {field.type}.
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function JsonPreview({ schema }: { schema: JsonField[] }) {
+  const generateSampleValue = (field: JsonField): any => {
+    switch (field.type) {
+      case "string":
+        return field.name ? `"sample_${field.name}"` : '"sample"';
+      case "number":
+        return 123;
+      case "boolean":
+        return true;
+      case "date":
+        return '"2025-01-15"';
+      case "object":
+        if (!field.children || field.children.length === 0) return {};
+        const obj: Record<string, any> = {};
+        field.children.forEach((child) => {
+          if (child.name) {
+            obj[child.name] = generateSampleValue(child);
+          }
+        });
+        return obj;
+      case "array":
+        if (!field.children || field.children.length === 0) return [];
+        const arrItem: Record<string, any> = {};
+        field.children.forEach((child) => {
+          if (child.name) {
+            arrItem[child.name] = generateSampleValue(child);
+          }
+        });
+        return Object.keys(arrItem).length > 0 ? [arrItem] : [];
+      default:
+        return null;
+    }
+  };
+
+  const generatePreview = () => {
+    const result: Record<string, any> = {};
+    schema.forEach((field) => {
+      if (field.name) {
+        result[field.name] = generateSampleValue(field);
+      }
+    });
+    return result;
+  };
+
+  const preview = generatePreview();
+  const jsonString = JSON.stringify(preview, null, 2);
+
+  return (
+    <div className="bg-slate-900 rounded-lg p-4 font-mono text-xs overflow-auto max-h-64">
+      <pre className="text-slate-100">
+        <code>{jsonString}</code>
+      </pre>
+    </div>
+  );
+}
+
+export default function JsonSchemaBuilder({ schema, onChange, columns }: JsonSchemaBuilderProps) {
+  const addField = (type: JsonField["type"] = "string") => {
+    const newField: JsonField = {
+      id: generateId(),
+      name: "",
+      type,
+      children: type === "object" || type === "array" ? [] : undefined,
+    };
+    onChange([...schema, newField]);
+  };
+
+  const updateField = (index: number, field: JsonField) => {
+    const newSchema = [...schema];
+    newSchema[index] = field;
+    onChange(newSchema);
+  };
+
+  const deleteField = (index: number) => {
+    onChange(schema.filter((_, i) => i !== index));
+  };
+
+  const addChildToField = (index: number) => {
+    const field = schema[index];
+    const newChild: JsonField = {
+      id: generateId(),
+      name: "",
+      type: "string",
+    };
+    updateField(index, { ...field, children: [...(field.children || []), newChild] });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Code2 className="w-4 h-4 text-orange-500" />
+          <span className="text-sm font-medium">JSON Response Structure</span>
+        </div>
+        <div className="flex gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => addField("string")}
+            className="h-7 text-xs gap-1"
+          >
+            <Type className="w-3 h-3" />
+            String
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => addField("number")}
+            className="h-7 text-xs gap-1"
+          >
+            <Hash className="w-3 h-3" />
+            Number
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => addField("object")}
+            className="h-7 text-xs gap-1"
+          >
+            <Braces className="w-3 h-3" />
+            Object
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => addField("array")}
+            className="h-7 text-xs gap-1"
+          >
+            <List className="w-3 h-3" />
+            Array
+          </Button>
+        </div>
+      </div>
+
+      <div className="border rounded-lg p-3 bg-muted/30 min-h-[120px]">
+        {schema.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+            <Braces className="w-8 h-8 mb-2 opacity-50" />
+            <p className="text-sm">No fields defined yet</p>
+            <p className="text-xs">Add fields using the buttons above to define your JSON structure</p>
+          </div>
+        ) : (
+          <div className="space-y-1">
+            {schema.map((field, index) => (
+              <FieldRow
+                key={field.id}
+                field={field}
+                columns={columns}
+                onUpdate={(updated) => updateField(index, updated)}
+                onDelete={() => deleteField(index)}
+                onAddChild={() => addChildToField(index)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {schema.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Code2 className="w-4 h-4 text-slate-500" />
+            <span className="text-sm font-medium text-muted-foreground">Preview</span>
+          </div>
+          <JsonPreview schema={schema} />
+        </div>
+      )}
+    </div>
+  );
+}
