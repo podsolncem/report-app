@@ -1690,7 +1690,8 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            {/* Report Header Info Section */}
+            {/* Report Header Info Section - hidden for JSON format */}
+            {!isJSONOnly && (
             <AccordionItem value="headerInfo">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -1796,6 +1797,7 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            )}
 
             {/* Filters Section */}
             <AccordionItem value="filters">
