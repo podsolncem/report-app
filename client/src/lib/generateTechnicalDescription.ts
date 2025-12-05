@@ -862,6 +862,7 @@ export async function generateTechnicalDescriptionHTML(
 
   ${!isJSONOnly ? `<h2>6. Data Processing</h2>` : `<h2>4. Data Processing</h2>`}
   
+  ${!isJSONOnly ? `
   <h3>Groupings</h3>
   ${(formData.groupings || []).length > 0 ? `
   <table>
@@ -904,6 +905,7 @@ export async function generateTechnicalDescriptionHTML(
   ` : `
   <p class="empty-state">No group totals defined</p>
   `}
+  ` : ''}
   
   <h3>Sorting Rules</h3>
   ${(formData.sortingRules || []).length > 0 ? `
