@@ -74,6 +74,18 @@ Cards highlight when enabled with teal gradient backgrounds and shadow effects.
 **Advanced Table Builder**
 An Excel-like visual grid editor with cell selection, merge/unmerge functionality, background color picking, cell type selection (header/data/total), and inline content editing. It includes row/column add/remove operations and automatic boundary management for merged cells.
 
+**JSON Output Format**
+JSON is a special output format for API-only delivery:
+- **Exclusive Selection**: When JSON is selected, PDF/Excel/CSV are disabled and vice versa
+- **API-Only Delivery**: Selecting JSON automatically locks the delivery channel to "API" and disables other options
+- **Schema Builder** (`JsonSchemaBuilder.tsx`): Visual editor for defining JSON response structure with:
+  - Field types: string, number, boolean, date, object, array
+  - Nested objects with unlimited depth
+  - Arrays of objects with child field definitions
+  - Optional column mapping to source data columns
+  - Live JSON preview with sample data generation
+- **State Enforcement**: useEffect hook ensures JSON exclusivity is maintained even when importing/restoring state
+
 **Impact and NFRs Section**
 The "Impact and NFRs" accordion section (under Analysis & Requirements divider) allows analysts to define:
 - **Impact Zones**: Grid-based cards with type (Module/System/User Group/Process/Integration), name, and description

@@ -281,6 +281,20 @@ export default function CreateNewReportConsultation() {
     }
   }, [toast]);
 
+  // Enforce JSON exclusivity - when JSON is in reportFormats, ensure delivery channel is API-only
+  useEffect(() => {
+    if (formData.reportFormats.includes("JSON")) {
+      // Ensure only JSON format is selected (no other formats)
+      if (formData.reportFormats.length !== 1) {
+        setFormData(prev => ({ ...prev, reportFormats: ["JSON"] }));
+      }
+      // Ensure delivery channel is API-only
+      if (formData.deliveryChannels.length !== 1 || !formData.deliveryChannels.includes("API")) {
+        setFormData(prev => ({ ...prev, deliveryChannels: ["API"] }));
+      }
+    }
+  }, [formData.reportFormats]);
+
   // Redirect if no bundle
   if (!bundle) {
     navigate("/");
