@@ -14,7 +14,8 @@ import {
   Braces, 
   List,
   GripVertical,
-  Code2
+  Code2,
+  Asterisk
 } from "lucide-react";
 
 interface JsonField {
@@ -349,6 +350,7 @@ interface JsonRequestParam {
   type: "string" | "number" | "boolean" | "date";
   sample?: string;
   description?: string;
+  required?: boolean;
 }
 
 interface JsonRequestBuilderProps {
@@ -429,6 +431,7 @@ export function JsonRequestBuilder({ reportType, params, onReportTypeChange, onP
             <div className="space-y-2">
               {params.map((param, index) => {
                 const paramType = param.type || "string";
+                const isRequired = param.required || false;
                 return (
                 <div key={param.id} className="flex items-center gap-2 group">
                   <GripVertical className="w-3.5 h-3.5 text-muted-foreground/40 cursor-grab" />
@@ -441,7 +444,7 @@ export function JsonRequestBuilder({ reportType, params, onReportTypeChange, onP
                     value={param.name}
                     onChange={(e) => updateParam(index, { ...param, name: e.target.value })}
                     placeholder="p_param_name"
-                    className="h-7 text-xs w-36 font-mono"
+                    className="h-7 text-xs w-32 font-mono"
                   />
                   
                   <Select
@@ -459,11 +462,26 @@ export function JsonRequestBuilder({ reportType, params, onReportTypeChange, onP
                     </SelectContent>
                   </Select>
                   
+                  {/* Required Toggle */}
+                  <button
+                    type="button"
+                    onClick={() => updateParam(index, { ...param, required: !isRequired })}
+                    className={`h-7 px-2 text-xs font-medium rounded-md border transition-all flex items-center gap-1 ${
+                      isRequired 
+                        ? 'bg-red-500 text-white border-red-500' 
+                        : 'bg-background border-border hover:border-red-500/50 text-muted-foreground'
+                    }`}
+                    title={isRequired ? "Required parameter" : "Optional parameter"}
+                  >
+                    <Asterisk className="w-3 h-3" />
+                    <span>{isRequired ? "Req" : "Opt"}</span>
+                  </button>
+                  
                   <Input
                     value={param.sample || ""}
                     onChange={(e) => updateParam(index, { ...param, sample: e.target.value })}
                     placeholder="Sample value"
-                    className="h-7 text-xs w-32 font-mono bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800"
+                    className="h-7 text-xs w-28 font-mono bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800"
                   />
                   
                   <Input
@@ -531,14 +549,17 @@ export function JsonRequestPreview({ reportType, params }: { reportType: string;
     // reportParams
     lines.push(`  "reportParams": {`);
     
-    params.forEach((param, idx) => {
-      if (!param.name) return;
-      
-      const isLast = idx === params.filter(p => p.name).length - 1;
+    const namedParams = params.filter(p => p.name);
+    namedParams.forEach((param, idx) => {
+      const isLast = idx === namedParams.length - 1;
       const comma = isLast ? "" : ",";
       
+      // Comment with description and required status
+      const requiredMarker = param.required ? " [REQUIRED]" : "";
       if (param.description && param.description.trim()) {
-        lines.push(`    // ${param.description}`);
+        lines.push(`    // ${param.description}${requiredMarker}`);
+      } else if (param.required) {
+        lines.push(`    // [REQUIRED]`);
       }
       
       const value = generateParamValue(param);
@@ -553,19 +574,34 @@ export function JsonRequestPreview({ reportType, params }: { reportType: string;
   };
 
   const previewString = generatePreview();
+  const requiredCount = params.filter(p => p.required).length;
 
   return (
-    <div className="bg-slate-900 rounded-lg p-4 font-mono text-xs overflow-auto max-h-64">
-      <pre className="text-slate-100">
-        <code dangerouslySetInnerHTML={{ 
-          __html: previewString
-            .replace(/\/\/ .+/g, (match) => `<span class="text-slate-500 italic">${match}</span>`)
-            .replace(/"([^"]+)":/g, '<span class="text-cyan-400">"$1"</span>:')
-            .replace(/: "([^"]+)"/g, ': <span class="text-green-400">"$1"</span>')
-            .replace(/: (\d+)/g, ': <span class="text-amber-400">$1</span>')
-            .replace(/: (true|false)/g, ': <span class="text-purple-400">$1</span>')
-        }} />
-      </pre>
+    <div className="space-y-2">
+      {requiredCount > 0 && (
+        <div className="flex items-center gap-2 text-xs">
+          <span className="px-2 py-0.5 bg-red-500/20 text-red-600 dark:text-red-400 rounded-full font-medium">
+            {requiredCount} required
+          </span>
+          <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded-full">
+            {params.length - requiredCount} optional
+          </span>
+        </div>
+      )}
+      <div className="bg-slate-900 rounded-lg p-4 font-mono text-xs overflow-auto max-h-64">
+        <pre className="text-slate-100">
+          <code dangerouslySetInnerHTML={{ 
+            __html: previewString
+              .replace(/\/\/ \[REQUIRED\]/g, '<span class="text-red-400 font-semibold">// [REQUIRED]</span>')
+              .replace(/\/\/ (.+) \[REQUIRED\]/g, '<span class="text-slate-500 italic">// $1</span> <span class="text-red-400 font-semibold">[REQUIRED]</span>')
+              .replace(/\/\/ (?!\[REQUIRED\])(.+)/g, '<span class="text-slate-500 italic">// $1</span>')
+              .replace(/"([^"]+)":/g, '<span class="text-cyan-400">"$1"</span>:')
+              .replace(/: "([^"]+)"/g, ': <span class="text-green-400">"$1"</span>')
+              .replace(/: (\d+)/g, ': <span class="text-amber-400">$1</span>')
+              .replace(/: (true|false)/g, ': <span class="text-purple-400">$1</span>')
+          }} />
+        </pre>
+      </div>
     </div>
   );
 }

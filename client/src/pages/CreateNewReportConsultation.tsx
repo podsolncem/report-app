@@ -507,7 +507,7 @@ export default function CreateNewReportConsultation() {
           id: `filter-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
           name: param.name || "",
           sample: param.sample || "",
-          required: false,
+          required: param.required || false,
           defaultValue: param.sample || "",
           description: param.description || ""
         }));
@@ -530,7 +530,8 @@ export default function CreateNewReportConsultation() {
           name: filter.name || "",
           type: "string" as const,
           sample: filter.sample || filter.defaultValue || "",
-          description: filter.description || ""
+          description: filter.description || "",
+          required: filter.required || false
         }));
         
         const transferredSchema = columnsToJsonSchema(formData.columns);
