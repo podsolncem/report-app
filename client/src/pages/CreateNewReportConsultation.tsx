@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText, CheckCircle2, AlertCircle, AlertTriangle, XCircle, Database, ShieldAlert, Target, Shield, TestTube, ClipboardCheck, Ban, GripVertical } from "lucide-react";
+import { Upload, Plus, Trash2, Eye, ImagePlus, X, Filter, FileDown, Sparkles, Layers, ArrowUpDown, ChevronUp, ChevronDown, Calculator, Hash, Clock, AlignLeft, AlignCenter, AlignRight, FileText, CheckCircle2, AlertCircle, AlertTriangle, XCircle, Database, ShieldAlert, Target, Shield, TestTube, ClipboardCheck, Ban, GripVertical, Braces } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import SortableColumnCard from "@/components/SortableColumnCard";
@@ -28,6 +28,7 @@ import SortableEdgeCaseCard from "@/components/SortableEdgeCaseCard";
 import SortableSortingRuleCard from "@/components/SortableSortingRuleCard";
 import ProgressBar from "@/components/ProgressBar";
 import QuestionCard from "@/components/QuestionCard";
+import JsonSchemaBuilder from "@/components/JsonSchemaBuilder";
 import StepIndicator from "@/components/StepIndicator";
 import ChoiceButton from "@/components/ChoiceButton";
 import FileUpload from "@/components/FileUpload";
@@ -1529,6 +1530,33 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            
+            {/* JSON Configuration Section - Only shown when JSON format is selected */}
+            {isJSONOnly && (
+              <AccordionItem value="jsonConfig">
+                <AccordionTrigger className="text-sm font-semibold">
+                  <div className="flex items-center gap-2">
+                    <Braces className="w-4 h-4 text-orange-500" />
+                    JSON Response Structure
+                    <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                      ({formData.jsonSchema.length} field{formData.jsonSchema.length !== 1 ? 's' : ''})
+                    </span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pt-4">
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/10 to-card dark:from-orange-500/20 shadow-sm space-y-4">
+                    <p className="text-xs text-muted-foreground">
+                      Define the structure of the JSON response. Add fields, nested objects, and arrays to match your API requirements.
+                    </p>
+                    <JsonSchemaBuilder
+                      schema={formData.jsonSchema}
+                      onChange={(schema) => handleInputChange("jsonSchema", schema)}
+                      columns={formData.columns.map((col) => ({ id: col.id, header: col.header }))}
+                    />
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            )}
             
             {/* Report Definition Section */}
             <AccordionItem value="identity">
