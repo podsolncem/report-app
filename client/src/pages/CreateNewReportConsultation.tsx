@@ -1713,45 +1713,7 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
             
-            {/* JSON Configuration Section - Only shown when JSON format is selected */}
-            {isJSONOnly && (
-              <AccordionItem value="jsonConfig">
-                <AccordionTrigger className="text-sm font-semibold">
-                  <div className="flex items-center gap-2">
-                    <Braces className="w-4 h-4 text-orange-500" />
-                    JSON API Structure
-                    <span className="text-xs font-normal text-muted-foreground/70 ml-2">
-                      (Request: {formData.jsonRequestParams.length} params, Response: {formData.jsonSchema.length} fields)
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="pt-4 space-y-4">
-                  {/* JSON Request Structure */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/10 to-card dark:from-blue-500/20 shadow-sm">
-                    <JsonRequestBuilder
-                      reportType={formData.jsonReportType}
-                      params={formData.jsonRequestParams}
-                      onReportTypeChange={(value) => handleInputChange("jsonReportType", value)}
-                      onParamsChange={(params) => handleInputChange("jsonRequestParams", params)}
-                    />
-                  </div>
-                  
-                  {/* JSON Response Structure */}
-                  <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/10 to-card dark:from-orange-500/20 shadow-sm space-y-4">
-                    <p className="text-xs text-muted-foreground">
-                      Define the structure of the JSON response. Add fields, nested objects, and arrays to match your API requirements.
-                    </p>
-                    <JsonSchemaBuilder
-                      schema={formData.jsonSchema}
-                      onChange={(schema) => handleInputChange("jsonSchema", schema)}
-                      columns={formData.columns.map((col) => ({ id: col.id, header: col.header }))}
-                    />
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            )}
-            
-            {/* Report Definition Section */}
+            {/* Report Definition Section - FIRST */}
             <AccordionItem value="identity">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -1848,6 +1810,44 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            
+            {/* JSON Configuration Section - Only shown when JSON format is selected */}
+            {isJSONOnly && (
+              <AccordionItem value="jsonConfig">
+                <AccordionTrigger className="text-sm font-semibold">
+                  <div className="flex items-center gap-2">
+                    <Braces className="w-4 h-4 text-orange-500" />
+                    JSON API Structure
+                    <span className="text-xs font-normal text-muted-foreground/70 ml-2">
+                      (Request: {formData.jsonRequestParams.length} params, Response: {formData.jsonSchema.length} fields)
+                    </span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pt-4 space-y-4">
+                  {/* JSON Request Structure */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-blue-500/10 to-card dark:from-blue-500/20 shadow-sm">
+                    <JsonRequestBuilder
+                      reportType={formData.jsonReportType}
+                      params={formData.jsonRequestParams}
+                      onReportTypeChange={(value) => handleInputChange("jsonReportType", value)}
+                      onParamsChange={(params) => handleInputChange("jsonRequestParams", params)}
+                    />
+                  </div>
+                  
+                  {/* JSON Response Structure */}
+                  <div className="p-4 border rounded-xl bg-gradient-to-br from-orange-500/10 to-card dark:from-orange-500/20 shadow-sm space-y-4">
+                    <p className="text-xs text-muted-foreground">
+                      Define the structure of the JSON response. Add fields, nested objects, and arrays to match your API requirements.
+                    </p>
+                    <JsonSchemaBuilder
+                      schema={formData.jsonSchema}
+                      onChange={(schema) => handleInputChange("jsonSchema", schema)}
+                      columns={formData.columns.map((col) => ({ id: col.id, header: col.header }))}
+                    />
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            )}
 
             {/* Report Header Info Section - hidden for JSON format */}
             {!isJSONOnly && (
