@@ -408,13 +408,101 @@ export default function CreateNewReportConsultation() {
     handleInputChange("deliveryChannels", updated);
   };
 
+  // Helper: Convert columns to JSON schema (grouped columns become objects)
+  const columnsToJsonSchema = (columns: any[]) => {
+    const groupMap = new Map<string, any[]>();
+    const ungrouped: any[] = [];
+    
+    columns.forEach((col: any) => {
+      if (col.group && col.group.trim()) {
+        const groupName = col.group.trim();
+        if (!groupMap.has(groupName)) {
+          groupMap.set(groupName, []);
+        }
+        groupMap.get(groupName)!.push(col);
+      } else {
+        ungrouped.push(col);
+      }
+    });
+    
+    const schema: any[] = [];
+    
+    // Add grouped columns as objects
+    groupMap.forEach((groupCols, groupName) => {
+      const children = groupCols.map((col: any) => ({
+        id: `field-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        name: col.header?.toLowerCase().replace(/\s+/g, '_') || "",
+        type: col.dataType === "number" ? "number" : col.dataType === "date" ? "date" : "string" as const,
+        description: col.description || "",
+        sample: col.sample || "",
+        sourceColumn: col.header || ""
+      }));
+      
+      schema.push({
+        id: `field-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        name: groupName.toLowerCase().replace(/\s+/g, '_'),
+        type: "object" as const,
+        description: `Group: ${groupName}`,
+        children
+      });
+    });
+    
+    // Add ungrouped columns as simple fields
+    ungrouped.forEach((col: any) => {
+      schema.push({
+        id: `field-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        name: col.header?.toLowerCase().replace(/\s+/g, '_') || "",
+        type: col.dataType === "number" ? "number" : col.dataType === "date" ? "date" : "string" as const,
+        description: col.description || "",
+        sample: col.sample || "",
+        sourceColumn: col.header || ""
+      });
+    });
+    
+    return schema;
+  };
+
+  // Helper: Convert JSON schema back to columns
+  const jsonSchemaToColumns = (schema: any[]) => {
+    const columns: any[] = [];
+    
+    const processField = (field: any, group?: string) => {
+      if (field.type === "object" && field.children?.length > 0) {
+        // Object becomes a group - process children with group name
+        const groupName = field.description?.replace('Group: ', '') || field.name;
+        field.children.forEach((child: any) => {
+          processField(child, groupName);
+        });
+      } else if (field.type === "array" && field.children?.length > 0) {
+        // Array of objects - process children with array name as group
+        const groupName = field.name;
+        field.children.forEach((child: any) => {
+          processField(child, groupName);
+        });
+      } else {
+        // Simple field becomes a column
+        columns.push({
+          id: `col-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          header: field.sourceColumn || field.name?.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) || "",
+          description: field.description || "",
+          sample: field.sample || "",
+          dataType: field.type === "number" ? "number" : field.type === "date" ? "date" : "string",
+          group: group || ""
+        });
+      }
+    };
+    
+    schema.forEach(field => processField(field));
+    return columns;
+  };
+
   const handleFormatToggle = (format: string) => {
     const current = formData.reportFormats || [];
     
     // JSON is exclusive - when selected, only JSON; when deselected, clear all
     if (format === "JSON") {
       if (current.includes("JSON")) {
-        // Switching FROM JSON - transfer jsonRequestParams back to filters
+        // Switching FROM JSON - transfer jsonRequestParams back to filters, jsonSchema back to columns
         const transferredFilters = formData.jsonRequestParams.map((param: any) => ({
           id: `filter-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
           name: param.name || "",
@@ -424,16 +512,19 @@ export default function CreateNewReportConsultation() {
           description: param.description || ""
         }));
         
+        const transferredColumns = jsonSchemaToColumns(formData.jsonSchema);
+        
         setFormData(prev => ({
           ...prev,
           reportFormats: [],
           filters: transferredFilters.length > 0 ? transferredFilters : prev.filters,
+          columns: transferredColumns.length > 0 ? transferredColumns : prev.columns,
           jsonSchema: [],
           jsonRequestParams: [],
           jsonReportType: "F_RP_YOUR_REPORT_NAME_JSON"
         }));
       } else {
-        // Switching TO JSON - transfer filters to jsonRequestParams
+        // Switching TO JSON - transfer filters to jsonRequestParams, columns to jsonSchema
         const transferredParams = formData.filters.map((filter: any) => ({
           id: `param-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
           name: filter.name || "",
@@ -442,12 +533,16 @@ export default function CreateNewReportConsultation() {
           description: filter.description || ""
         }));
         
+        const transferredSchema = columnsToJsonSchema(formData.columns);
+        
         setFormData(prev => ({
           ...prev,
           reportFormats: ["JSON"],
           deliveryChannels: ["API"],
           jsonRequestParams: transferredParams.length > 0 ? transferredParams : prev.jsonRequestParams,
-          filters: []
+          jsonSchema: transferredSchema.length > 0 ? transferredSchema : prev.jsonSchema,
+          filters: [],
+          columns: []
         }));
       }
       return;
