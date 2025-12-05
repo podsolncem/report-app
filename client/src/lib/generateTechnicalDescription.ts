@@ -230,60 +230,86 @@ export async function generateTechnicalDescriptionHTML(
   };
   
   const generateJsonResponsePreview = () => {
-    const generateFieldValue = (field: any, depth: number = 2): string => {
-      const indent = '  '.repeat(depth);
+    const generateSampleValue = (field: any): any => {
+      if (field.sample && field.sample.trim()) {
+        const sample = field.sample.trim();
+        switch (field.type) {
+          case "number":
+            const num = parseFloat(sample);
+            return isNaN(num) ? 0 : num;
+          case "boolean":
+            return sample.toLowerCase() === "true";
+          default:
+            return sample;
+        }
+      }
+      switch (field.type) {
+        case "string": return field.name ? `sample_${field.name}` : "sample";
+        case "number": return 123;
+        case "boolean": return true;
+        case "date": return "2025-01-15";
+        case "object":
+          if (!field.children || field.children.length === 0) return {};
+          const obj: Record<string, any> = {};
+          field.children.forEach((child: any) => {
+            if (child.name) obj[child.name] = generateSampleValue(child);
+          });
+          return obj;
+        case "array":
+          if (!field.children || field.children.length === 0) return [];
+          const arrItem: Record<string, any> = {};
+          field.children.forEach((child: any) => {
+            if (child.name) arrItem[child.name] = generateSampleValue(child);
+          });
+          return Object.keys(arrItem).length > 0 ? [arrItem] : [];
+        default: return null;
+      }
+    };
+
+    const generatePreviewWithComments = (fields: any[], indent: number = 0): string => {
+      const spaces = "  ".repeat(indent);
       const lines: string[] = [];
       
-      if (field.type === 'object' && field.children?.length > 0) {
-        lines.push(`${indent}"${field.name}": {`);
-        field.children.forEach((child: any, idx: number) => {
-          const childContent = generateFieldValue(child, depth + 1);
-          const isLast = idx === field.children.length - 1;
-          lines.push(childContent + (isLast ? '' : ','));
-        });
-        lines.push(`${indent}}`);
-      } else if (field.type === 'array' && field.children?.length > 0) {
-        lines.push(`${indent}"${field.name}": [`);
-        lines.push(`${'  '.repeat(depth + 1)}{`);
-        field.children.forEach((child: any, idx: number) => {
-          const childContent = generateFieldValue(child, depth + 2);
-          const isLast = idx === field.children.length - 1;
-          lines.push(childContent + (isLast ? '' : ','));
-        });
-        lines.push(`${'  '.repeat(depth + 1)}}`);
-        lines.push(`${indent}]`);
-      } else {
-        let value: any;
-        if (field.sample) {
-          if (field.type === 'number') value = parseFloat(field.sample) || 0;
-          else if (field.type === 'boolean') value = field.sample.toLowerCase() === 'true';
-          else value = `"${field.sample}"`;
-        } else {
-          if (field.type === 'number') value = 123;
-          else if (field.type === 'boolean') value = true;
-          else if (field.type === 'date') value = '"2025-01-15"';
-          else value = `"sample_${field.name}"`;
+      fields.forEach((field, idx) => {
+        if (!field.name) return;
+        const isLast = idx === fields.length - 1;
+        const comma = isLast ? "" : ",";
+        
+        if (field.description && field.description.trim()) {
+          lines.push(`${spaces}  // ${field.description}`);
         }
-        lines.push(`${indent}"${field.name}": ${value}`);
-      }
-      return lines.join('\n');
+        
+        if (field.type === "object") {
+          if (!field.children || field.children.length === 0) {
+            lines.push(`${spaces}  "${field.name}": {}${comma}`);
+          } else {
+            lines.push(`${spaces}  "${field.name}": {`);
+            lines.push(generatePreviewWithComments(field.children, indent + 2));
+            lines.push(`${spaces}  }${comma}`);
+          }
+        } else if (field.type === "array") {
+          if (!field.children || field.children.length === 0) {
+            lines.push(`${spaces}  "${field.name}": []${comma}`);
+          } else {
+            lines.push(`${spaces}  "${field.name}": [`);
+            lines.push(`${spaces}    {`);
+            lines.push(generatePreviewWithComments(field.children, indent + 3));
+            lines.push(`${spaces}    }`);
+            lines.push(`${spaces}  ]${comma}`);
+          }
+        } else {
+          const value = generateSampleValue(field);
+          const formattedValue = typeof value === "string" ? `"${value}"` : value;
+          lines.push(`${spaces}  "${field.name}": ${formattedValue}${comma}`);
+        }
+      });
+      
+      return lines.join("\n");
     };
-    
-    const lines: string[] = ['{'];
-    lines.push('  "success": true,');
-    lines.push('  "data": [');
-    lines.push('    {');
-    
-    jsonSchema.forEach((field, idx) => {
-      const fieldContent = generateFieldValue(field, 3);
-      const isLast = idx === jsonSchema.length - 1;
-      lines.push(fieldContent + (isLast ? '' : ','));
-    });
-    
-    lines.push('    }');
-    lines.push('  ]');
-    lines.push('}');
-    return lines.join('\n');
+
+    if (jsonSchema.length === 0) return "{}";
+    const content = generatePreviewWithComments(jsonSchema);
+    return `{\n${content}\n}`;
   };
 
   const html = `<!DOCTYPE html>
