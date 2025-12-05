@@ -505,9 +505,11 @@ export default function CreateNewReportConsultation() {
     if (format === "JSON") {
       if (current.includes("JSON")) {
         // Switching FROM JSON - transfer jsonRequestParams back to filters, jsonSchema back to columns
+        // Convert snake_case to Title Case for filter names
+        const snakeToTitle = (str: string) => str?.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) || "";
         const transferredFilters = formData.jsonRequestParams.map((param: any) => ({
           id: `filter-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-          name: param.name || "",
+          name: snakeToTitle(param.name),
           sample: param.sample || "",
           required: param.required || false,
           defaultValue: param.sample || "",
@@ -527,9 +529,11 @@ export default function CreateNewReportConsultation() {
         }));
       } else {
         // Switching TO JSON - transfer filters to jsonRequestParams, columns to jsonSchema
+        // Convert filter names to snake_case for JSON params
+        const toSnakeCase = (str: string) => str?.toLowerCase().replace(/\s+/g, '_') || "";
         const transferredParams = formData.filters.map((filter: any) => ({
           id: `param-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-          name: filter.name || "",
+          name: toSnakeCase(filter.name),
           type: "string" as const,
           sample: filter.sample || filter.defaultValue || "",
           description: filter.description || "",
