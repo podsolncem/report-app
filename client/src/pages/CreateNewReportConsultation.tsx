@@ -1430,80 +1430,84 @@ export default function CreateNewReportConsultation() {
                       )}
                     </div>
 
-                    {/* Language */}
-                    <div className="p-3 border rounded-xl bg-gradient-to-br from-sky-500/10 to-card dark:from-sky-500/20">
-                      <label className="text-xs font-medium text-muted-foreground block mb-2">Language</label>
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleLanguageChange("English")}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.language === "English" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
-                        >
-                          English
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleLanguageChange("Other")}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.language === "Other" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
-                        >
-                          Other
-                        </button>
+                    {/* Language - hidden for JSON format */}
+                    {!isJSONOnly && (
+                      <div className="p-3 border rounded-xl bg-gradient-to-br from-sky-500/10 to-card dark:from-sky-500/20">
+                        <label className="text-xs font-medium text-muted-foreground block mb-2">Language</label>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleLanguageChange("English")}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.language === "English" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
+                          >
+                            English
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleLanguageChange("Other")}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.language === "Other" ? 'bg-sky-500 text-white border-sky-500' : 'bg-background border-border hover:border-sky-500/50'}`}
+                          >
+                            Other
+                          </button>
+                        </div>
+                        {formData.language === "Other" && (
+                          <Input
+                            placeholder="Specify language"
+                            value={formData.specifyLanguage}
+                            onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
+                            className="h-7 text-xs mt-2"
+                          />
+                        )}
                       </div>
-                      {formData.language === "Other" && (
-                        <Input
-                          placeholder="Specify language"
-                          value={formData.specifyLanguage}
-                          onChange={(e) => handleInputChange("specifyLanguage", e.target.value)}
-                          className="h-7 text-xs mt-2"
-                        />
-                      )}
-                    </div>
+                    )}
                   </div>
 
-                  {/* Layout & Page Format Row */}
-                  <div className="grid grid-cols-2 gap-4">
-                    {/* Layout */}
-                    <div className="p-3 border rounded-xl bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
-                      <label className="text-xs font-medium text-muted-foreground block mb-2">Page Layout</label>
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleInputChange("layout", "Portrait")}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.layout === "Portrait" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                        >
-                          Portrait
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleInputChange("layout", "Landscape")}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.layout === "Landscape" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                        >
-                          Landscape
-                        </button>
+                  {/* Layout & Page Format Row - hidden for JSON format */}
+                  {!isJSONOnly && (
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* Layout */}
+                      <div className="p-3 border rounded-xl bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
+                        <label className="text-xs font-medium text-muted-foreground block mb-2">Page Layout</label>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("layout", "Portrait")}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.layout === "Portrait" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            Portrait
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("layout", "Landscape")}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.layout === "Landscape" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            Landscape
+                          </button>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Page Format */}
-                    <div className="p-3 border rounded-xl bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
-                      <label className="text-xs font-medium text-muted-foreground block mb-2">Page Size</label>
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleInputChange("pageFormat", "A4")}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.pageFormat === "A4" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                        >
-                          A4
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleInputChange("pageFormat", "A3")}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.pageFormat === "A3" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
-                        >
-                          A3
-                        </button>
+                      {/* Page Format */}
+                      <div className="p-3 border rounded-xl bg-gradient-to-br from-slate-500/10 to-card dark:from-slate-500/20">
+                        <label className="text-xs font-medium text-muted-foreground block mb-2">Page Size</label>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("pageFormat", "A4")}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-l-lg border transition-all ${formData.pageFormat === "A4" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            A4
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInputChange("pageFormat", "A3")}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-r-lg border transition-all ${formData.pageFormat === "A3" ? 'bg-slate-600 text-white border-slate-600' : 'bg-background border-border hover:border-slate-500/50'}`}
+                          >
+                            A3
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Delivery Channels */}
                   <div className={`p-3 border rounded-xl bg-gradient-to-br ${isJSONOnly ? 'from-orange-500/10 to-card dark:from-orange-500/20' : 'from-green-500/10 to-card dark:from-green-500/20'}`}>
@@ -2016,7 +2020,8 @@ export default function CreateNewReportConsultation() {
               </AccordionContent>
             </AccordionItem>
 
-            {/* Report Columns Section */}
+            {/* Report Columns Section - hidden for JSON format */}
+            {!isJSONOnly && (
             <AccordionItem value="columns">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -2103,8 +2108,10 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            )}
 
-            {/* Data Processing Section */}
+            {/* Data Processing Section - hidden for JSON format */}
+            {!isJSONOnly && (
             <AccordionItem value="dataProcessing">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -2464,8 +2471,10 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            )}
 
-            {/* Signatures Section */}
+            {/* Signatures Section - hidden for JSON format */}
+            {!isJSONOnly && (
             <AccordionItem value="signatures">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -2547,8 +2556,10 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            )}
 
-            {/* Report Footer Section */}
+            {/* Report Footer Section - hidden for JSON format */}
+            {!isJSONOnly && (
             <AccordionItem value="footer">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -2674,8 +2685,10 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            )}
 
-            {/* Report Misc Section */}
+            {/* Report Misc Section - hidden for JSON format */}
+            {!isJSONOnly && (
             <AccordionItem value="misc">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -2972,6 +2985,7 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            )}
 
             <AccordionItem value="supportiveDocs">
               <AccordionTrigger className="text-sm font-semibold">
