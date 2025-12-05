@@ -571,6 +571,7 @@ export async function generateTechnicalDescriptionHTML(
   <h2>1. Report Configuration</h2>
   
   <div class="section-grid">
+    ${!isJSONOnly ? `
     <div class="info-item">
       <div class="info-label">Language</div>
       <div class="info-value">${escapeHtml(language)}</div>
@@ -583,6 +584,7 @@ export async function generateTechnicalDescriptionHTML(
       <div class="info-label">Page Format</div>
       <div class="info-value">${escapeHtml(formData.pageFormat)}</div>
     </div>
+    ` : ''}
     <div class="info-item">
       <div class="info-label">Output Formats</div>
       <div class="info-value">
