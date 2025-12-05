@@ -466,24 +466,26 @@ export default function CreateNewReportConsultation() {
   const jsonSchemaToColumns = (schema: any[]) => {
     const columns: any[] = [];
     
+    const snakeToTitle = (str: string) => str?.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) || "";
+    
     const processField = (field: any, group?: string) => {
       if (field.type === "object" && field.children?.length > 0) {
         // Object becomes a group - process children with group name
-        const groupName = field.description?.replace('Group: ', '') || field.name;
+        const groupName = field.description?.replace('Group: ', '') || snakeToTitle(field.name);
         field.children.forEach((child: any) => {
           processField(child, groupName);
         });
       } else if (field.type === "array" && field.children?.length > 0) {
         // Array of objects - process children with array name as group
-        const groupName = field.name;
+        const groupName = snakeToTitle(field.name);
         field.children.forEach((child: any) => {
           processField(child, groupName);
         });
       } else {
-        // Simple field becomes a column
+        // Simple field becomes a column (snake_case → Title Case)
         columns.push({
           id: `col-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-          header: field.sourceColumn || field.name?.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) || "",
+          header: field.sourceColumn || snakeToTitle(field.name),
           description: field.description || "",
           sample: field.sample || "",
           dataType: field.type === "number" ? "number" : field.type === "date" ? "date" : "string",
