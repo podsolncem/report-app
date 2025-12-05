@@ -22,6 +22,7 @@ interface JsonField {
   name: string;
   type: "string" | "number" | "boolean" | "date" | "object" | "array";
   description?: string;
+  sample?: string;
   sourceColumn?: string;
   children?: JsonField[];
 }
@@ -147,6 +148,16 @@ function FieldRow({
           </Select>
         )}
 
+        {/* Sample value - only for primitive types */}
+        {field.type !== "object" && field.type !== "array" && (
+          <Input
+            value={field.sample || ""}
+            onChange={(e) => onUpdate({ ...field, sample: e.target.value })}
+            placeholder="Sample value"
+            className="h-7 text-xs w-28 font-mono bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800"
+          />
+        )}
+
         <Input
           value={field.description || ""}
           onChange={(e) => onUpdate({ ...field, description: e.target.value })}
@@ -218,15 +229,30 @@ function FieldRow({
 
 export function JsonPreview({ schema }: { schema: JsonField[] }) {
   const generateSampleValue = (field: JsonField): any => {
+    // Use sample value if provided
+    if (field.sample && field.sample.trim()) {
+      const sample = field.sample.trim();
+      switch (field.type) {
+        case "number":
+          const num = parseFloat(sample);
+          return isNaN(num) ? 0 : num;
+        case "boolean":
+          return sample.toLowerCase() === "true";
+        default:
+          return sample;
+      }
+    }
+    
+    // Default sample values
     switch (field.type) {
       case "string":
-        return field.name ? `"sample_${field.name}"` : '"sample"';
+        return field.name ? `sample_${field.name}` : "sample";
       case "number":
         return 123;
       case "boolean":
         return true;
       case "date":
-        return '"2025-01-15"';
+        return "2025-01-15";
       case "object":
         if (!field.children || field.children.length === 0) return {};
         const obj: Record<string, any> = {};
@@ -250,23 +276,68 @@ export function JsonPreview({ schema }: { schema: JsonField[] }) {
     }
   };
 
-  const generatePreview = () => {
-    const result: Record<string, any> = {};
-    schema.forEach((field) => {
-      if (field.name) {
-        result[field.name] = generateSampleValue(field);
+  const generatePreviewWithComments = (fields: JsonField[], indent: number = 0): string => {
+    const spaces = "  ".repeat(indent);
+    const lines: string[] = [];
+    
+    fields.forEach((field, idx) => {
+      if (!field.name) return;
+      
+      const isLast = idx === fields.length - 1;
+      const comma = isLast ? "" : ",";
+      
+      // Add description as comment if exists
+      if (field.description && field.description.trim()) {
+        lines.push(`${spaces}  // ${field.description}`);
+      }
+      
+      if (field.type === "object") {
+        if (!field.children || field.children.length === 0) {
+          lines.push(`${spaces}  "${field.name}": {}${comma}`);
+        } else {
+          lines.push(`${spaces}  "${field.name}": {`);
+          lines.push(generatePreviewWithComments(field.children, indent + 2));
+          lines.push(`${spaces}  }${comma}`);
+        }
+      } else if (field.type === "array") {
+        if (!field.children || field.children.length === 0) {
+          lines.push(`${spaces}  "${field.name}": []${comma}`);
+        } else {
+          lines.push(`${spaces}  "${field.name}": [`);
+          lines.push(`${spaces}    {`);
+          lines.push(generatePreviewWithComments(field.children, indent + 3));
+          lines.push(`${spaces}    }`);
+          lines.push(`${spaces}  ]${comma}`);
+        }
+      } else {
+        const value = generateSampleValue(field);
+        const formattedValue = typeof value === "string" ? `"${value}"` : value;
+        lines.push(`${spaces}  "${field.name}": ${formattedValue}${comma}`);
       }
     });
-    return result;
+    
+    return lines.join("\n");
   };
 
-  const preview = generatePreview();
-  const jsonString = JSON.stringify(preview, null, 2);
+  const generateFullPreview = () => {
+    if (schema.length === 0) return "{}";
+    const content = generatePreviewWithComments(schema);
+    return `{\n${content}\n}`;
+  };
+
+  const previewString = generateFullPreview();
 
   return (
-    <div className="bg-slate-900 rounded-lg p-4 font-mono text-xs overflow-auto max-h-64">
+    <div className="bg-slate-900 rounded-lg p-4 font-mono text-xs overflow-auto max-h-80">
       <pre className="text-slate-100">
-        <code>{jsonString}</code>
+        <code dangerouslySetInnerHTML={{ 
+          __html: previewString
+            .replace(/\/\/ .+/g, (match) => `<span class="text-slate-500 italic">${match}</span>`)
+            .replace(/"([^"]+)":/g, '<span class="text-cyan-400">"$1"</span>:')
+            .replace(/: "([^"]+)"/g, ': <span class="text-green-400">"$1"</span>')
+            .replace(/: (\d+)/g, ': <span class="text-amber-400">$1</span>')
+            .replace(/: (true|false)/g, ': <span class="text-purple-400">$1</span>')
+        }} />
       </pre>
     </div>
   );

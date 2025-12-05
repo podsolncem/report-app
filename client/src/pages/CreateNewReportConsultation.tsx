@@ -168,6 +168,7 @@ export default function CreateNewReportConsultation() {
       name: string;
       type: "string" | "number" | "boolean" | "date" | "object" | "array";
       description?: string;
+      sample?: string;
       sourceColumn?: string;
       children?: Array<any>;
     }>,
