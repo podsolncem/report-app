@@ -414,13 +414,41 @@ export default function CreateNewReportConsultation() {
     // JSON is exclusive - when selected, only JSON; when deselected, clear all
     if (format === "JSON") {
       if (current.includes("JSON")) {
-        handleInputChange("reportFormats", []);
-        // Clear JSON-specific settings
-        handleInputChange("jsonSchema", []);
+        // Switching FROM JSON - transfer jsonRequestParams back to filters
+        const transferredFilters = formData.jsonRequestParams.map((param: any) => ({
+          id: `filter-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          name: param.name || "",
+          sample: param.sample || "",
+          required: false,
+          defaultValue: param.sample || "",
+          description: param.description || ""
+        }));
+        
+        setFormData(prev => ({
+          ...prev,
+          reportFormats: [],
+          filters: transferredFilters.length > 0 ? transferredFilters : prev.filters,
+          jsonSchema: [],
+          jsonRequestParams: [],
+          jsonReportType: "F_RP_YOUR_REPORT_NAME_JSON"
+        }));
       } else {
-        handleInputChange("reportFormats", ["JSON"]);
-        // Auto-set delivery channel to API for JSON
-        handleInputChange("deliveryChannels", ["API"]);
+        // Switching TO JSON - transfer filters to jsonRequestParams
+        const transferredParams = formData.filters.map((filter: any) => ({
+          id: `param-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          name: filter.name || "",
+          type: "string" as const,
+          sample: filter.sample || filter.defaultValue || "",
+          description: filter.description || ""
+        }));
+        
+        setFormData(prev => ({
+          ...prev,
+          reportFormats: ["JSON"],
+          deliveryChannels: ["API"],
+          jsonRequestParams: transferredParams.length > 0 ? transferredParams : prev.jsonRequestParams,
+          filters: []
+        }));
       }
       return;
     }
@@ -1835,7 +1863,8 @@ export default function CreateNewReportConsultation() {
             </AccordionItem>
             )}
 
-            {/* Filters Section */}
+            {/* Filters Section - hidden for JSON format (use JSON Request Params instead) */}
+            {!isJSONOnly && (
             <AccordionItem value="filters">
               <AccordionTrigger className="text-sm font-semibold">
                 <div className="flex items-center gap-2">
@@ -1910,6 +1939,7 @@ export default function CreateNewReportConsultation() {
                 </div>
               </AccordionContent>
             </AccordionItem>
+            )}
 
             {/* Data Coverage & Edge Cases Section */}
             <AccordionItem value="dataCoverage">
