@@ -49,6 +49,9 @@ interface ReportFormData {
   contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
+  jsonReportType?: string;
+  jsonRequestParams?: Array<{ id: string; name: string; type: string; sample?: string; description?: string; required?: boolean }>;
+  jsonSchema?: Array<{ id: string; name: string; type: string; sample?: string; description?: string; children?: any[] }>;
   [key: string]: any;
 }
 
@@ -184,7 +187,104 @@ export async function generateTechnicalDescriptionHTML(
   }
   
   const isCSVOnly = reportFormats.length === 1 && reportFormats[0] === 'CSV';
+  const isJSONOnly = reportFormats.length === 1 && reportFormats[0] === 'JSON';
+  const jsonRequestParams = formData.jsonRequestParams || [];
+  const jsonSchema = formData.jsonSchema || [];
+  const jsonReportType = formData.jsonReportType || 'F_RP_YOUR_REPORT_NAME_JSON';
   const language = formData.language === 'Other' ? (formData.specifyLanguage || 'Other') : 'English';
+  
+  // Helper functions for JSON preview generation
+  const generateJsonRequestPreview = () => {
+    const lines: string[] = ['{'];
+    lines.push(`  "reportType": "${jsonReportType}",`);
+    lines.push(`  "reportParams": {`);
+    
+    const namedParams = jsonRequestParams.filter(p => p.name);
+    namedParams.forEach((param, idx) => {
+      const isLast = idx === namedParams.length - 1;
+      const comma = isLast ? '' : ',';
+      
+      if (param.description || param.required) {
+        const reqMarker = param.required ? ' [REQUIRED]' : '';
+        lines.push(`    // ${param.description || ''}${reqMarker}`);
+      }
+      
+      let value: any;
+      if (param.sample) {
+        if (param.type === 'number') value = parseFloat(param.sample) || 0;
+        else if (param.type === 'boolean') value = param.sample.toLowerCase() === 'true';
+        else value = `"${param.sample}"`;
+      } else {
+        if (param.type === 'number') value = 123;
+        else if (param.type === 'boolean') value = true;
+        else if (param.type === 'date') value = '"2025-01-15"';
+        else value = `"sample_${param.name}"`;
+      }
+      
+      lines.push(`    "${param.name}": ${value}${comma}`);
+    });
+    
+    lines.push(`  }`);
+    lines.push('}');
+    return lines.join('\n');
+  };
+  
+  const generateJsonResponsePreview = () => {
+    const generateFieldValue = (field: any, depth: number = 2): string => {
+      const indent = '  '.repeat(depth);
+      const lines: string[] = [];
+      
+      if (field.type === 'object' && field.children?.length > 0) {
+        lines.push(`${indent}"${field.name}": {`);
+        field.children.forEach((child: any, idx: number) => {
+          const childContent = generateFieldValue(child, depth + 1);
+          const isLast = idx === field.children.length - 1;
+          lines.push(childContent + (isLast ? '' : ','));
+        });
+        lines.push(`${indent}}`);
+      } else if (field.type === 'array' && field.children?.length > 0) {
+        lines.push(`${indent}"${field.name}": [`);
+        lines.push(`${'  '.repeat(depth + 1)}{`);
+        field.children.forEach((child: any, idx: number) => {
+          const childContent = generateFieldValue(child, depth + 2);
+          const isLast = idx === field.children.length - 1;
+          lines.push(childContent + (isLast ? '' : ','));
+        });
+        lines.push(`${'  '.repeat(depth + 1)}}`);
+        lines.push(`${indent}]`);
+      } else {
+        let value: any;
+        if (field.sample) {
+          if (field.type === 'number') value = parseFloat(field.sample) || 0;
+          else if (field.type === 'boolean') value = field.sample.toLowerCase() === 'true';
+          else value = `"${field.sample}"`;
+        } else {
+          if (field.type === 'number') value = 123;
+          else if (field.type === 'boolean') value = true;
+          else if (field.type === 'date') value = '"2025-01-15"';
+          else value = `"sample_${field.name}"`;
+        }
+        lines.push(`${indent}"${field.name}": ${value}`);
+      }
+      return lines.join('\n');
+    };
+    
+    const lines: string[] = ['{'];
+    lines.push('  "success": true,');
+    lines.push('  "data": [');
+    lines.push('    {');
+    
+    jsonSchema.forEach((field, idx) => {
+      const fieldContent = generateFieldValue(field, 3);
+      const isLast = idx === jsonSchema.length - 1;
+      lines.push(fieldContent + (isLast ? '' : ','));
+    });
+    
+    lines.push('    }');
+    lines.push('  ]');
+    lines.push('}');
+    return lines.join('\n');
+  };
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -366,6 +466,54 @@ export async function generateTechnicalDescriptionHTML(
       margin: 12px 0;
       color: #92400e;
     }
+    .json-note {
+      background: #fff7ed;
+      border: 1px solid #fb923c;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 12px 0;
+      color: #9a3412;
+    }
+    .json-preview-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .json-preview-box {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .json-preview-header {
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+    .json-preview-header.request {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+    }
+    .json-preview-header.response {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: white;
+    }
+    .json-code {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 16px;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 0.8em;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 400px;
+    }
+    .json-code .comment { color: #64748b; font-style: italic; }
+    .json-code .required { color: #f87171; font-weight: 600; }
+    .json-code .key { color: #38bdf8; }
+    .json-code .string { color: #4ade80; }
+    .json-code .number { color: #fbbf24; }
+    .json-code .boolean { color: #c084fc; }
     ul {
       margin: 8px 0;
       padding-left: 24px;
@@ -423,6 +571,13 @@ export async function generateTechnicalDescriptionHTML(
   </div>
   ` : ''}
 
+  ${isJSONOnly ? `
+  <div class="json-note">
+    <strong>JSON API Mode:</strong> Report delivered via API only. Visual formatting options are not applicable.
+  </div>
+  ` : ''}
+
+  ${!isJSONOnly ? `
   <h3>Typography</h3>
   <table>
     <tr>
@@ -481,6 +636,7 @@ export async function generateTechnicalDescriptionHTML(
       <div class="info-value">${formData.signaturesOnEachPage ? 'Yes' : 'No'}</div>
     </div>
   </div>
+  ` : ''}
 
   <h2>2. Delivery Channels</h2>
   ${deliveryChannels.length > 0 ? `
@@ -491,6 +647,72 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No delivery channels selected</p>
   `}
 
+  ${isJSONOnly ? `
+  <h2>3. JSON API Structure</h2>
+  <p style="color: #666; margin-bottom: 16px;">This report is delivered as a JSON API response. Below are the request and response structures:</p>
+  
+  <h3>Request Parameters (${jsonRequestParams.filter(p => p.required).length} required, ${jsonRequestParams.filter(p => !p.required).length} optional)</h3>
+  ${jsonRequestParams.length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Parameter</th>
+      <th>Type</th>
+      <th>Required</th>
+      <th>Sample</th>
+      <th>Description</th>
+    </tr>
+    ${jsonRequestParams.map((param, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace;">${escapeHtml(param.name || '-')}</code></td>
+      <td><span class="badge badge-info">${escapeHtml(param.type || 'string')}</span></td>
+      <td>${param.required ? '<span class="required">Yes</span>' : 'No'}</td>
+      <td>${escapeHtml(param.sample || '-')}</td>
+      <td>${escapeHtml(param.description || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No request parameters defined</p>
+  `}
+  
+  <h3>Response Fields (${jsonSchema.length} fields)</h3>
+  ${jsonSchema.length > 0 ? `
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Sample</th>
+      <th>Description</th>
+    </tr>
+    ${jsonSchema.map((field, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace;">${escapeHtml(field.name || '-')}</code></td>
+      <td><span class="badge ${field.type === 'object' ? 'badge-warning' : field.type === 'array' ? 'badge-purple' : 'badge-info'}">${escapeHtml(field.type || 'string')}</span></td>
+      <td>${escapeHtml(field.sample || '-')}</td>
+      <td>${escapeHtml(field.description || '-')}</td>
+    </tr>
+    `).join('')}
+  </table>
+  ` : `
+  <p class="empty-state">No response fields defined</p>
+  `}
+  
+  <h3>JSON Request Example</h3>
+  <div class="json-preview-box">
+    <div class="json-preview-header request">Request Body</div>
+    <pre class="json-code">${escapeHtml(generateJsonRequestPreview())}</pre>
+  </div>
+  
+  <h3>JSON Response Example</h3>
+  <div class="json-preview-box">
+    <div class="json-preview-header response">Response Body</div>
+    <pre class="json-code">${escapeHtml(generateJsonResponsePreview())}</pre>
+  </div>
+  ` : `
   <h2>3. Report Header</h2>
   ${logoDataUrl && logoFileName ? `
   <h3>Logo</h3>
@@ -525,7 +747,9 @@ export async function generateTechnicalDescriptionHTML(
   ` : `
   <p class="empty-state">No header info lines defined</p>
   `}
+  `}
 
+  ${!isJSONOnly ? `
   <h2>4. Report Filters (Parameters)</h2>
   ${filters.length > 0 ? `
   <table>
@@ -608,8 +832,9 @@ export async function generateTechnicalDescriptionHTML(
     </div>
     ` : ''}
   </div>
+  ` : ''}
 
-  <h2>6. Data Processing</h2>
+  ${!isJSONOnly ? `<h2>6. Data Processing</h2>` : `<h2>4. Data Processing</h2>`}
   
   <h3>Groupings</h3>
   ${(formData.groupings || []).length > 0 ? `
@@ -836,7 +1061,8 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No assumptions documented</p>
   `}
 
-  <h2>10. Report Signatures</h2>
+  ${!isJSONOnly ? `
+  <h2>${isJSONOnly ? '8' : '10'}. Report Signatures</h2>
   ${signatures.length > 0 ? `
   <table>
     <tr>
@@ -854,7 +1080,7 @@ export async function generateTechnicalDescriptionHTML(
   <p class="empty-state">No signatures defined</p>
   `}
 
-  <h2>11. Report Footer</h2>
+  <h2>${isJSONOnly ? '9' : '11'}. Report Footer</h2>
   <div class="section-grid">
     <div class="info-item">
       <div class="info-label">Page Number</div>
@@ -866,7 +1092,7 @@ export async function generateTechnicalDescriptionHTML(
     </div>
   </div>
 
-  <h2>12. Report Request Form (Mockup)</h2>
+  <h2>${isJSONOnly ? '10' : '12'}. Report Request Form (Mockup)</h2>
   <p style="font-size: 0.9em; color: #666; margin-bottom: 12px;">This is how the report request form will appear to end users:</p>
   
   ${deliveryChannels.includes('API') ? `
@@ -946,7 +1172,10 @@ export async function generateTechnicalDescriptionHTML(
   </div>
   `}
 
-  <h2>13. Report Template Preview</h2>
+  <h2>${isJSONOnly ? '11' : '13'}. Report Template Preview</h2>
+  ` : ''}
+
+  ${!isJSONOnly ? `
   <div class="preview-box">
     ${isCSVOnly ? `
     <div class="csv-note" style="margin-bottom: 16px;">
@@ -1047,6 +1276,7 @@ export async function generateTechnicalDescriptionHTML(
     </div>
     ` : ''}
   </div>
+  ` : ''}
 
   ${formData.firstPageNotes || formData.lastPageNotes ? `
   <h2>14. Page Notes</h2>

@@ -84,7 +84,15 @@ JSON is a special output format for API-only delivery:
   - Arrays of objects with child field definitions
   - Optional column mapping to source data columns
   - Live JSON preview with sample data generation
+- **Required Field Indicators**: JSON Request params can be marked as required/optional with Req/Opt toggle buttons
+- **Bidirectional Sync**: Required status and field names sync between Report Filters and JSON Request params with automatic snake_case ↔ Title Case conversion
 - **State Enforcement**: useEffect hook ensures JSON exclusivity is maintained even when importing/restoring state
+- **Adaptive HTML Export**: When JSON format is selected, the Technical Description HTML export:
+  - Shows "JSON API Mode" note instead of visual formatting sections
+  - Hides Typography, Page Margins, Page Options sections (not applicable to JSON)
+  - Hides Report Header, Filters, Columns, Signatures, Footer sections
+  - Shows "JSON API Structure" section (section 3) with Request Parameters table (with required indicators), Response Fields table, and JSON previews for both request and response
+  - Adjusts section numbering dynamically for JSON vs PDF/Excel formats
 
 **Impact and NFRs Section**
 The "Impact and NFRs" accordion section (under Analysis & Requirements divider) allows analysts to define:
