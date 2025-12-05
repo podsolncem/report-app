@@ -427,12 +427,14 @@ export function JsonRequestBuilder({ reportType, params, onReportTypeChange, onP
             </div>
           ) : (
             <div className="space-y-2">
-              {params.map((param, index) => (
+              {params.map((param, index) => {
+                const paramType = param.type || "string";
+                return (
                 <div key={param.id} className="flex items-center gap-2 group">
                   <GripVertical className="w-3.5 h-3.5 text-muted-foreground/40 cursor-grab" />
                   
-                  <span className={`p-1 rounded ${TYPE_COLORS[param.type]}`}>
-                    {TYPE_ICONS[param.type]}
+                  <span className={`p-1 rounded ${TYPE_COLORS[paramType] || TYPE_COLORS.string}`}>
+                    {TYPE_ICONS[paramType] || TYPE_ICONS.string}
                   </span>
                   
                   <Input
@@ -443,7 +445,7 @@ export function JsonRequestBuilder({ reportType, params, onReportTypeChange, onP
                   />
                   
                   <Select
-                    value={param.type}
+                    value={paramType}
                     onValueChange={(value: JsonRequestParam["type"]) => updateParam(index, { ...param, type: value })}
                   >
                     <SelectTrigger className="h-7 w-24 text-xs">
@@ -481,7 +483,8 @@ export function JsonRequestBuilder({ reportType, params, onReportTypeChange, onP
                     <Trash2 className="w-3 h-3" />
                   </Button>
                 </div>
-              ))}
+              );
+              })}
             </div>
           )}
         </div>
