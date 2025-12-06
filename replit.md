@@ -122,6 +122,20 @@ Utilizes OpenAI GPT-5 for intelligent report analysis, automated gap detection, 
 **Document Generation**
 - **New Report Specifications**: Generates comprehensive DOCX documents including report details, workstations, data sources, layout, and AI Q&A, with advanced table export.
 - **Modify Report Change Requests**: Generates ZIP bundles containing DOCX, Markdown summaries, uploaded files, and configuration JSON, with detailed change request summaries. Supports file uploads with `multer` and uses `archiver` for ZIP creation.
+- **Jasper Reports JRXML Template**: Generates Jasper Reports template files (.jrxml) from form data:
+  - Page settings: size (A4, A3, Letter, Legal, Tabloid), orientation, margins
+  - Parameters from report filters with required/optional flags
+  - Fields from column definitions with proper naming
+  - Title band with optional logo (embedded as base64), report name, description
+  - Column header band with styled headers and borders
+  - Detail band with text fields bound to data fields
+  - Grouping support with group headers when enabled
+  - Sorting rules with field references
+  - Variables for group totals (Sum, Average, Min, Max, Count)
+  - Summary band for report totals
+  - Page footer with page numbers (Page N of M / Page N formats) and timestamps
+  - Dynamic column width calculation based on page size and column count
+  - XML-safe escaping for all user content
 
 **Responsive Design**
 The application is designed to be mobile-optimized with touch-friendly interactions and adaptive component sizing.
