@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RPT$BODY$3140" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="792" leftMargin="30" rightMargin="20" topMargin="30" bottomMargin="20" uuid="8f78700c-9c30-47bf-a7cb-59c91744fd85">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.export.csv.exclude.origin.band.1" value="pageHeader"/>
+	<property name="net.sf.jasperreports.export.csv.exclude.origin.band.2" value="pageFooter"/>
+	<property name="net.sf.jasperreports.export.csv.exclude.origin.band.3" value="columnHeader"/>
+	<property name="net.sf.jasperreports.export.csv.exclude.origin.band.4" value="summary"/>
+	<parameter name="FLT_ACCCODE" class="java.lang.String" isForPrompting="false"/>
+	<queryString language="xPath">
+		<![CDATA[/DEPOX_REPORT/REPORT_DATA/Row]]>
+	</queryString>
+	<field name="NoReportDataMessage" class="java.lang.String">
+		<fieldDescription><![CDATA[/DEPOX_REPORT/REPORT_REQUISITES/@NoReportDataMessage]]></fieldDescription>
+	</field>
+	<field name="RepCode" class="java.lang.String">
+		<fieldDescription><![CDATA[/DEPOX_REPORT/REPORT_REQUISITES/@RepCode]]></fieldDescription>
+	</field>
+	<field name="RepDate" class="java.lang.String">
+		<fieldDescription><![CDATA[/DEPOX_REPORT/REPORT_REQUISITES/@RepDate]]></fieldDescription>
+	</field>
+	<field name="pParticName" class="java.lang.String">
+		<fieldDescription><![CDATA[/DEPOX_REPORT/REPORT_REQUISITES/@pParticName]]></fieldDescription>
+	</field>
+	<field name="row_count" class="java.lang.String">
+		<fieldDescription><![CDATA[/DEPOX_REPORT/REPORT_REQUISITES/@row_count]]></fieldDescription>
+	</field>
+	<field name="CountEntr" class="java.lang.String">
+		<fieldDescription><![CDATA[@CountEntr]]></fieldDescription>
+	</field>
+	<field name="CountryFrom" class="java.lang.String">
+		<fieldDescription><![CDATA[@CountryFrom]]></fieldDescription>
+	</field>
+	<field name="CountryTo" class="java.lang.String">
+		<fieldDescription><![CDATA[@CountryTo]]></fieldDescription>
+	</field>
+	<field name="Currency" class="java.lang.String">
+		<fieldDescription><![CDATA[@Currency]]></fieldDescription>
+	</field>
+	<field name="DirectPartic" class="java.lang.String">
+		<fieldDescription><![CDATA[@DirectPartic]]></fieldDescription>
+	</field>
+	<field name="PayServProv" class="java.lang.String">
+		<fieldDescription><![CDATA[@PayServProv]]></fieldDescription>
+	</field>
+	<field name="SumEntr" class="java.lang.String">
+		<fieldDescription><![CDATA[@SumEntr]]></fieldDescription>
+	</field>
+	<field name="pDate" class="java.lang.String">
+		<fieldDescription><![CDATA[/DEPOX_REPORT/REPORT_REQUISITES/@pDate]]></fieldDescription>
+	</field>
+	<field name="CountEntrCr" class="java.lang.String">
+		<fieldDescription><![CDATA[@CountEntrCr]]></fieldDescription>
+	</field>
+	<field name="SumEntrCr" class="java.lang.String">
+		<fieldDescription><![CDATA[@SumEntrCr]]></fieldDescription>
+	</field>
+	<field name="CountBrTimeout" class="java.lang.String">
+		<fieldDescription><![CDATA[@CountBrTimeout]]></fieldDescription>
+	</field>
+	<field name="CountRejComp" class="java.lang.String">
+		<fieldDescription><![CDATA[@CountRejComp]]></fieldDescription>
+	</field>
+	<variable name="LogoStr" class="java.lang.String" resetType="None">
+		<variableExpression><![CDATA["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"]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="117" splitType="Stretch">
+			<staticText>
+				<reportElement x="100" y="0" width="592" height="21" uuid="20d28216-a458-4376-a5b5-9ebfeae9d2b3"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ Daily IPS performance report]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="69" width="792" height="21" uuid="2c26afcc-0f8a-4830-8ba2-1dea40ed8b24"/>
+				<textElement textAlignment="Left" markup="none">
+					<font fontName="Times New Roman" size="14" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Business Day: " + $F{pDate}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="90" width="792" height="21" uuid="cd352170-d850-42ee-85c0-ceb9c4f02de2"/>
+				<textElement markup="none">
+					<font fontName="Times New Roman" size="14" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Creation: " + $F{RepDate}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="100" y="21" width="592" height="21" uuid="b1407c3a-8608-4711-9a94-136b1b62f5ab"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["for " + $F{pParticName}]]></textFieldExpression>
+			</textField>
+			<image scaleImage="RetainShape" onErrorType="Blank">
+				<reportElement x="0" y="0" width="100" height="54" uuid="fc99cd7e-af25-4fad-a68e-12bc7388a7e4"/>
+				<imageExpression><![CDATA[javax.imageio.ImageIO.read(new ByteArrayInputStream(org.apache.commons.codec.binary.Base64.decodeBase64($V{LogoStr}.getBytes())))]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="40">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="100" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="78d5258f-a325-4491-aadf-d0b8380287f6"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Country from]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="100" y="0" width="100" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="726aec05-430e-4c57-b64c-caa3549ab26b"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Country to]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="200" y="0" width="46" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="74342831-3af4-462e-9dca-8b7cd9e3cbec"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Currency]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="246" y="0" width="65" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="16ece53d-f3db-4b0c-9b50-c1cdae3af478"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[BUNA
+Participant]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="311" y="0" width="70" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="4e6d9855-1c3c-48d5-bf72-4536fa2bdcd8"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Position
+Account Owner]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="381" y="0" width="70" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="edef8534-a605-457b-ba31-8f46fb22d0cc"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Sum of debit
+entries]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="451" y="0" width="63" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="98bc84e6-ff1b-4cec-b24e-3b0a29240678"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Num of debit
+entries]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="584" y="0" width="64" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="d30ff894-1da5-4f5c-9748-d21da5c8758b"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Num of credit
+entries]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="514" y="0" width="70" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="fdc8d39e-71b3-4a66-a982-cb287b9dd265"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Sum of credit
+entries]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="648" y="0" width="72" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="26a91a3c-c202-4ebf-9986-8d95d9602123"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Number of transactions
+breached the timeout]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="720" y="0" width="72" height="40" forecolor="#000000" backcolor="#FFFFFF" uuid="95ae55f7-aad6-4b50-a598-116b3902827b"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Number of transactions
+rejected due to compliance]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="16" splitType="Prevent">
+			<printWhenExpression><![CDATA[!$F{CountryFrom}.equals( null )]]></printWhenExpression>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="100" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="f42eb832-5dc7-41ad-989a-f3d75780f897"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CountryFrom}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="200" y="0" width="46" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="12ec6596-bf61-4a71-8bda-6eaecdbc7668"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Currency}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="100" y="0" width="100" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="2a5e4c2e-0ecf-43e0-b7e0-49931225ca18"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CountryTo}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="311" y="0" width="70" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="76b0c6ba-9b23-4da7-946a-1dd2c7c8d6ac"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PayServProv}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="451" y="0" width="63" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="f556585c-bf2c-4fa5-a31a-136b79433c0f"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CountEntr}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="381" y="0" width="70" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="bf406b95-96e1-48a2-b84b-403c70b9ae85"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="2">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SumEntr}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="246" y="0" width="65" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="f1aa0666-dc0d-4635-ab65-339441ed7b03"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DirectPartic}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="584" y="0" width="64" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="bd6af3bf-c564-4186-bb99-876e5164f598"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CountEntrCr}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="514" y="0" width="70" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="08ff937c-05fd-4b9a-aea6-24bf4239fd20"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="2">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SumEntrCr}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="720" y="0" width="72" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="19dd7648-6ae6-4a29-a813-22b72d825165"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CountRejComp}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="648" y="0" width="72" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="94ad4397-ed01-47bb-8cf3-35c9005e2da2"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="2">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CountBrTimeout}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="18" splitType="Prevent">
+			<printWhenExpression><![CDATA[$F{row_count}.equals("0")]]></printWhenExpression>
+			<textField>
+				<reportElement x="0" y="0" width="792" height="18" uuid="d78e608e-3086-4f7b-86ef-e479b1898935"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+					<font fontName="Times New Roman" size="12" isBold="false"/>
+					<paragraph rightIndent="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NoReportDataMessage}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="16">
+			<textField>
+				<reportElement x="626" y="0" width="120" height="16" uuid="0f917d4b-62c2-401f-aba7-675e9bad56b2"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="html">
+					<font fontName="Times New Roman" size="10" isBold="false"/>
+					<paragraph rightIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" "+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="746" y="0" width="46" height="16" uuid="cfafb360-baf9-49ae-b932-63fab118bb51"/>
+				<textElement verticalAlignment="Middle" markup="html">
+					<font fontName="Times New Roman" size="10" isBold="false"/>
+					<paragraph rightIndent="20"/>
+				</textElement>
+				<textFieldExpression><![CDATA["/ "+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>
