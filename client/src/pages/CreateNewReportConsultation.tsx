@@ -38,6 +38,7 @@ import WizardContainer from "@/components/wizard/WizardContainer";
 import { useBundle } from "@/contexts/BundleContext";
 import { useToast } from "@/hooks/use-toast";
 import { generateTechnicalDescriptionHTML, downloadHTML } from "@/lib/generateTechnicalDescription";
+import { generateJasperTemplateJRXML, downloadJRXML } from "@/lib/generateJasperTemplate";
 import { validateConsultation, ValidationResult, ValidationError, getSectionDisplayName, groupErrorsBySection } from "@/lib/validateConsultation";
 
 const STEPS = [
@@ -1251,6 +1252,24 @@ export default function CreateNewReportConsultation() {
     }
   };
 
+  const handleDownloadJasperTemplate = async () => {
+    try {
+      const jrxml = await generateJasperTemplateJRXML(formData);
+      const filename = `${formData.reportName || 'Report'}_Template.jrxml`;
+      downloadJRXML(jrxml, filename.replace(/[^a-zA-Z0-9_\-\.]/g, '_'));
+      toast({
+        title: "Downloaded",
+        description: "Jasper Reports template has been downloaded successfully.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate Jasper template.",
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleFillSampleData = () => {
     const sampleColumns = [
       { id: "col-1", header: "Department", sample: "Finance", description: "Department code or name", alignment: "left", isMergeColumn: true, childColumns: ["col-2"] },
@@ -1515,18 +1534,38 @@ export default function CreateNewReportConsultation() {
                   </div>
                 )}
                 
-                {/* Download Button */}
-                <Button
-                  type="button"
-                  onClick={handleDownloadTechnicalDescription}
-                  className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md"
-                >
-                  <FileDown className="w-4 h-4" />
-                  Download Technical Description
-                </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  Export complete report specification as HTML document with all settings and data
-                </p>
+                {/* Download Buttons */}
+                <div className="space-y-2">
+                  <Button
+                    type="button"
+                    onClick={handleDownloadTechnicalDescription}
+                    className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md"
+                  >
+                    <FileDown className="w-4 h-4" />
+                    Download Technical Description
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center">
+                    Export complete report specification as HTML document with all settings and data
+                  </p>
+                </div>
+                
+                {/* JRXML Template Button - only show for non-JSON formats */}
+                {!isJSONOnly && (
+                  <div className="space-y-2 pt-2 border-t">
+                    <Button
+                      type="button"
+                      onClick={handleDownloadJasperTemplate}
+                      variant="outline"
+                      className="w-full gap-2 border-orange-300 text-orange-700 hover:bg-orange-50 dark:border-orange-600 dark:text-orange-400 dark:hover:bg-orange-950"
+                    >
+                      <FileDown className="w-4 h-4" />
+                      Download JRXML Template
+                    </Button>
+                    <p className="text-xs text-muted-foreground text-center">
+                      Export Jasper Reports template file for report engine integration
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1849,7 +1888,7 @@ export default function CreateNewReportConsultation() {
                     <JsonSchemaBuilder
                       schema={formData.jsonSchema}
                       onChange={(schema) => handleInputChange("jsonSchema", schema)}
-                      columns={formData.columns.map((col) => ({ id: col.id, header: col.header }))}
+                      columns={formData.columns.map((col: { id: string; header: string }) => ({ id: col.id, header: col.header }))}
                     />
                   </div>
                 </AccordionContent>
