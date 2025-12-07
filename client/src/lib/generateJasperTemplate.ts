@@ -541,7 +541,7 @@ export async function generateJasperTemplateJRXML(formData: JasperFormData): Pro
   <property name="net.sf.jasperreports.export.csv.exclude.origin.band.4" value="summary"/>${generateParameters()}
   <queryString language="xPath">
     <![CDATA[/REPORT_DATA/Row]]>
-  </queryString>${generateFields()}${generateVariables()}${generateSortFields()}${generateGroups()}
+  </queryString>${generateFields()}${generateSortFields()}${generateVariables()}${generateGroups()}
   <background>
     <band splitType="Stretch"/>
   </background>${generateTitleBand()}${generateColumnHeaderBand()}${generateDetailBand()}${generateSummaryBand()}${generatePageFooter()}
