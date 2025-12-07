@@ -379,23 +379,11 @@ export async function generateJasperTemplateJRXML(formData: JasperFormData): Pro
       xPos += width;
     });
     
-    details += `
-    </band>
-    <band height="18" splitType="Prevent">
-      <printWhenExpression><![CDATA[$F{row_count}.equals("0")]]></printWhenExpression>
-      <textField>
-        <reportElement x="0" y="0" width="${columnWidth}" height="18" uuid="${generateUUID()}"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle">
-          <font fontName="${escapeXml(fontFamily)}" size="12"/>
-        </textElement>
-        <textFieldExpression><![CDATA[$F{NoReportDataMessage}]]></textFieldExpression>
-      </textField>
-    </band>`;
-    
     return `
   <detail>
-    <band height="${detailHeight}" splitType="Prevent">
-      <printWhenExpression><![CDATA[$F{row_count} == null || !$F{row_count}.equals("0")]]></printWhenExpression>${details}`;
+    <band height="${detailHeight}" splitType="Prevent">${details}
+    </band>
+  </detail>`;
   };
   
   const generateSummaryBand = (): string => {
